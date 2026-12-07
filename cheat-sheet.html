@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A4 Cheat Sheet · MA 3601</title>
+  <meta name="description" content="The bare formulas worth copying onto the one handwritten A4 sheet allowed in the MA 3601 exam.">
+  <meta name="theme-color" content="#faf9f5">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ma3601-theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">MA 3601</a>
+    <nav class="topbar-nav" aria-label="Site">
+      <a href="index.html">← Contents</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="page cs-page">
+
+  <header class="lesson-header">
+    <p class="kicker">Draft · 1 sheet, front &amp; back, handwritten</p>
+    <h1>A4 Cheat Sheet</h1>
+    <p class="lead">Only the bare lines worth copying by hand. Grows as chapters are added.</p>
+  </header>
+
+  <section class="cs-section">
+    <h2>1 · Compartments, Lifetimes &amp; Master Equations</h2>
+    <div class="cs-grid">
+
+      <div class="cs-item"><b>ODE.</b> \({\vec x}' =\mathbf N\,\vec v(\vec x)\) — columns of \(\mathbf N\) = stoichiometric vectors, \(\vec v\) = rates. Closed: \(e^T\mathbf N = 0^T\). Conserved \(w^T\vec x\) if \(w^T\mathbf N = 0^T\).</div>
+
+      <div class="cs-item"><b>Hazard \(\mu(t)\).</b> \(P(T\in[t,t+\Delta t]\mid T>t)=\mu(t)\Delta t+o(\Delta t)\) \(\Rightarrow S'=-\mu(t)S \Rightarrow P(T>t)=P(T>0)\,e^{-\int_0^t\mu(s)\,ds}\).</div>
+
+      <div class="cs-item"><b>Mean.</b> \(E[X]=-\int_{-\infty}^{\infty} t\,S'(t)\,dt\), \(S(t)=P(X>t)\). For \(T\ge 0\): \(E[T]=\int_0^\infty P(T>t)\,dt\).</div>
+
+      <div class="cs-item"><b>\(\mathrm{Exp}(\mu)\).</b> \(E[T]=1/\mu\), memoryless, \(E[T\mid T>c]=c+1/\mu\). Truncated data (only \(t>c\) seen): \(\hat\mu=1/(\bar t_{>c}-c)\).</div>
+
+      <div class="cs-item"><b>Competing clocks.</b> \(T_i\sim\mathrm{Exp}(\lambda_i)\) indep. \(\Rightarrow \min_i T_i\sim\mathrm{Exp}(\sum_i\lambda_i)\); first is \(k\) w.p. \(\lambda_k/\sum_j\lambda_j\).</div>
+
+      <div class="cs-item"><b>\(N\) dying at rate \(\mu\).</b> \(Y_t\sim\mathrm{Bin}(N,e^{-\mu t})\); \(p_i'=(i+1)\mu\,p_{i+1}-i\mu\,p_i\).</div>
+
+      <div class="cs-item"><b>Last death \(D\).</b> \(P(D\le t)=(1-e^{-\mu t})^N\); \(E[D]=\int_0^\infty\!\big(1-(1-e^{-\mu t})^N\big)dt\overset{u=1-e^{-\mu t}}{=}\frac1\mu\int_0^1\frac{1-u^N}{1-u}du=\frac{H_N}{\mu}\sim\frac{\ln N+\gamma_E}{\mu}\).</div>
+
+      <div class="cs-item"><b>Master eq.</b> \(\dot p=Qp\): arrows into a state \(+\), out of it \(-\); columns of \(Q\) sum to \(0\). Stationary: \(Qp^*=0,\ \sum_n p_n^*=1\).</div>
+
+      <div class="cs-item"><b>Immigration \(\lambda\) / catastrophe \(\gamma\).</b> \(p_n^*=\frac{\gamma}{\lambda+\gamma}\big(\frac{\lambda}{\lambda+\gamma}\big)^n\) (geometric). From \(p^*\) only \(\lambda/\gamma\) is identifiable.</div>
+
+    </div>
+  </section>
+
+  <section class="cs-section is-planned">
+    <h2>2 · Population Genetics &amp; Coalescent</h2>
+    <p>Moran, Wright–Fisher, coalescent times, estimators of \(\theta\) — added with Chapter 2.</p>
+  </section>
+
+  <section class="cs-section is-planned">
+    <h2>3 · Scaling Limits &amp; Transport Equations</h2>
+    <p>Diffusion approximation, Fokker–Planck, characteristics — added with Chapter 3.</p>
+  </section>
+
+  <section class="cs-section is-planned">
+    <h2>4 · Discrete-Time Dynamics &amp; Chaos</h2>
+    <p>Fixed points and stability of maps, conjugacy, period 3 — added with Chapter 4.</p>
+  </section>
+
+  <section class="cs-section is-planned">
+    <h2>5 · Continuous ODEs &amp; Phase Portraits</h2>
+    <p>Trace–determinant plane, linearization, Bendixson–Dulac — added with Chapter 5.</p>
+  </section>
+
+  <section class="cs-section is-planned">
+    <h2>6 · Bifurcations &amp; the Chemostat</h2>
+    <p>Normal forms, chemostat equilibria, competitive exclusion — added with Chapter 6.</p>
+  </section>
+
+  <section class="cs-section is-planned">
+    <h2>7 · Birth–Death Processes &amp; Early Outbreaks</h2>
+    <p>Generating functions, extinction probability, \(R_0\) — added with Chapter 7.</p>
+  </section>
+
+  <section class="cs-section is-planned">
+    <h2>8–10 · Fluctuations, Slowing Down &amp; Predator–Prey</h2>
+    <p>Ornstein–Uhlenbeck, quasi-steady state, Lotka–Volterra, Lyapunov functions — added later.</p>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,323 +1,142 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>MA 3601 Companion</title>
-  <meta name="description" content="Pass-first mobile study companion for TUM MA 3601 Mathematical Models in Biology 1 (Prof. Johannes Müller): 10-module exam roadmap, exercises, cheat-sheet boxes and a pocket AI tutor prompt.">
-  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
+  <title>MA 3601 · Mathematical Models in Biology 1</title>
+  <meta name="description" content="Ground-up study notes for the MA 3601 written exam at TUM, built to read on walks.">
+  <meta name="theme-color" content="#faf9f5">
   <script>
     (function () {
       try {
         var t = localStorage.getItem("ma3601-theme");
-        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", t);
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <link rel="stylesheet" href="assets/style.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
   <script defer src="assets/app.js"></script>
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">MA</span>MA 3601 · Bio Models 1</a>
-    <div class="topbar-actions">
-      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light/dark mode"><span class="icon" data-theme-icon aria-hidden="true">☀</span></button>
-    </div>
+    <a class="brand" href="index.html">MA 3601</a>
+    <nav class="topbar-nav" aria-label="Site">
+      <a href="cheat-sheet.html">Cheat sheet</a>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
   </div>
 </header>
 
-<main class="container" id="top">
+<main class="page">
 
-  <!-- ===== Hero ===== -->
-  <section class="module-hero">
-    <p class="eyebrow">TUM · Prof. Johannes Müller · WS 2026/27</p>
-    <h1>MA 3601 — Mathematical Models in Biology 1</h1>
-    <p class="subtitle">Pass-first mobile companion. Read and understand from the ground up on your phone, then do the exercises by hand at the desk.</p>
-    <ul class="meta-pills" aria-label="Exam facts">
-      <li><span class="pill pill-core">Written exam · 60–90 min</span></li>
-      <li><span class="pill pill-sheet">1 double-sided handwritten A4 cheat sheet</span></li>
-      <li><span class="pill pill-upcoming">Exam: late February</span></li>
-    </ul>
-  </section>
+  <header class="lesson-header">
+    <p class="kicker">TUM · Winter 2026/27</p>
+    <h1>Mathematical Models in Biology&nbsp;1</h1>
+    <p class="lead">Ground-up study notes for the written exam — built to read on walks.</p>
+  </header>
 
-  <!-- ===== Progress ===== -->
-  <section class="card" aria-labelledby="progress-title">
-    <h2 id="progress-title">Your progress</h2>
-    <div class="progress-label">
-      <span>Overall · <strong data-progress-count="all">0 / 33</strong> mapped sheet exercises</span>
-      <strong data-progress-percent="all">0%</strong>
-    </div>
-    <div class="progress-bar"><div class="progress-fill" data-progress-fill="all"></div></div>
-    <div class="progress-label" style="margin-top:0.8em">
-      <span>Module 1 · <strong data-progress-count="m01">0 / 6</strong> exercises done</span>
-      <strong data-progress-percent="m01">0%</strong>
-    </div>
-    <div class="progress-bar"><div class="progress-fill" data-progress-fill="m01"></div></div>
-    <p class="small muted" style="margin-top:0.8em">Saved only on this device. Tick “Done” on an exercise card in a module to count it.
-      <button class="btn btn-ghost btn-small" type="button" data-reset-progress>Reset</button></p>
-  </section>
+  <ol class="toc-list">
 
-  <!-- ===== How to use ===== -->
-  <section class="card" aria-labelledby="howto-title">
-    <h2 id="howto-title">How to use this (walk vs. desk)</h2>
-    <ul>
-      <li><strong>Walk:</strong> read one module top to bottom, tap the <em>Trigger</em> and <em>Hint</em> reveals before the solutions, and ask the Phone AI tutor (prompt below) about anything unclear.</li>
-      <li><strong>Desk (≈ 45 min/week):</strong> do 2–3 of the module's exercises <em>by hand</em> with its Cheat-Sheet Box open beside you, then tick them off.</li>
-      <li><strong>Final 2 weeks:</strong> handwrite your one A4 sheet from the 10 Cheat-Sheet Boxes, then do 2–3 timed mock exams using only that sheet.</li>
-    </ul>
-  </section>
+    <li class="toc-chapter">
+      <h2><span class="num">1</span>Compartments, Lifetimes &amp; Master Equations <span class="status">ready</span></h2>
+      <ol>
+        <li class="toc-item is-ready">
+          <span class="n">1.1</span>
+          <a href="lessons/1-1-story-to-ode.html">From a Story to an ODE</a>
+          <span class="read-dot" data-read-dot="1-1" title="Read">✓</span>
+          <span class="toc-meta">Turning a word problem into compartments, rates, and a conservation check · Sheet 1 (1)</span>
+        </li>
+        <li class="toc-item is-ready">
+          <span class="n">1.2</span>
+          <a href="lessons/1-2-lifetimes-and-hazards.html">Random Lifetimes &amp; Hazard Rates</a>
+          <span class="read-dot" data-read-dot="1-2" title="Read">✓</span>
+          <span class="toc-meta">Why constant hazards give exponentials, estimating rates from data, and truncated measurements · Sheet 1 (2–4)</span>
+        </li>
+        <li class="toc-item is-ready">
+          <span class="n">1.3</span>
+          <a href="lessons/1-3-many-individuals-master-eq.html">Many Individuals &amp; Master Equations</a>
+          <span class="read-dot" data-read-dot="1-3" title="Read">✓</span>
+          <span class="toc-meta">Scaling from one to N, extinction times, transition graphs, and equilibrium distributions · Sheet 2 (1–2)</span>
+        </li>
+      </ol>
+    </li>
 
-  <!-- ===== Roadmap ===== -->
-  <section id="roadmap" aria-labelledby="roadmap-title">
-    <h2 id="roadmap-title" class="section-head">The 10-Module Exam Roadmap</h2>
-    <p class="muted small">Script = Müller's lecture notes (chapter · pages). Sheets = weekly exercise sheets mapped to each module.</p>
+    <li class="toc-chapter is-planned">
+      <h2><span class="num">2</span>Population Genetics &amp; Coalescent <span class="status">coming next</span></h2>
+      <p>Moran, Wright–Fisher, looking backwards in time, estimating population size from DNA · Sheet 2 (3–4), Sheet 3</p>
+    </li>
 
-    <ol class="roadmap-grid">
+    <li class="toc-chapter is-planned">
+      <h2><span class="num">3</span>Scaling Limits &amp; Transport Equations <span class="status">planned</span></h2>
+      <p>Diffusion approximation, Fokker–Planck, SDEs, and the method of characteristics · Sheet 4, Sheet 5 (1)</p>
+    </li>
 
-      <li data-module-total="m01" data-total="6">
-        <a class="module-card is-ready" href="modules/m01-modeling-master-eq.html">
-          <div class="module-card-head">
-            <span class="module-num">01</span>
-            <div>
-              <h3>Model Building, Survival Times &amp; Master Equations</h3>
-              <p class="module-meta"><b>Script</b> Ch. 1.4 &amp; 2.1–2.2 (pp. 6–30)<br><b>Sheets</b> Sheet 1 (Ex. 1–4) · Sheet 2 (Ex. 1–2)</p>
-            </div>
-          </div>
-          <ul class="meta-pills">
-            <li><span class="pill pill-core">Core Must-Have</span></li>
-            <li><span class="pill pill-ready">Pilot Ready</span></li>
-          </ul>
-          <p class="recipe">state, processes, stoichiometric matrix × rate vector → ODE; survival $P(T&gt;t)=e^{-\int_0^t \mu(s)\,ds}$; moment estimator for $\mu$; last-death time of $\mathrm{Bin}(N,e^{-\mu t})$; master equations &amp; stationary solution.</p>
-          <div class="progress-bar"><div class="progress-fill" data-progress-fill="m01"></div></div>
-          <div class="card-cta">
-            <span class="small muted"><strong data-progress-count="m01">0 / 6</strong> exercises done</span>
-            <span class="btn btn-primary btn-small">Open module →</span>
-          </div>
-        </a>
-      </li>
+    <li class="toc-chapter is-planned">
+      <h2><span class="num">4</span>Discrete-Time Dynamics &amp; Chaos <span class="status">planned</span></h2>
+      <p>Logistic &amp; Ricker maps, cobwebbing, conjugacy, and period-3 chaos · Sheet 5 (2–4)</p>
+    </li>
 
-      <li data-module-total="m02" data-total="5">
-        <article class="module-card is-planned">
-          <div class="module-card-head">
-            <span class="module-num">02</span>
-            <div>
-              <h3>Population Genetics: Moran, Wright–Fisher &amp; Kingman Coalescent</h3>
-              <p class="module-meta"><b>Script</b> Ch. 2.3 (pp. 31–47)<br><b>Sheets</b> Sheet 2 (Ex. 3–4) · Sheet 3 (Ex. 1–3)</p>
-            </div>
-          </div>
-          <ul class="meta-pills">
-            <li><span class="pill pill-core">Core Must-Have</span></li>
-            <li><span class="pill">Planned</span></li>
-          </ul>
-          <p class="recipe">Wright–Fisher $X_{n+1}\mid X_n\sim\mathrm{Bin}(N,X_n/N)$, martingale ⇒ fixation prob. $X_0/N$; coalescence time geometric → $\mathrm{Exp}(1)$ on time scale $N$; Watterson &amp; pairwise-difference estimators of $\theta$; IBD probability via lineage transition graphs; Moran with invasion → diffusion limit.</p>
-        </article>
-      </li>
+    <li class="toc-chapter is-planned">
+      <h2><span class="num">5</span>Continuous ODEs &amp; Phase Portraits <span class="status">planned</span></h2>
+      <p>Linear systems, linearization, nullclines, and ruling out periodic orbits · Sheet 6</p>
+    </li>
 
-      <li data-module-total="m03" data-total="5">
-        <article class="module-card is-planned">
-          <div class="module-card-head">
-            <span class="module-num">03</span>
-            <div>
-              <h3>Scaling Limits: Diffusion Approximation, Fokker–Planck, SDEs &amp; Transport PDEs</h3>
-              <p class="module-meta"><b>Script</b> Ch. 2.4–2.9 (pp. 48–72)<br><b>Sheets</b> Sheet 4 (Ex. 1–4) · Sheet 5 (Ex. 1)</p>
-            </div>
-          </div>
-          <ul class="meta-pills">
-            <li><span class="pill pill-core">Core Must-Have</span></li>
-            <li><span class="pill">Planned</span></li>
-          </ul>
-          <p class="recipe">master equation → Taylor expansion → $u_t=-\partial_x(A u)+\tfrac{1}{2N}\partial_x^2(B u)$ and the matching SDE; mean ODE by integration by parts; transport equation by characteristics, $u(x,t)=u_0(g(x,t))$.</p>
-        </article>
-      </li>
+    <li class="toc-chapter is-planned">
+      <h2><span class="num">6</span>Bifurcations &amp; the Chemostat <span class="status">planned</span></h2>
+      <p>Dimension reduction, tipping points, backward bifurcations, and competition · Sheet 7, Sheet 8 (1)</p>
+    </li>
 
-      <li data-module-total="m04" data-total="3">
-        <article class="module-card is-planned">
-          <div class="module-card-head">
-            <span class="module-num">04</span>
-            <div>
-              <h3>Discrete-Time Dynamical Systems, Conjugacy &amp; Li–Yorke Chaos</h3>
-              <p class="module-meta"><b>Script</b> Ch. 3 (pp. 74–93)<br><b>Sheets</b> Sheet 5 (Ex. 2–4)</p>
-            </div>
-          </div>
-          <ul class="meta-pills">
-            <li><span class="pill pill-high">High ROI</span></li>
-            <li><span class="pill">Planned</span></li>
-          </ul>
-          <p class="recipe">fixed points &amp; stability via $|f'(x^*)|&lt;1$; conjugacy $h\circ f=g\circ h$ (try $h(x)=x^a$, rescale $k$ away); Ricker bifurcations; period 3 ⇒ chaos (Li–Yorke); linear-regression fit of the Ricker map.</p>
-        </article>
-      </li>
+    <li class="toc-chapter is-planned">
+      <h2><span class="num">7</span>Birth–Death Processes &amp; Early Outbreaks <span class="status">planned</span></h2>
+      <p>Generating functions, non-explosion by coupling, and estimating R₀ · Sheet 8 (2–4)</p>
+    </li>
 
-      <li data-module-total="m05" data-total="6">
-        <article class="module-card is-planned">
-          <div class="module-card-head">
-            <span class="module-num">05</span>
-            <div>
-              <h3>Continuous-Time ODE Toolkit: Linear Zoo, Hartman–Grobman &amp; Bendixson–Dulac</h3>
-              <p class="module-meta"><b>Script</b> Ch. 4.1–4.5 (pp. 94–108)<br><b>Sheets</b> Sheet 6 (Extra + Ex. 1–5)</p>
-            </div>
-          </div>
-          <ul class="meta-pills">
-            <li><span class="pill pill-core">Core Must-Have</span></li>
-            <li><span class="pill">Planned</span></li>
-          </ul>
-          <p class="recipe">separation of variables; eigenvalues of $A$ → zoo type (node / saddle / focus / center) + phase portrait; linearise at equilibria (Hartman–Grobman); exclude periodic orbits with Bendixson–Dulac; boundedness; compartment (lake) model.</p>
-        </article>
-      </li>
+    <li class="toc-chapter is-planned">
+      <h2><span class="num">8–10</span>Fluctuations, Slowing Down &amp; Predator–Prey <span class="status">upcoming sheets</span></h2>
+      <p>Ornstein–Uhlenbeck, quasi-steady states, critical slowing down, Lotka–Volterra &amp; Lyapunov functions</p>
+    </li>
 
-      <li data-module-total="m06" data-total="5">
-        <article class="module-card is-planned">
-          <div class="module-card-head">
-            <span class="module-num">06</span>
-            <div>
-              <h3>Bifurcations, Asymptotically Autonomous Systems &amp; Chemostat</h3>
-              <p class="module-meta"><b>Script</b> Ch. 4.6 (pp. 109–123)<br><b>Sheets</b> Sheet 7 (Ex. 1–4) · Sheet 8 (Ex. 1)</p>
-            </div>
-          </div>
-          <ul class="meta-pills">
-            <li><span class="pill pill-core">Core Must-Have</span></li>
-            <li><span class="pill">Planned</span></li>
-          </ul>
-          <p class="recipe">reduce dimension via a conserved/limiting quantity (asymptotically autonomous systems); stationary states + Jacobian stability vs. parameter; name the bifurcation (saddle-node, transcritical, pitchfork, Hopf) and sketch the diagram; chemostat washout; SIR stability.</p>
-        </article>
-      </li>
+  </ol>
 
-      <li data-module-total="m07" data-total="3">
-        <article class="module-card is-planned">
-          <div class="module-card-head">
-            <span class="module-num">07</span>
-            <div>
-              <h3>Birth–Death Processes, PGFs, Characteristics &amp; Early Epidemic $R_0$</h3>
-              <p class="module-meta"><b>Script</b> Ch. 5.1–5.4 (pp. 124–133)<br><b>Sheets</b> Sheet 8 (Ex. 2–4)</p>
-            </div>
-          </div>
-          <ul class="meta-pills">
-            <li><span class="pill pill-core">Core Must-Have</span></li>
-            <li><span class="pill">Planned</span></li>
-          </ul>
-          <p class="recipe">master equation → PDE for $f(s,t)=\sum_i s^i p_i(t)$ → method of characteristics; pure birth process ⇒ geometric distribution; growth rate $\lambda$ from a log-linear fit, $R_0 = 1+\lambda/\alpha$; branching-process extinction probability.</p>
-        </article>
-      </li>
+  <footer class="toc-footer">
+    <p><a href="cheat-sheet.html">A4 cheat sheet</a> — the lines worth copying by hand, growing chapter by chapter.</p>
 
-      <li>
-        <article class="module-card is-planned">
-          <div class="module-card-head">
-            <span class="module-num">08</span>
-            <div>
-              <h3>Ornstein–Uhlenbeck Fluctuations &amp; Quasi-Steady State</h3>
-              <p class="module-meta"><b>Script</b> Ch. 5.5–5.7 (pp. 134–145)<br><b>Sheets</b> upcoming Sheets 9–10</p>
-            </div>
-          </div>
-          <ul class="meta-pills">
-            <li><span class="pill pill-upcoming">Upcoming</span></li>
-            <li><span class="pill">Planned</span></li>
-          </ul>
-          <p class="recipe">linearise the stochastic process at a stationary state → Ornstein–Uhlenbeck process, stationary mean/variance; quasi-steady state of the process conditioned on non-extinction.</p>
-        </article>
-      </li>
+    <details class="disclosure">
+      <summary>Walk tutor prompt for a phone AI</summary>
+      <p>Paste it as the first message of a new chat, then ask it to explain, quiz, or check your cheat-sheet lines. <a href="tutor-prompt.md">Plain text version</a>.</p>
+      <p><button class="text-btn" type="button" data-copy-target="tutor-prompt">Copy prompt</button></p>
+      <pre id="tutor-prompt" class="wrap">Be my tutor for TUM MA 3601, Mathematical Models in Biology 1 (Prof. Johannes Müller). I'm a maths undergrad preparing for the written exam (one handwritten A4 sheet allowed). I'm usually walking and reading on a phone, sometimes by voice.
 
-      <li>
-        <article class="module-card is-planned">
-          <div class="module-card-head">
-            <span class="module-num">09</span>
-            <div>
-              <h3>Critical Slowing Down &amp; Tipping Scaling</h3>
-              <p class="module-meta"><b>Script</b> Ch. 6.1–6.2 (pp. 146–151)<br><b>Sheets</b> upcoming Sheets 10–11</p>
-            </div>
-          </div>
-          <ul class="meta-pills">
-            <li><span class="pill pill-medium">Medium ROI</span></li>
-            <li><span class="pill">Planned</span></li>
-          </ul>
-          <p class="recipe">near a bifurcation the leading eigenvalue → 0: return time, variance and autocorrelation of fluctuations grow (scaling result) as early-warning signals.</p>
-        </article>
-      </li>
+How to talk to me
+- Plain, warm, direct. Short paragraphs, numbered steps, no tables wider than a phone.
+- Never skip algebra. One step per line, and name the move (chain rule, integration by parts, substitution u = 1 - e^{-mu t}, ...).
+- Write maths in plain text, e.g. p_i' = (i+1) mu p_{i+1} - i mu p_i. LaTeX only if I ask.
+- No disclaimers or filler. If you're unsure what the lecture notes say, say so in one line and carry on.
+- End each answer with one short question that checks I understood.
 
-      <li>
-        <article class="module-card is-planned">
-          <div class="module-card-head">
-            <span class="module-num">10</span>
-            <div>
-              <h3>Predator–Prey Systems, Rosenzweig–MacArthur &amp; Lyapunov Functions</h3>
-              <p class="module-meta"><b>Script</b> Ch. 7.1–7.5 (pp. 159–176)<br><b>Sheets</b> upcoming Sheets 11–13</p>
-            </div>
-          </div>
-          <ul class="meta-pills">
-            <li><span class="pill pill-core">Core Must-Have</span></li>
-            <li><span class="pill pill-upcoming">Upcoming</span></li>
-          </ul>
-          <p class="recipe">Lotka–Volterra first integral as Lyapunov function; Lyapunov/LaSalle arguments for global stability; Rosenzweig–MacArthur equilibria and Hopf bifurcation (paradox of enrichment); three trophic levels.</p>
-        </article>
-      </li>
+Notation (match it exactly)
+- State x, stoichiometric matrix N (bold), rate vector v(x), ODE x' = N v(x). Closed system: e^T N = 0^T. Conserved quantity w^T x whenever w^T N = 0^T.
+- Lifetime T, survival S(t) = P(T &gt; t), hazard mu(t): P(T in [t, t+dt] | T &gt; t) = mu(t) dt + o(dt), so S' = -mu(t) S and S(t) = S(0) exp(-int_0^t mu).
+- Exp(mu): mean 1/mu, memoryless. Min of independent Exp(lambda_i) is Exp(sum lambda_i).
+- N individuals dying at rate mu: Y_t ~ Bin(N, e^{-mu t}), p_i(t) = P(Y_t = i). Last death D: E[D] = H_N / mu.
+- Markov chain: p' = Q p, Q columns sum to 0, stationary Q p* = 0 with sum p* = 1.
+- Later chapters: Moran / Wright–Fisher, coalescent, Fokker–Planck u_t = -(A u)_x + (1/2N)(B u)_xx, logistic and Ricker maps, phase portraits, chemostat, birth–death generating function f(s,t) = sum s^k p_k(t), R_0, Ornstein–Uhlenbeck, Lotka–Volterra.
 
-    </ol>
-  </section>
+Course order
+1 Compartments, lifetimes &amp; master equations · 2 Population genetics &amp; coalescent · 3 Diffusion limits &amp; transport equations · 4 Discrete maps &amp; chaos · 5 ODEs &amp; phase portraits · 6 Bifurcations &amp; chemostat · 7 Birth–death processes &amp; early outbreaks · 8–10 Fluctuations, slowing down &amp; predator–prey.
 
-  <!-- ===== Safe-to-skip ===== -->
-  <section class="card" id="skip" aria-labelledby="skip-title">
-    <h2 id="skip-title">Safe-to-skip list (save hours)</h2>
-    <p class="small muted">Biology essays and digressions. Skim the pictures at most when optimising for a pass.</p>
-    <ul>
-      <li><span class="pill pill-skip">Skip</span> <strong>Ch. 1.1–1.3</strong> (pp. 3–6): motivation vignettes (genetic data, gene expression, neuro-biology).</li>
-      <li><span class="pill pill-skip">Skip</span> <strong>Ch. 3.4</strong> (pp. 89–90): discussion of data.</li>
-      <li><span class="pill pill-skip">Skip</span> <strong>Ch. 6.3–6.4</strong> (pp. 152–158): laboratory experiment &amp; climate data essays.</li>
-      <li><span class="pill pill-skip">Skip</span> <strong>Ch. 7.6–7.7</strong> (pp. 177–183): food-web evolution &amp; mass-extinction essays.</li>
-      <li><span class="pill pill-skip">Skip</span> <strong>Heavy measure-theoretic proofs</strong> (e.g. the formal construction of a Markov process): know the statements, not the proofs.</li>
-    </ul>
-  </section>
+What I'll ask for
+- EXPLAIN &lt;topic&gt;: the idea in two or three sentences, the precise statement, one tiny example worked in full, then how an exam question signals it and the usual mistake.
+- QUIZ &lt;lesson or topic&gt;: one question at a time, doable in my head. Wait for my answer, then show the right reasoning briefly. After five, tell me my weakest spot.
+- CHECK &lt;lines from my cheat sheet&gt;: find sign, factor and missing-assumption errors and suggest a tighter line.
 
-  <!-- ===== Tutor prompt ===== -->
-  <section class="card" id="tutor" aria-labelledby="tutor-title">
-    <h2 id="tutor-title">Pocket AI Walk Tutor Prompt</h2>
-    <p>Paste it as the first message in Gemini, ChatGPT or Claude on your phone, then use the voice/chat commands <code>EXPLAIN</code>, <code>WALK QUIZ</code> and <code>CHEAT SHEET CHECK</code>.</p>
-    <div class="prompt-actions">
-      <button class="copy-btn" type="button" data-copy-target="#tutor-prompt">Copy Prompt</button>
-      <a class="btn btn-small" href="tutor-prompt.md">Open as .md</a>
-    </div>
-<pre class="prompt-box" id="tutor-prompt">You are my pocket tutor for TUM MA 3601 "Mathematical Models in Biology 1" (Prof. Johannes Müller, WS 2026/27).
+Reply first with just: "Ready — what are we looking at?"</pre>
+    </details>
 
-ME: 5th-semester B.Sc. Mathematics student. Goal: pass the written exam (60–90 min, late February) safely in minimum time. Allowed aid: ONE double-sided handwritten A4 cheat sheet. I am usually WALKING and reading on a phone, often using voice.
-
-COURSE MAP (Müller's lecture script):
-M1 Model building (state, processes, stoichiometric vectors, propensities, ODE), survival times P(T&gt;t), Markov death process, master equations (Ch. 1.4, 2.1–2.2)
-M2 Moran, Wright–Fisher, Kingman coalescent, Watterson &amp; pairwise-difference estimators, IBD (Ch. 2.3)
-M3 Diffusion approximation, Fokker–Planck, SDEs, transport equations &amp; characteristics, deterministic limit (Ch. 2.4–2.9)
-M4 Discrete-time logistic/Ricker maps, fixed points &amp; stability, conjugacy, bifurcations, Li–Yorke (Ch. 3)
-M5 Linear ODE "zoo", stability, Hartman–Grobman, Bendixson–Dulac, separation of variables (Ch. 4.1–4.5)
-M6 Chemostat, bifurcations in a nutshell, asymptotically autonomous systems (Ch. 4.6)
-M7 Stochastic logistic process, birth–death processes, generating functions + method of characteristics, early-epidemic R0 (Ch. 5.1–5.4)
-M8 Ornstein–Uhlenbeck approximation, quasi-steady state (Ch. 5.5–5.7)
-M9 Critical slowing down (Ch. 6.1–6.2)
-M10 Lotka–Volterra, Lyapunov functions, Rosenzweig–MacArthur, food chains (Ch. 7.1–7.5)
-
-RULES
-1. NEVER skip algebra. One step per line, and name the rule used (chain rule, integration by parts, first-order Taylor, Binomial theorem, ...).
-2. Phone-readable: short blocks (max ~6 lines), numbered steps, no wide tables, no long preambles. Write math inline in plain text, e.g. dp_k/dt = -mu*k*p_k + mu*(k+1)*p_{k+1}. Use LaTeX only if I ask.
-3. Use Müller's notation: state X_t, p_k(t) = P(X_t = k), survival P(T &gt; t), death rate mu, birth/infection rate beta, stoichiometric vectors Delta X_i, stoichiometric matrix N (bold N vs population size N), propensities g_i and rate vector v (ODE x' = N v), infinitesimal generator Q (dp/dt = Q p, columns sum to 0), generating function f(s,t) = sum_k s^k p_k(t), Fokker–Planck density u(x,t) with u_t = -d/dx(A(x) u) + 1/(2N) d²/dx²(B(x) u), transport equation u_t + f(x) u_x = h(x) u solved via characteristics.
-4. Exam focus: for every method say the TRIGGER (how the exam question signals it), the RECIPE (steps), and the TRAP (typical mistake). Skip measure-theoretic proofs and biology essays unless I ask.
-5. If you are not sure what the script says, say so. Never invent page numbers, theorems or exam questions.
-6. End every reply with ONE short check question for me.
-
-COMMANDS (I may say them out loud):
-EXPLAIN &lt;topic&gt; → (a) intuition in 2–3 sentences, (b) minimal precise definition/statement, (c) one tiny fully worked example with every step, (d) trigger + recipe + trap.
-WALK QUIZ &lt;module or topic&gt; → ask ONE question at a time (mix: concept, 1-line computation doable in my head, "which method would you use?"). Wait for my answer. Grade it, show the full correct reasoning briefly, then ask the next. After 5 questions: score, my weakest point, and what to re-read.
-CHEAT SHEET CHECK &lt;my lines&gt; → check each formula/statement for correctness, missing assumptions, sign and factor errors; suggest a denser but equivalent line; then list the 3 most exam-relevant items still missing for that module.
-
-Start by replying only: "Ready. Which module, and EXPLAIN, WALK QUIZ or CHEAT SHEET CHECK?"</pre>
-  </section>
-
-  <footer class="module-footer">
-    <nav class="footer-nav" aria-label="Module navigation">
-      <a href="#roadmap">↑ Roadmap</a>
-      <a href="modules/m01-modeling-master-eq.html">Start Module 1 →</a>
-    </nav>
-    <p>Unofficial self-study companion for TUM MA 3601. Not affiliated with TUM or the lecturer. Page numbers refer to the WS 2026/27 lecture script; if anything here disagrees with the script, the script wins.</p>
+    <p style="margin-top:1.4em"><small>Safe to skip in the lecture notes: the pure biology vignettes and the measure-theoretic existence proofs.</small></p>
   </footer>
 
 </main>

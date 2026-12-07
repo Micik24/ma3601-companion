@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Many Individuals &amp; Master Equations · MA 3601</title>
+<meta name="description" content="From N random lifetimes to master equations, transition graphs and stationary distributions.">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("ma3601-theme"); } catch (e) { t = null; }
+  if (t !== "light" && t !== "dark") {
+    try { t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+    catch (e) { t = "light"; }
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+<style>
+  /* Lesson-local figure internals. Ink only: currentColor + opacity. */
+  .l13-fig svg { display: block; width: 100%; height: auto; color: inherit; overflow: visible; }
+  .l13-fig text { fill: currentColor; font-size: 11px; font-family: inherit; }
+  .l13-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-top: .6rem; }
+  .l13-controls .l13-sep { opacity: .3; }
+  .l13-controls button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .l13-readout { font-variant-numeric: tabular-nums; font-size: .85rem; opacity: .75; margin: .4rem 0 0; min-height: 1.3em; }
+  .l13-dot-ring { fill: none; stroke: currentColor; stroke-opacity: .22; stroke-width: 1; }
+  .l13-dot { fill: currentColor; transition: opacity .35s ease, transform .35s ease; transform-box: fill-box; transform-origin: center; }
+  .l13-dot.is-dead { opacity: 0; transform: scale(.3); }
+  .l13-axis { stroke: currentColor; stroke-opacity: .45; stroke-width: 1; fill: none; }
+  .l13-mean { stroke: currentColor; stroke-opacity: .45; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+  .l13-step { stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linejoin: round; }
+  .l13-cursor { stroke: currentColor; stroke-opacity: .3; stroke-width: 1; }
+  .l13-node { fill: none; stroke: currentColor; stroke-width: 1.2; transition: stroke-width .15s ease; }
+  .l13-node.is-here { stroke-width: 2.6; }
+  .l13-edge { stroke: currentColor; stroke-width: 1.2; fill: none; opacity: .6; transition: opacity .2s ease; }
+  .l13-reset { stroke: currentColor; stroke-width: 1; fill: none; opacity: .25; transition: opacity .2s ease; }
+  .l13-edge.is-hot, .l13-reset.is-hot { opacity: 1; stroke-width: 2; }
+  .l13-marker { fill: currentColor; transition: transform .16s ease-out; }
+  .l13-bar { fill: currentColor; opacity: .7; }
+  .l13-theory { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 3 2; }
+  .l13-faint { opacity: .55; }
+  @media (prefers-reduced-motion: reduce) {
+    .l13-dot, .l13-marker, .l13-node, .l13-edge, .l13-reset { transition: none; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="../index.html">← Contents</a><nav class="topbar-nav"><a href="../cheat-sheet.html">Cheat sheet</a><button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">◐</button></nav></div></header>
+
+<main class="page">
+
+<div class="lesson-header">
+  <p class="kicker">Chapter 1 · Lesson 3 of 3</p>
+  <h1>Many Individuals &amp; Master Equations</h1>
+  <p class="lead">One random lifetime is a coin that eventually flips. A population is many coins flipping at once — and keeping track of them leads straight to the master equation, the workhorse of this course.</p>
+</div>
+
+<h2>From one channel to $N$ channels</h2>
+
+<p>In the last lesson a single ion channel stayed open for an $\mathrm{Exp}(\mu)$ time, so $P(\text{still open at } t) = e^{-\mu t}$. A real membrane carries many channels. Put $N$ of them side by side, all open at $t = 0$, each closing independently, and let $Y_t$ be the number still open at time $t$.</p>
+
+<p>Each channel is a coin that shows "open" with probability $e^{-\mu t}$, and the coins are independent. So, with no work at all,</p>
+
+<div class="math-scroll">$$Y_t \sim \mathrm{Bin}\big(N,\, e^{-\mu t}\big), \qquad E[Y_t] = N e^{-\mu t}.$$</div>
+
+<p>The mean solves $y' = -\mu y$, $y(0) = N$: the deterministic decay ODE from Lesson 1.1. The ODE describes the average; the randomness lives around it.</p>
+
+<h2>Why only one thing happens at a time</h2>
+
+<p>The binomial came for free because the channels never interact. In most models they do, and then we can't write $P(Y_t = i)$ down directly. Instead we ask a local question: <em>what can happen in a short window $[t, t+\Delta t]$?</em></p>
+
+<p>Say $k$ individuals are alive. By memorylessness, each one dies in the window with probability $\mu\Delta t + o(\Delta t)$, independently of the others. So</p>
+
+<ul>
+  <li>exactly one dies: $k\mu\Delta t + o(\Delta t)$,</li>
+  <li>two or more die: at most $\binom{k}{2}(\mu\Delta t)^2 = O(\Delta t^2)$,</li>
+  <li>nobody dies: $1 - k\mu\Delta t + o(\Delta t)$.</li>
+</ul>
+
+<p>Double events are second order. Once we divide by $\Delta t$ and let $\Delta t \to 0$ they vanish. In continuous time the population moves in single steps $k \to k-1$, at rate $k\mu$.</p>
+
+<p>Now track $p_i(t) = P(Y_t = i)$. To be in state $i$ at time $t + \Delta t$, you were either in $i+1$ and one died, or already in $i$ and nobody died:</p>
+
+<div class="math-scroll">$$p_i(t+\Delta t) = (i+1)\mu\Delta t\; p_{i+1}(t) + \big(1 - i\mu\Delta t\big)\, p_i(t) + o(\Delta t).$$</div>
+
+<p>Subtract $p_i(t)$, divide by $\Delta t$, let $\Delta t \to 0$:</p>
+
+<div class="key-idea">
+  <div class="math-scroll">$$p_i'(t) = (i+1)\mu\, p_{i+1}(t) \;-\; i\mu\, p_i(t), \qquad i = 0, \dots, N,$$</div>
+  <p>with $p_{N+1} \equiv 0$. This is the <strong>master equation</strong>: probability flowing in from $i+1$, minus probability flowing out of $i$.</p>
+</div>
+
+<figure class="ink-figure l13-fig" id="fig-death">
+  <svg viewBox="0 0 340 252" role="img" aria-label="A grid of dots disappearing at random exponential times, with a step plot of the number still alive.">
+    <g data-grid></g>
+    <g>
+      <line class="l13-axis" x1="34" y1="236" x2="322" y2="236"/>
+      <line class="l13-axis" x1="34" y1="236" x2="34" y2="156"/>
+      <text x="8" y="162">Y</text><text x="15" y="166" style="font-size:8px">t</text>
+      <text x="314" y="250">t</text>
+      <text x="38" y="250" class="l13-faint">0</text>
+      <path class="l13-mean" data-mean d=""/>
+      <line class="l13-mean" data-ed-line x1="0" y1="152" x2="0" y2="236"/>
+      <text data-ed-label x="0" y="150" text-anchor="middle">E[D]</text>
+      <line class="l13-cursor" data-cursor x1="34" y1="156" x2="34" y2="236"/>
+      <path class="l13-step" data-step d=""/>
+    </g>
+  </svg>
+  <div class="ink-controls">
+    <button type="button" data-replay>Replay</button>
+    <span class="l13-sep">·</span>
+    <span>N =</span>
+    <button type="button" data-n="10" aria-pressed="false">10</button>
+    <button type="button" data-n="20" aria-pressed="true">20</button>
+    <button type="button" data-n="50" aria-pressed="false">50</button>
+  </div>
+  <p class="ink-readout" data-readout aria-live="polite"></p>
+  <figcaption>Each dot gets its own $\mathrm{Exp}(\mu)$ lifetime; time is in units of $1/\mu$. Dashed curve: $Ne^{-\mu t}$. The crowd thins in a blink — with $k$ alive, the next death comes at rate $k\mu$ — and then the last two or three stubborn dots take most of the wait.</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">Multiply the starting population by 100, from $N = 10$ to $N = 1000$. Roughly how much longer until the very last individual dies?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Way less than 100×. The extra 990 individuals all die during the fast early phase when k is huge; only the slow tail at the end dominates, so the mean grows like $\ln N$ (from ~2.9/μ to ~7.5/μ, only ~2.5×).">~100× longer</button>
+    <button type="button" data-answer="wrong" data-feedback="Still too high. With k alive the next death takes only 1/(kμ), so the first 990 vanish almost immediately. The mean grows like $\ln N$, from ~2.9/μ to ~7.5/μ — only ~2.5×.">~10× longer</button>
+    <button type="button" data-answer="correct" data-feedback="Right — only about 2.5×. The 990 extra individuals vanish during the frantic early phase; the slow last few survivors are the same either way, so the mean goes from ~2.9/μ to ~7.5/μ ($\ln N$ scaling).">Only ~2.5× longer</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<section class="exercise" id="s2e1">
+  <p class="ex-label">Sheet 2 · Exercise 1</p>
+  <h3 class="ex-title">When does the last individual die?</h3>
+  <p>$N$ individuals are alive at $t = 0$, and $Y_t \sim \mathrm{Bin}(N, e^{-\mu t})$ of them are alive at time $t$. Let $D$ be the time at which the last one dies.</p>
+  <p>(a) Find $P(D \le t)$. &nbsp;(b) Find $E[D]$. How does it scale with $N$?</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>"Everyone is dead by time $t$" is the same event as $\{Y_t = 0\}$.</p>
+    <p>For a nonnegative random variable, $E[D] = \int_0^\infty P(D > t)\,dt$. The integrand will contain $(1 - e^{-\mu t})^N$, so try $u = 1 - e^{-\mu t}$ — and remember what $\frac{1 - u^N}{1-u}$ is as a polynomial.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Solution</summary>
+    <p><strong>(a)</strong> $\{D \le t\} = \{Y_t = 0\}$, and each individual is dead by $t$ independently with probability $1 - e^{-\mu t}$:</p>
+    <div class="math-scroll">$$P(D \le t) = P(Y_t = 0) = \big(1 - e^{-\mu t}\big)^N.$$</div>
+    <p><strong>(b)</strong> Since $D \ge 0$,</p>
+    <div class="math-scroll">$$E[D] = \int_0^\infty P(D > t)\,dt = \int_0^\infty \Big(1 - \big(1 - e^{-\mu t}\big)^N\Big)\,dt.$$</div>
+    <p>Substitute $u = 1 - e^{-\mu t}$. Then $du = \mu e^{-\mu t}\,dt = \mu(1-u)\,dt$, and $t: 0 \to \infty$ becomes $u: 0 \to 1$:</p>
+    <div class="math-scroll">$$E[D] = \frac{1}{\mu}\int_0^1 \frac{1 - u^N}{1 - u}\,du = \frac{1}{\mu}\int_0^1 \big(1 + u + \dots + u^{N-1}\big)\,du = \frac{1}{\mu}\sum_{k=1}^N \frac{1}{k} = \frac{H_N}{\mu}.$$</div>
+    <p><strong>Sanity check.</strong> With $k$ alive, the next death is the first of $k$ exponential clocks, i.e. it comes after an $\mathrm{Exp}(k\mu)$ time with mean $\frac{1}{k\mu}$. $D$ is the sum of these waits for $k = N, N-1, \dots, 1$ — the same $\sum_k \frac{1}{k\mu}$.</p>
+    <p><strong>Scaling.</strong> $H_N = \ln N + \gamma_E + o(1)$ with $\gamma_E \approx 0.577$, so</p>
+    <div class="math-scroll">$$E[D] \approx \frac{\ln N + \gamma_E}{\mu}:$$</div>
+    <p>logarithmic in $N$. A population a thousand times larger lives only about $\ln 1000 \approx 7$ mean lifetimes longer.</p>
+  </details>
+</section>
+
+<h2>Master equations straight off a graph</h2>
+
+<p>The death process hides a pattern worth naming. Draw each state as a node and every possible jump as an arrow labelled with its rate. The $\Delta t$ argument above works the same way for any such graph, so you never need to repeat it. For every state $k$:</p>
+
+<div class="key-idea">
+  <div class="math-scroll">$$\dot p_k = \sum_{j \to k} (\text{rate } j \to k)\; p_j \;-\; \Big(\text{total rate out of } k\Big)\, p_k.$$</div>
+  <p>Inflow along every arrow pointing in, minus outflow along every arrow pointing out.</p>
+</div>
+
+<p>Stack the $p_k$ into a column vector $p$. Then $\dot p = Qp$, where $Q_{kj}$ is the rate $j \to k$ for $j \ne k$, and $Q_{kk}$ is minus the total rate out of $k$. For the death process with $N = 2$ and ordering $(p_0, p_1, p_2)$:</p>
+
+<div class="math-scroll">$$Q = \begin{pmatrix} 0 & \mu & 0 \\ 0 & -\mu & 2\mu \\ 0 & 0 & -2\mu \end{pmatrix}.$$</div>
+
+<p>Every <strong>column</strong> of $Q$ sums to $0$. Column $j$ lists the rates out of $j$ (off the diagonal) and their total with a minus sign (on it): whatever leaves $j$ lands somewhere. That is conservation of probability, $\frac{d}{dt}\sum_k p_k = \mathbf{1}^{T} Q p = 0$.</p>
+
+<p>A <strong>stationary distribution</strong> is one that doesn't change in time:</p>
+
+<div class="math-scroll">$$Q p^* = 0, \qquad p^*_k \ge 0, \qquad \textstyle\sum_k p^*_k = 1.$$</div>
+
+<p>For the death process that's $p^* = (1, 0, 0)$ — eventually everybody is gone. Things get interesting when the population can also grow.</p>
+
+<h3>How the chain actually moves</h3>
+
+<p>Sit in state $a$ with outgoing arrows of rates $\lambda_1, \dots, \lambda_n$. Picture $n$ independent alarm clocks, clock $\ell$ ringing after an $\mathrm{Exp}(\lambda_\ell)$ time. The first ring wins:</p>
+
+<ul>
+  <li>you stay in $a$ for an $\mathrm{Exp}(\lambda_1 + \dots + \lambda_n)$ time,</li>
+  <li>you then jump along arrow $k$ with probability $\lambda_k \big/ \sum_\ell \lambda_\ell$,</li>
+  <li>in the new state all clocks start afresh — memorylessness.</li>
+</ul>
+
+<p>Here is a chain run exactly that way. Immigrants arrive at rate $\lambda$, so $n \to n+1$. Independently, a predator turns up at rate $\gamma$ and wipes everyone out, so $n \to 0$.</p>
+
+<figure class="ink-figure l13-fig" id="fig-chain">
+  <svg viewBox="0 0 340 244" role="img" aria-label="Transition graph 0 to 6+ with forward arrows at rate lambda and reset arcs at rate gamma back to 0, a hopping marker, and a histogram of time spent in each state against the dashed equilibrium.">
+    <defs>
+      <marker id="l13-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L8,4 L0,8 z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <g data-resets></g>
+    <g data-edges></g>
+    <g data-nodes></g>
+    <path class="l13-marker" data-marker d="M-5,0 L5,0 L0,7 z"/>
+    <g data-hist></g>
+    <line class="l13-axis" x1="8" y1="222" x2="332" y2="222"/>
+  </svg>
+  <div class="ink-controls">
+    <button type="button" data-speed="1" aria-pressed="true">1× rates (λ, γ)</button>
+    <button type="button" data-speed="2" aria-pressed="false">2× rates (2λ, 2γ)</button>
+    <span class="l13-sep">·</span>
+    <button type="button" data-play>Pause</button>
+    <button type="button" data-reset>Reset</button>
+  </div>
+  <p class="ink-readout" data-readout aria-live="off"></p>
+  <figcaption>Here $\lambda = 1$, $\gamma = 0.5$. Solid bars: fraction of time spent in each state so far. Dashed outlines: the equilibrium. Switch to 2× rates — the chain hops twice as fast, and the dashed outlines don't move at all.</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">You double both the immigration rate $\lambda$ and the predator rate $\gamma$. What changes?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="No — predators also arrive twice as often, so they wipe out the population twice as fast. Doubling every rate gives $2Q$, and $2Qp^*=0 \iff Qp^*=0$, so $p^*$ doesn't move.">The mean population doubles</button>
+    <button type="button" data-answer="wrong" data-feedback="No — immigration doubled too, so the ratio $\lambda/\gamma$ is unchanged. Only the clock runs twice as fast; $p^*$ stays identical.">The equilibrium shifts toward 0</button>
+    <button type="button" data-answer="correct" data-feedback="Right — only the clock speeds up. Doubling every rate gives $2Q$, and $2Qp^*=0 \iff Qp^*=0$. Same proportions between arrows, same equilibrium, just twice as fast.">Only the clock speeds up — $p^*$ is unchanged</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<section class="exercise" id="s2e2">
+  <p class="ex-label">Sheet 2 · Exercise 2</p>
+  <h3 class="ex-title">Immigration and catastrophes</h3>
+  <p>Individuals immigrate at a constant rate $\lambda$ but neither reproduce nor die naturally. At exponentially distributed times with rate $\gamma$, independent of the population size, a predator arrives, eliminates the whole population, and leaves, so the population can build up again.</p>
+  <p>Derive the master equations and their stationary solution. Can all parameters be determined from the stationary solution alone?</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Draw the graph. Which arrows point into a state $n \ge 1$? Which arrows point into $0$ — and how many of them are there? The inflow into $0$ is an infinite sum; $\sum_{m \ge 1} p_m = 1 - p_0$ tames it.</p>
+    <p>For the stationary solution, solve the $0$-equation first, then use the $n$-equation as a recursion.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Solution</summary>
+    <p><strong>Graph.</strong> $n \to n+1$ at rate $\lambda$ for all $n \ge 0$; $n \to 0$ at rate $\gamma$ for all $n \ge 1$.</p>
+    <p><strong>Master equations.</strong> State $n \ge 1$: one arrow in (from $n-1$, rate $\lambda$), total rate out $\lambda + \gamma$. State $0$: arrows in from every $m \ge 1$ (rate $\gamma$), rate out $\lambda$.</p>
+    <div class="math-scroll">$$\begin{aligned} p_n' &= \lambda\, p_{n-1} - (\lambda + \gamma)\, p_n, \qquad n \ge 1, \\ p_0' &= \gamma \sum_{m \ge 1} p_m - \lambda\, p_0 = \gamma\,(1 - p_0) - \lambda\, p_0. \end{aligned}$$</div>
+    <p><strong>Stationary solution.</strong> Set the derivatives to $0$. The second equation gives $p_0^* = \frac{\gamma}{\lambda+\gamma}$. The first gives $p_n^* = \frac{\lambda}{\lambda+\gamma}\, p_{n-1}^*$, so</p>
+    <div class="math-scroll">$$p_n^* = \frac{\gamma}{\lambda+\gamma}\left(\frac{\lambda}{\lambda+\gamma}\right)^{n}, \qquad n \ge 0.$$</div>
+    <p>A geometric distribution. Normalisation: $\frac{\gamma}{\lambda+\gamma}\cdot \frac{1}{1 - \lambda/(\lambda+\gamma)} = 1$. ✓ &nbsp;Reading: each event is a catastrophe with probability $\frac{\gamma}{\lambda+\gamma}$, and $n$ counts the immigrations since the last one. The mean is $\lambda/\gamma$.</p>
+    <p><strong>Identifiability: no.</strong> With $\rho = \lambda/\gamma$, $\frac{\lambda}{\lambda+\gamma} = \frac{\rho}{1+\rho}$, so $p^*$ depends only on $\rho$. The pairs $(\lambda, \gamma)$ and $(c\lambda, c\gamma)$ give the same equilibrium for every $c > 0$. Equilibrium data fix the ratio, not the time scale — for that you need time-resolved data, such as waiting times between jumps or how fast $p(t)$ relaxes.</p>
+  </details>
+</section>
+
+<div class="key-idea">
+  <p><strong>Take-away.</strong> Single jumps only, to first order. Master equation = inflow minus outflow along the arrows; $\dot p = Qp$ with columns summing to zero. Equilibrium solves $Qp^* = 0$ — and it only sees ratios of rates, never the speed of the clock.</p>
+</div>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="1-3">Mark as read</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson context for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="1-2-lifetimes-and-hazards.html"><small>Previous</small>← 1.2 Lifetimes &amp; Hazards</a>
+  <a class="next" href="../cheat-sheet.html"><small>Summary</small>Chapter 1 Cheat Sheet →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 Mathematical Models in Biology 1 - Chapter 1, Lesson 1.3: Many Individuals and Master Equations.
+I am a 5th-semester B.Sc. math student. Please tutor me on this lesson; ask me questions, check my reasoning, keep it concise.
+
+Content of the lesson:
+1. N independent individuals, each alive for an Exp(mu) time. Y_t = number alive at t ~ Bin(N, exp(-mu t)); E[Y_t] = N exp(-mu t) solves y' = -mu y.
+2. In [t, t+dt] with k alive: one death with prob k mu dt + o(dt); two or more O(dt^2). So only single jumps k -> k-1 at rate k mu.
+   Master equation: p_i'(t) = (i+1) mu p_{i+1}(t) - i mu p_i(t), i = 0..N, p_{N+1} = 0.
+3. Sheet 2 Ex 1: D = time of last death. P(D <= t) = P(Y_t = 0) = (1 - exp(-mu t))^N.
+   E[D] = integral_0^inf P(D > t) dt; substitute u = 1 - exp(-mu t): E[D] = (1/mu) int_0^1 (1-u^N)/(1-u) du = H_N/mu = (1/mu) sum_{k=1}^N 1/k ~ (ln N + 0.577)/mu.
+   Intuition: with k alive the next death comes after Exp(k mu); D = sum of these waits. Logarithmic growth in N.
+4. General rule from a transition graph: dp_k/dt = sum over arrows j->k of (rate j->k) p_j - (total rate out of k) p_k.
+   Matrix form dp/dt = Q p, Q_kj = rate j->k (j != k), Q_kk = -(total rate out of k). Columns of Q sum to 0 (probability is conserved).
+   Stationary distribution: Q p* = 0, p* >= 0, sum p* = 1.
+5. How a continuous-time Markov chain moves: from state a with exit rates lambda_1..lambda_n, wait Exp(sum lambda_l), then jump to target k with probability lambda_k / sum lambda_l.
+6. Sheet 2 Ex 2 (immigration-catastrophe): n -> n+1 at rate lambda, n -> 0 at rate gamma.
+   p_n' = lambda p_{n-1} - (lambda+gamma) p_n (n >= 1); p_0' = gamma (1 - p_0) - lambda p_0.
+   Stationary: p_n* = gamma/(lambda+gamma) * (lambda/(lambda+gamma))^n, geometric, mean lambda/gamma.
+   Not identifiable from equilibrium: p* depends only on rho = lambda/gamma; (c lambda, c gamma) gives the same p*. Time-resolved data are needed to fix the time scale.</pre>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  function el(name, attrs, parent) {
+    var node = document.createElementNS(NS, name);
+    for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) node.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function expSample(rate) { return -Math.log(1 - Math.random()) / rate; }
+  function whenVisible(node, onIn, onOut) {
+    if (!("IntersectionObserver" in window)) { onIn(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) onIn(); else if (onOut) onOut(); });
+    }, { threshold: 0.35 });
+    io.observe(node);
+  }
+
+  /* ---------- Figure 1: N independent lifetimes ---------- */
+  (function () {
+    var fig = document.getElementById("fig-death");
+    if (!fig) return;
+    var grid = fig.querySelector("[data-grid]");
+    var stepPath = fig.querySelector("[data-step]");
+    var meanPath = fig.querySelector("[data-mean]");
+    var cursor = fig.querySelector("[data-cursor]");
+    var edLine = fig.querySelector("[data-ed-line]");
+    var edLabel = fig.querySelector("[data-ed-label]");
+    var readout = fig.querySelector("[data-readout]");
+    var X0 = 34, X1 = 318, Y0 = 236, Y1 = 160;
+    var SEC_PER_UNIT = 1.2; // real seconds per 1/mu
+    var N = 20, deaths = [], dots = [], D = 0, Tmax = 1, HN = 0, raf = 0, started = false;
+
+    function harmonic(n) { var s = 0; for (var k = 1; k <= n; k++) s += 1 / k; return s; }
+    function xOf(t) { return X0 + (X1 - X0) * Math.min(t, Tmax) / Tmax; }
+    function yOf(k) { return Y0 - (Y0 - Y1) * k / N; }
+
+    function build() {
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+      dots = []; deaths = [];
+      var cols = 10, rows = Math.ceil(N / cols);
+      var top = 20 + (5 - rows) * 13;
+      for (var i = 0; i < N; i++) {
+        var cx = 35 + 30 * (i % cols), cy = top + 26 * Math.floor(i / cols);
+        el("circle", { "class": "l13-dot-ring", cx: cx, cy: cy, r: 8 }, grid);
+        dots.push({ node: el("circle", { "class": "l13-dot", cx: cx, cy: cy, r: 8 }, grid), life: expSample(1), dead: false });
+      }
+      deaths = dots.map(function (d) { return d.life; }).sort(function (a, b) { return a - b; });
+      D = deaths[deaths.length - 1];
+      HN = harmonic(N);
+      Tmax = Math.max(D * 1.06, HN * 1.7);
+      var m = "";
+      for (var s = 0; s <= 80; s++) {
+        var t = Tmax * s / 80;
+        m += (s ? " L" : "M") + xOf(t).toFixed(1) + "," + (Y0 - (Y0 - Y1) * Math.exp(-t)).toFixed(1);
+      }
+      meanPath.setAttribute("d", m);
+      var ex = xOf(HN).toFixed(1);
+      edLine.setAttribute("x1", ex); edLine.setAttribute("x2", ex);
+      edLabel.setAttribute("x", ex);
+    }
+
+    function draw(t) {
+      var alive = N, d = "M" + X0 + "," + yOf(N).toFixed(1);
+      for (var j = 0; j < deaths.length && deaths[j] <= t; j++) {
+        var x = xOf(deaths[j]).toFixed(1);
+        d += " H" + x + " V" + yOf(N - j - 1).toFixed(1);
+        alive = N - j - 1;
+      }
+      d += " H" + xOf(t).toFixed(1);
+      stepPath.setAttribute("d", d);
+      for (var i = 0; i < dots.length; i++) {
+        var dead = dots[i].life <= t;
+        if (dead !== dots[i].dead) { dots[i].dead = dead; dots[i].node.classList.toggle("is-dead", dead); }
+      }
+      var cx = xOf(t).toFixed(1);
+      cursor.setAttribute("x1", cx); cursor.setAttribute("x2", cx);
+      readout.textContent = (alive > 0 ? "alive " + alive + " / " + N : "all gone") +
+        " · t = " + Math.min(t, D).toFixed(2) + " · E[D] ≈ " + HN.toFixed(2);
+    }
+
+    function run() {
+      cancelAnimationFrame(raf);
+      build();
+      started = true;
+      if (reduceMotion) { draw(D); return; }
+      var t0 = null;
+      function frame(now) {
+        if (t0 === null) t0 = now;
+        var t = (now - t0) / 1000 / SEC_PER_UNIT;
+        draw(Math.min(t, D));
+        if (t < D) raf = requestAnimationFrame(frame);
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    fig.querySelector("[data-replay]").addEventListener("click", run);
+    var nBtns = fig.querySelectorAll("[data-n]");
+    for (var b = 0; b < nBtns.length; b++) {
+      nBtns[b].addEventListener("click", function () {
+        N = parseInt(this.getAttribute("data-n"), 10);
+        for (var k = 0; k < nBtns.length; k++) nBtns[k].setAttribute("aria-pressed", nBtns[k] === this ? "true" : "false");
+        run();
+      });
+    }
+    build(); draw(0);
+    whenVisible(fig, function () { if (!started) run(); });
+  })();
+
+  /* ---------- Figure 2: immigration–catastrophe chain ---------- */
+  (function () {
+    var fig = document.getElementById("fig-chain");
+    if (!fig) return;
+    var LAMBDA = 1, GAMMA = 0.5, K = 6;           // states 0..5 and "6+"
+    var SEC_PER_UNIT = 0.9;
+    var NX = function (i) { return 26 + 44 * i; }, NY = 56, R = 13;
+    var BASE = 222, HSCALE = 200;                  // bar height = p * HSCALE
+    var gEdges = fig.querySelector("[data-edges]"), gResets = fig.querySelector("[data-resets]");
+    var gNodes = fig.querySelector("[data-nodes]"), gHist = fig.querySelector("[data-hist]");
+    var marker = fig.querySelector("[data-marker]"), readout = fig.querySelector("[data-readout]");
+    var nodes = [], edges = [], resets = [], bars = [];
+
+    // geometry
+    for (var i = 0; i < K; i++) {
+      edges.push(el("line", { "class": "l13-edge", x1: NX(i) + R + 2, y1: NY, x2: NX(i + 1) - R - 3, y2: NY, "marker-end": "url(#l13-head)" }, gEdges));
+      var lt = el("text", { x: (NX(i) + NX(i + 1)) / 2, y: NY - 7, "text-anchor": "middle", "class": "l13-faint" }, gEdges);
+      lt.textContent = "λ";
+    }
+    el("line", { "class": "l13-edge", x1: NX(K) + R + 2, y1: NY, x2: NX(K) + R + 22, y2: NY, "stroke-dasharray": "2 3" }, gEdges);
+    resets.push(null);
+    for (var j = 1; j <= K; j++) {
+      var xs = NX(j), xe = NX(0) + 5, depth = NY + R + 10 + 9 * j;
+      resets.push(el("path", { "class": "l13-reset", d: "M" + xs + "," + (NY + R + 1) + " Q" + ((xs + xe) / 2) + "," + depth + " " + xe + "," + (NY + R + 3), "marker-end": "url(#l13-head)" }, gResets));
+    }
+    var gl = el("text", { x: (NX(K) + NX(0)) / 2, y: NY + R + 10 + 9 * K / 2 + 12, "text-anchor": "middle", "class": "l13-faint" }, gResets);
+    gl.textContent = "γ";
+    var p = LAMBDA / (LAMBDA + GAMMA);
+    for (var n = 0; n <= K; n++) {
+      nodes.push(el("circle", { "class": "l13-node", cx: NX(n), cy: NY, r: R }, gNodes));
+      var tx = el("text", { x: NX(n), y: NY + 4, "text-anchor": "middle" }, gNodes);
+      tx.textContent = n < K ? String(n) : K + "+";
+      var theory = n < K ? (1 - p) * Math.pow(p, n) : Math.pow(p, K);
+      var th = theory * HSCALE;
+      el("rect", { "class": "l13-theory", x: NX(n) - 12, y: BASE - th, width: 24, height: th }, gHist);
+      bars.push(el("rect", { "class": "l13-bar", x: NX(n) - 7, y: BASE, width: 14, height: 0 }, gHist));
+      var hl = el("text", { x: NX(n), y: BASE + 14, "text-anchor": "middle", "class": "l13-faint" }, gHist);
+      hl.textContent = n < K ? String(n) : K + "+";
+    }
+
+    // state
+    var speed = 1, state = 0, simT = 0, nextT = 0, occ = [], total = 0, jumps = 0, recent = [];
+    var running = false, raf = 0, last = null, visible = false, userPaused = reduceMotion;
+    var playBtn = fig.querySelector("[data-play]");
+
+    function exitRate(s) { return speed * (LAMBDA + (s > 0 ? GAMMA : 0)); }
+    function schedule() { nextT = simT + expSample(exitRate(state)); }
+    function bin(s) { return Math.min(s, K); }
+    function placeMarker() {
+      var b = bin(state);
+      marker.setAttribute("transform", "translate(" + NX(b) + "," + (NY - R - 16) + ")");
+      for (var q = 0; q < nodes.length; q++) nodes[q].classList.toggle("is-here", q === b);
+    }
+    function flash(node) {
+      if (!node) return;
+      node.classList.add("is-hot");
+      clearTimeout(node._t);
+      node._t = setTimeout(function () { node.classList.remove("is-hot"); }, 240);
+    }
+    function reset() {
+      state = 0; simT = 0; total = 0; jumps = 0; recent = [];
+      occ = []; for (var q = 0; q <= K; q++) occ.push(0);
+      schedule(); placeMarker(); drawBars(); drawReadout(performance.now());
+    }
+    function jump(now) {
+      var from = state;
+      var up = speed * LAMBDA / exitRate(state);
+      if (state === 0 || Math.random() < up) { state += 1; if (from < K) flash(edges[from]); }
+      else { state = 0; flash(resets[bin(from)]); }
+      jumps += 1; recent.push(now);
+      placeMarker();
+    }
+    function drawBars() {
+      for (var q = 0; q <= K; q++) {
+        var h = total > 0 ? occ[q] / total * HSCALE : 0;
+        bars[q].setAttribute("y", (BASE - h).toFixed(1));
+        bars[q].setAttribute("height", h.toFixed(1));
+      }
+    }
+    function drawReadout(now) {
+      while (recent.length && now - recent[0] > 6000) recent.shift();
+      var span = Math.min(6, Math.max(1, (now - startReal) / 1000));
+      readout.textContent = "λ = " + (LAMBDA * speed) + ", γ = " + (GAMMA * speed) +
+        " · state " + state + " · ≈ " + (recent.length / span).toFixed(1) + " jumps/s";
+    }
+    var startReal = performance.now();
+
+    function frame(now) {
+      if (!running) return;
+      if (last === null) last = now;
+      var dt = Math.min(0.1, (now - last) / 1000) / SEC_PER_UNIT;
+      last = now;
+      var tEnd = simT + dt;
+      while (nextT <= tEnd) {
+        occ[bin(state)] += nextT - simT; total += nextT - simT;
+        simT = nextT; jump(now); schedule();
+      }
+      occ[bin(state)] += tEnd - simT; total += tEnd - simT; simT = tEnd;
+      drawBars(); drawReadout(now);
+      raf = requestAnimationFrame(frame);
+    }
+    function start() {
+      if (running || userPaused || !visible) return;
+      running = true; last = null; raf = requestAnimationFrame(frame);
+    }
+    function stop() { running = false; cancelAnimationFrame(raf); }
+
+    playBtn.textContent = userPaused ? "Play" : "Pause";
+    playBtn.addEventListener("click", function () {
+      userPaused = !userPaused;
+      playBtn.textContent = userPaused ? "Play" : "Pause";
+      if (userPaused) stop(); else { recent = []; startReal = performance.now(); start(); }
+    });
+    fig.querySelector("[data-reset]").addEventListener("click", function () { startReal = performance.now(); reset(); });
+    var sBtns = fig.querySelectorAll("[data-speed]");
+    for (var s = 0; s < sBtns.length; s++) {
+      sBtns[s].addEventListener("click", function () {
+        speed = parseInt(this.getAttribute("data-speed"), 10);
+        for (var q = 0; q < sBtns.length; q++) sBtns[q].setAttribute("aria-pressed", sBtns[q] === this ? "true" : "false");
+        recent = []; startReal = performance.now();
+        schedule(); // memoryless: resampling the next jump is exact
+        drawReadout(performance.now());
+      });
+    }
+    reset();
+    whenVisible(fig, function () { visible = true; start(); }, function () { visible = false; stop(); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
+  })();
+})();
+</script>
+</body>
+</html>

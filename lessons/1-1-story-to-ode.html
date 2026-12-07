@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From a Story to an ODE · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 1.1: turning a verbal story into compartments, events, a stoichiometric matrix N, a rate vector v and the ODE x' = N v(x).">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("ma3601-theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") {
+    t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="../index.html">← Contents</a><nav class="topbar-nav"><a href="../cheat-sheet.html">Cheat sheet</a><button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">◐</button></nav></div></header>
+
+<main class="page">
+
+<header class="lesson-header">
+  <p class="kicker">Chapter 1 · Lesson 1 of 3</p>
+  <h1>From a Story to an ODE</h1>
+  <p class="lead">Every model in this course starts the same way: count the buckets, list what can happen, and let the bookkeeping write the equations for you.</p>
+</header>
+
+<h2>Buckets first, equations later</h2>
+
+<p>Suppose you want to predict how a flu wave moves through a city, or how fast the queue in front of a shop clears. Nobody starts by staring at a differential equation. You start with two plain questions:</p>
+
+<ol>
+  <li><strong>What do I need to know right now?</strong> That gives you the <em>buckets</em> (compartments) and how full each one is: the <em>state</em>.</li>
+  <li><strong>What can happen?</strong> That gives you the <em>events</em> that move individuals from one bucket to another.</li>
+</ol>
+
+<p>Answer those two honestly and the ODE almost writes itself.</p>
+
+<h2>The SIR story</h2>
+
+<p>Split a closed population into susceptible, infected and recovered people. The state at time $t$ is</p>
+
+$$\vec x(t) = \big(S(t),\, I(t),\, R(t)\big)^T .$$
+
+<p>These are real numbers, even though people come in whole units. That small crack gets repaired in Lesson 1.3.</p>
+
+<p>Two things can happen:</p>
+
+<ul>
+  <li><strong>Infection.</strong> A susceptible meets an infected and catches it. The number of S–I contacts per unit time grows with the number of infecteds <em>and</em> with the number of susceptibles, so infections happen at rate $\beta S I$.</li>
+  <li><strong>Recovery.</strong> Each infected recovers on their own, so the more infecteds, the more recoveries: rate $\alpha I$.</li>
+</ul>
+
+<p>What does "rate" mean here? It is change per unit time. Over a short window $\Delta t$,</p>
+
+<div class="math-scroll">
+$$S(t+\Delta t) - S(t) = -\beta S(t) I(t)\,\Delta t + O(\Delta t^2),$$
+</div>
+
+<p>so dividing by $\Delta t$ and letting $\Delta t \to 0$ gives $S' = -\beta S I$. A rate is simply the slope.</p>
+
+<p>Each event, taken alone, gives its own little ODE. In a tiny window $\Delta t$ two independent processes barely notice each other, so their contributions just add up:</p>
+
+<div class="math-scroll">
+$$S' = -\beta S I, \qquad I' = \beta S I - \alpha I, \qquad R' = \alpha I .$$
+</div>
+
+<div class="check" data-check>
+  <p class="check-q">Both $S$ and $I$ double. The infection rate $\beta S I$ becomes…</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Not quite. βSI is a product: doubling both factors gives 2 · 2 = 4 times as many contacts.">twice as large</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Twice as many susceptibles, each meeting twice as many infecteds: four times the contacts.">four times as large</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<h2>The bookkeeping trick: $\mathbf N$ and $\vec v$</h2>
+
+<p>Look at the SIR equations again and separate two questions that are tangled together in them.</p>
+
+<p><em>What does one event do to the state?</em> One infection moves a single person from $S$ to $I$; one recovery moves a single person from $I$ to $R$:</p>
+
+<div class="math-scroll">
+$$\Delta\vec X_1 = \begin{pmatrix}-1\\ 1\\ 0\end{pmatrix}, \qquad \Delta\vec X_2 = \begin{pmatrix}0\\ -1\\ 1\end{pmatrix}.$$
+</div>
+
+<p><em>How often does each event fire?</em> That is its propensity:</p>
+
+$$g_1(\vec x) = \beta S I, \qquad g_2(\vec x) = \alpha I .$$
+
+<p>The rate of change of the state is "jump times how often", summed over events: ${\vec x}' = \sum_i g_i(\vec x)\,\Delta\vec X_i$. Stack the jumps as columns of a matrix and the propensities into a vector, and that sum is a single matrix–vector product:</p>
+
+<div class="math-scroll">
+$$\mathbf N = \big(\Delta\vec X_1,\ \Delta\vec X_2\big) = \begin{pmatrix}-1 &amp; 0\\ 1 &amp; -1\\ 0 &amp; 1\end{pmatrix}, \qquad \vec v(\vec x) = \begin{pmatrix}\beta S I\\ \alpha I\end{pmatrix}, \qquad {\vec x}' = \mathbf N\,\vec v(\vec x).$$
+</div>
+
+<p>Read row two out loud: $I' = 1\cdot\beta SI + (-1)\cdot\alpha I$. Exactly the SIR equation.</p>
+
+<p>The $\Delta\vec X_i$ are called <strong>stoichiometric vectors</strong>, $\mathbf N$ the <strong>stoichiometric matrix</strong>, the $g_i$ <strong>propensities</strong> and $\vec v$ the <strong>rate vector</strong>; the words come from chemistry, where reactions are written exactly this way.</p>
+
+<p>Why bother? Because $\mathbf N$ says <em>who moves where</em> and $\vec v$ says <em>how fast</em>, and you can change one without touching the other. Better still, the very same pairs $(\Delta\vec X_i, g_i)$ become the random jumps of the stochastic model in Lesson 1.3.</p>
+
+<div class="key-idea">
+  <p>State → events → for each event a jump $\Delta\vec X_i$ and a propensity $g_i(\vec x)$ → ${\vec x}' = \mathbf N\,\vec v(\vec x)$.</p>
+</div>
+
+<h2>Closed or open?</h2>
+
+<p>Here is a three-bucket story you will meet in the exercise below: kids <em>running</em> to a shop ($R$), <em>queuing</em> inside ($Q$), and walking out having <em>bought</em> a game ($B$). Watch the total.</p>
+
+<figure class="ink-figure" id="fig-shop">
+  <svg viewBox="0 0 340 200" width="100%" role="img" aria-label="Three boxes R, Q and B connected by arrows. Dots move from R to Q to B. An optional arrival arrow feeds new dots into R.">
+    <g fill="none" stroke="currentColor" stroke-width="1.25">
+      <rect x="8" y="44" width="80" height="80" rx="6"/>
+      <rect x="130" y="44" width="80" height="80" rx="6"/>
+      <rect x="252" y="44" width="80" height="80" rx="6"/>
+      <line x1="92" y1="84" x2="121" y2="84"/>
+      <line x1="214" y1="84" x2="243" y2="84"/>
+    </g>
+    <g fill="currentColor">
+      <polygon points="127,84 119,80 119,88"/>
+      <polygon points="249,84 241,80 241,88"/>
+    </g>
+    <g fill="currentColor" font-size="11" text-anchor="middle" opacity="0.75">
+      <text x="110" y="74">αR</text>
+      <text x="231" y="74">βQ</text>
+    </g>
+    <g data-arrivals opacity="0.12" style="transition: opacity .4s ease">
+      <line x1="48" y1="4" x2="48" y2="34" stroke="currentColor" stroke-width="1.25" stroke-dasharray="3 3"/>
+      <polygon points="48,40 44,32 52,32" fill="currentColor"/>
+      <text x="58" y="22" font-size="11" fill="currentColor">new arrivals</text>
+    </g>
+    <g data-dots></g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="48" y="142" font-size="10.5" opacity="0.7">R · running</text>
+      <text x="170" y="142" font-size="10.5" opacity="0.7">Q · queuing</text>
+      <text x="292" y="142" font-size="10.5" opacity="0.7">B · bought</text>
+      <text x="48" y="161" font-size="15" font-weight="600" data-count="0">24</text>
+      <text x="170" y="161" font-size="15" font-weight="600" data-count="1">0</text>
+      <text x="292" y="161" font-size="15" font-weight="600" data-count="2">0</text>
+      <text x="170" y="188" font-size="12.5" data-total>R + Q + B = 24</text>
+    </g>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="System type">
+    <button type="button" data-mode="closed" aria-pressed="true">Closed</button>
+    <button type="button" data-mode="open" aria-pressed="false">Open (new arrivals)</button>
+    <button type="button" data-reset>Reset</button>
+  </div>
+  <figcaption>Each dot is one kid. In <strong>Closed</strong> mode dots only move between buckets, so $R+Q+B$ never changes. Switch on new arrivals and the total starts to climb.</figcaption>
+</figure>
+
+<p>The total population is $e^T\vec x$ with $e = (1,\dots,1)^T$. Differentiate:</p>
+
+$$\frac{d}{dt}\big(e^T\vec x\big) = e^T\mathbf N\,\vec v(\vec x).$$
+
+<p>The row vector $e^T\mathbf N$ is just the list of column sums of $\mathbf N$. If every column sums to $0$, meaning every event only <em>moves</em> someone and nobody is created or destroyed, then $e^T\mathbf N = 0$ and the total is constant, <em>whatever the rate functions are</em>. That is a <strong>closed</strong> system. A column with a nonzero sum is an event that adds or removes individuals: the system is <strong>open</strong>.</p>
+
+<p>For SIR, both columns of $\mathbf N$ sum to zero, so $S+I+R$ is conserved.</p>
+
+<div class="check" data-check>
+  <p class="check-q">Add births to SIR: a new susceptible appears, $\Delta\vec X_3 = (1,0,0)^T$. Open or closed?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="correct" data-feedback="Open. The new column sums to 1, so the total grows by one with every birth.">Open</button>
+    <button type="button" data-answer="wrong" data-feedback="Look at the column sum: 1 + 0 + 0 = 1, not 0. Each birth adds a person, so the system is open.">Closed</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<div class="exercise" id="ex-s1-1">
+  <p class="ex-label">Sheet 1 · Exercise 1</p>
+  <h3 class="ex-title">The computer game shop</h3>
+  <p>A shop sells the latest computer game. It is old-fashioned: not available online, only in this one shop. Some kids are running to the shop, some are queuing inside, and some have already bought the game.</p>
+  <p>Come up with an ODE model. What is the state of the system? What are the processes? Which are the stoichiometric vectors and the propensity functions? What are the stoichiometric matrix and the rate vector, and what does the ODE look like? Is the system closed or open?</p>
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Three kinds of kids, so three buckets. Every kid makes the same trip in the same order: how many different events is that, and what is each event's speed naturally proportional to?</p>
+  </details>
+  <details class="disclosure">
+    <summary>Solution</summary>
+    <p><strong>State.</strong> $\vec x = (R, Q, B)^T$: kids running, queuing, and done.</p>
+    <p><strong>Processes.</strong> (1) A running kid reaches the shop and joins the queue. Each runner arrives independently at rate $\alpha$, so $g_1 = \alpha R$. (2) A queuing kid buys the game, each at rate $\beta$, so $g_2 = \beta Q$.</p>
+    <div class="math-scroll">
+    $$\Delta\vec X_1 = \begin{pmatrix}-1\\ 1\\ 0\end{pmatrix},\quad \Delta\vec X_2 = \begin{pmatrix}0\\ -1\\ 1\end{pmatrix},\quad \mathbf N = \begin{pmatrix}-1 &amp; 0\\ 1 &amp; -1\\ 0 &amp; 1\end{pmatrix},\quad \vec v(\vec x) = \begin{pmatrix}\alpha R\\ \beta Q\end{pmatrix}.$$
+    </div>
+    <p><strong>ODE.</strong> ${\vec x}' = \mathbf N\vec v(\vec x)$, that is</p>
+    <div class="math-scroll">
+    $$R' = -\alpha R, \qquad Q' = \alpha R - \beta Q, \qquad B' = \beta Q .$$
+    </div>
+    <p><strong>Closed.</strong> $e^T\mathbf N = (0, 0)$, so $R + Q + B$ stays constant: kids only move along the chain. If new kids could start running from outside, that event would have column $(1,0,0)^T$ and the system would become open.</p>
+  </details>
+</div>
+
+<h2>Next: one individual at a time</h2>
+
+<p>In every model above we wrote "leaves at rate $\alpha$" for a whole crowd. But what does a constant per-capita rate actually mean for <em>one single</em> runner, channel or patient? That is Lesson 1.2.</p>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="1-1">Mark as read</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson context for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="../index.html"><small>Contents</small>← All chapters</a>
+  <a class="next" href="1-2-lifetimes-and-hazards.html"><small>Next</small>1.2 Random Lifetimes &amp; Hazards →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM, Mathematical Models in Biology 1) - Lesson 1.1: From a story to an ODE
+1. Recipe: define the state (compartments), list the events, then write the ODE.
+2. SIR: x = (S, I, R)^T; infection at rate beta*S*I (contacts scale with S and I), recovery at rate alpha*I.
+3. A rate is change per unit time: S(t+dt) - S(t) = -beta*S*I*dt + O(dt^2), so S' = -beta*S*I.
+4. Independent sub-processes: their right-hand sides simply add.
+5. Each event i has a stoichiometric vector Delta X_i (change of state) and a propensity g_i(x) (how often it fires).
+6. N = (Delta X_1, ..., Delta X_k), v(x) = (g_1(x), ..., g_k(x))^T, ODE: x' = N v(x). N = who moves where, v = how fast.
+7. SIR: N = [[-1, 0], [1, -1], [0, 1]], v = (beta*S*I, alpha*I)^T.
+8. Closed vs open: d/dt (e^T x) = e^T N v(x); if every column of N sums to 0 the total is conserved for any rates (closed).
+9. Sheet 1 Ex 1 (game shop): x = (R, Q, B); Delta X_1 = (-1, 1, 0), g_1 = alpha*R; Delta X_2 = (0, -1, 1), g_2 = beta*Q; R' = -alpha R, Q' = alpha R - beta Q, B' = beta Q; closed (e^T N = 0).
+10. Next lesson: what a constant per-capita rate means for one individual (hazard rates, exponential lifetimes).</pre>
+
+</main>
+
+<script>
+(function () {
+  var fig = document.getElementById("fig-shop");
+  if (!fig) return;
+  var NS = "http://www.w3.org/2000/svg";
+  var layer = fig.querySelector("[data-dots]");
+  var arrivals = fig.querySelector("[data-arrivals]");
+  var countEls = [0, 1, 2].map(function (i) { return fig.querySelector('[data-count="' + i + '"]'); });
+  var totalEl = fig.querySelector("[data-total]");
+  var modeBtns = fig.querySelectorAll("[data-mode]");
+  var resetBtn = fig.querySelector("[data-reset]");
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  var BOX_X = [8, 130, 252], TOP = 44, COLS = 7, SLOTS = 49, START = 24, CAP = 46;
+  var RATE = [0.4, 0.28];      /* per kid per second: R -> Q, Q -> B */
+  var LAMBDA = 1.1;            /* arrivals per second in open mode */
+  var MID = [{ x: 110, y: 84 }, { x: 231, y: 84 }];
+  var FLIGHT = 0.9;            /* seconds a dot spends travelling */
+
+  var open = false, dots = [], occ = [], counts = [0, 0, 0];
+  var running = false, visible = true, last = 0, restartAt = 0;
+
+  function slotXY(b, i) {
+    return { x: BOX_X[b] + 10 + (i % COLS) * 10, y: TOP + 70 - Math.floor(i / COLS) * 10 };
+  }
+  function takeSlot(b) {
+    for (var i = 0; i < SLOTS; i++) { if (!occ[b][i]) { occ[b][i] = true; return i; } }
+    return SLOTS - 1;
+  }
+  function place(d, p) {
+    d.el.setAttribute("cx", p.x.toFixed(1));
+    d.el.setAttribute("cy", p.y.toFixed(1));
+  }
+  function addDot(b, from) {
+    var el = document.createElementNS(NS, "circle");
+    el.setAttribute("r", "3");
+    el.setAttribute("fill", "currentColor");
+    layer.appendChild(el);
+    var d = { el: el, b: b, slot: takeSlot(b), fly: null };
+    var to = slotXY(b, d.slot);
+    if (from && !reduce) {
+      d.fly = { a: from, m: { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, z: to, s: 0 };
+      place(d, from);
+    } else {
+      place(d, to);
+    }
+    counts[b] += 1;
+    dots.push(d);
+  }
+  function moveOn(d) {
+    var from = slotXY(d.b, d.slot);
+    occ[d.b][d.slot] = false;
+    counts[d.b] -= 1;
+    var mid = MID[d.b];
+    d.b += 1;
+    d.slot = takeSlot(d.b);
+    counts[d.b] += 1;
+    var to = slotXY(d.b, d.slot);
+    if (reduce) { place(d, to); d.fly = null; }
+    else { d.fly = { a: from, m: mid, z: to, s: 0 }; }
+  }
+  function total() { return counts[0] + counts[1] + counts[2]; }
+  function updateText() {
+    for (var i = 0; i < 3; i++) countEls[i].textContent = String(counts[i]);
+    totalEl.textContent = "R + Q + B = " + total() + (open ? "  (arrivals on)" : "  (constant)");
+  }
+  function reset() {
+    while (layer.firstChild) layer.removeChild(layer.firstChild);
+    dots = [];
+    occ = [[], [], []];
+    counts = [0, 0, 0];
+    restartAt = 0;
+    for (var i = 0; i < START; i++) addDot(0, null);
+    updateText();
+  }
+  function setMode(isOpen) {
+    open = isOpen;
+    for (var i = 0; i < modeBtns.length; i++) {
+      var on = (modeBtns[i].getAttribute("data-mode") === "open") === open;
+      modeBtns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    arrivals.setAttribute("opacity", open ? "1" : "0.12");
+    updateText();
+  }
+  function frame(now) {
+    if (!running) return;
+    var dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    var busy = false;
+    for (var i = 0; i < dots.length; i++) {
+      var d = dots[i];
+      if (d.fly) {
+        busy = true;
+        d.fly.s = Math.min(1, d.fly.s + dt / FLIGHT);
+        var s = d.fly.s;
+        var e = s < 0.5 ? 2 * s * s : 1 - Math.pow(-2 * s + 2, 2) / 2;
+        var u = 1 - e;
+        place(d, {
+          x: u * u * d.fly.a.x + 2 * u * e * d.fly.m.x + e * e * d.fly.z.x,
+          y: u * u * d.fly.a.y + 2 * u * e * d.fly.m.y + e * e * d.fly.z.y
+        });
+        if (s >= 1) d.fly = null;
+      } else if (d.b < 2 && Math.random() < RATE[d.b] * dt) {
+        moveOn(d);
+        busy = true;
+      }
+    }
+    if (open && total() < CAP && Math.random() < LAMBDA * dt) {
+      addDot(0, { x: 48, y: 6 });
+      busy = true;
+    }
+    updateText();
+    if (counts[0] + counts[1] === 0 && !busy && (!open || total() >= CAP)) {
+      if (!restartAt) restartAt = now + 1800;
+      else if (now >= restartAt) reset();
+    } else {
+      restartAt = 0;
+    }
+    requestAnimationFrame(frame);
+  }
+  function start() {
+    if (running || !visible) return;
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(frame);
+  }
+  function stop() { running = false; }
+
+  for (var i = 0; i < modeBtns.length; i++) {
+    modeBtns[i].addEventListener("click", function (ev) {
+      setMode(ev.currentTarget.getAttribute("data-mode") === "open");
+    });
+  }
+  resetBtn.addEventListener("click", reset);
+
+  reset();
+  setMode(false);
+  if ("IntersectionObserver" in window) {
+    visible = false;
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible) start(); else stop();
+    }, { threshold: 0.15 }).observe(fig);
+  } else {
+    start();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Random Lifetimes &amp; Hazards · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 1.2: hazard rates, survival functions, exponential lifetimes, the mean as the area under the survival curve, and estimating a rate from truncated data.">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("ma3601-theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") {
+    t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="../index.html">← Contents</a><nav class="topbar-nav"><a href="../cheat-sheet.html">Cheat sheet</a><button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">◐</button></nav></div></header>
+
+<main class="page">
+
+<header class="lesson-header">
+  <p class="kicker">Chapter 1 · Lesson 2 of 3</p>
+  <h1>Random Lifetimes, Hazards &amp; Estimating Rates</h1>
+  <p class="lead">You can't say when one ion channel will close. You can say how risky the next instant is, and that turns out to be enough to know everything.</p>
+</header>
+
+<h2>One individual, one clock</h2>
+
+<p>Take a single ion channel in a neuron's membrane. It is open now, and at some random moment it snaps shut. Or take a football player holding the ball, who will lose it at some random moment. Nobody can predict the exact millisecond. What you <em>can</em> describe is the risk per tiny slice of time: given it is still open at time $t$, how likely is it to close during the next $\Delta t$?</p>
+
+<p>The question of this lesson: how does such a local rule on $[t, t+\Delta t]$ pin down the whole distribution of the lifetime $T$?</p>
+
+<h2>From local hazard to survival curve</h2>
+
+<p>Track the probability of still being alive, the <strong>survival function</strong></p>
+
+$$S(t) = P(T > t).$$
+
+<p>The local rule is the <strong>hazard rate</strong> $\mu(t)$:</p>
+
+<div class="math-scroll">
+$$P\big(T \in [t, t+\Delta t] \,\big|\, T > t\big) = \mu(t)\,\Delta t + o(\Delta t).$$
+</div>
+
+<p>To survive until $t+\Delta t$, you must survive until $t$ and then not die in the next slice. Multiply the two probabilities:</p>
+
+<div class="math-scroll">
+$$S(t+\Delta t) = S(t)\,\big(1 - \mu(t)\Delta t - o(\Delta t)\big).$$
+</div>
+
+<p>Move $S(t)$ to the left and divide by $\Delta t$:</p>
+
+<div class="math-scroll">
+$$\frac{S(t+\Delta t) - S(t)}{\Delta t} = -\mu(t)\,S(t) - \frac{o(\Delta t)}{\Delta t}\,S(t).$$
+</div>
+
+<p>As $\Delta t \to 0$ the last term vanishes and we get a linear ODE:</p>
+
+$$S'(t) = -\mu(t)\,S(t).$$
+
+<p>Divide by $S$: the left side is $(\ln S)'$, so integrating from $0$ to $t$ gives</p>
+
+<div class="math-scroll">
+$$P(T > t) = P(T > 0)\,\exp\!\Big(-\int_0^t \mu(s)\,ds\Big).$$
+</div>
+
+<p>The most important case is a <strong>constant hazard</strong> $\mu$ with $P(T>0)=1$: then $P(T>t) = e^{-\mu t}$, and $T \sim \mathrm{Exp}(\mu)$. Constant risk and exponential lifetime are the same statement.</p>
+
+<figure class="ink-figure" id="fig-hazard">
+  <svg viewBox="0 0 340 205" width="100%" role="img" aria-label="Survival curves on 0 to 3. Bars show the product of one minus mu times delta t over slices, hugging the smooth survival curve. Toggle between constant and growing hazard.">
+    <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.55">
+      <line x1="40" y1="170" x2="328" y2="170"/>
+      <line x1="40" y1="170" x2="40" y2="14"/>
+    </g>
+    <g fill="currentColor" font-size="10.5" opacity="0.7">
+      <text x="40" y="184" text-anchor="middle">0</text>
+      <text x="135" y="184" text-anchor="middle">1</text>
+      <text x="230" y="184" text-anchor="middle">2</text>
+      <text x="325" y="184" text-anchor="middle">3</text>
+      <text x="332" y="166" text-anchor="end">t</text>
+      <text x="34" y="174" text-anchor="end">0</text>
+      <text x="34" y="99" text-anchor="end">½</text>
+      <text x="34" y="24" text-anchor="end">1</text>
+      <text x="46" y="12">S(t)</text>
+    </g>
+    <g data-bars></g>
+    <path data-curve="c" d="" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    <path data-curve="g" d="" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    <line data-head x1="40" y1="170" x2="40" y2="14" stroke="currentColor" stroke-width="1" opacity="0"/>
+    <g>
+      <text x="250" y="22" font-size="10" fill="currentColor" opacity="0.7">hazard μ(t)</text>
+      <polyline points="250,30 250,62 318,62" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+      <path data-inset d="" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    </g>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Hazard shape">
+    <button type="button" data-hz="c" aria-pressed="true">Constant hazard μ</button>
+    <button type="button" data-hz="g" aria-pressed="false">Growing hazard μt</button>
+    <label class="ink-range">Δt <input type="range" min="0" max="3" step="1" value="1" data-dt > <output data-dt-out>0.25</output></label>
+    <button type="button" data-replay>Replay</button>
+  </div>
+  <p class="ink-readout small muted" data-readout aria-live="polite"></p>
+  <figcaption>Chop time into slices of width $\Delta t$. Surviving all of them has probability $\prod_j \big(1-\mu(t_j)\Delta t\big)$, the bars. As $\Delta t$ shrinks they hug the smooth curve; for constant $\mu$ that is $(1-\mu\Delta t)^k \to e^{-\mu t}$. The faint curve is the other hazard, for contrast ($\mu = 1$).</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">Constant hazard $\mu$. A channel has already been open for 1 ms. Compared with a freshly opened channel, its chance of closing in the next $\Delta t$ is…</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="That would need a growing hazard. With constant μ the risk per slice is μΔt no matter how long the channel has been open.">higher: it is overdue</button>
+    <button type="button" data-answer="correct" data-feedback="Exactly. Constant hazard means the channel has no memory of its past: the risk is μΔt every single slice.">exactly the same</button>
+    <button type="button" data-answer="wrong" data-feedback="Surviving so long doesn't make it sturdier either. With constant μ the risk per slice is always μΔt.">lower: it has proven sturdy</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<div class="exercise" id="ex-s1-2">
+  <p class="ex-label">Sheet 1 · Exercise 2</p>
+  <h3 class="ex-title">The tired football player</h3>
+  <p>A football player is either <em>with ball</em> or <em>without ball</em>. He has the ball at the start, may lose it at some time, and never gets it back (say he is substituted). He never passes. He gets more and more tired, so the risk of losing the ball grows with time: given he has had the ball on $[0,t]$,</p>
+  <div class="math-scroll">
+  $$P\big(\text{ball lost in } [t, t+\Delta t] \,\big|\, \text{with ball at } t\big) = \mu t\,\Delta t + o(\Delta t).$$
+  </div>
+  <p>(a) Let $T$ be the time at which he loses the ball. Determine $P(T > t)$.</p>
+  <p>(b) What changes if he has the ball at the beginning only with probability $0.5$?</p>
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>This is the survival ODE with hazard $\mu(t) = \mu t$. For (b): the rule above is about a player who <em>has</em> the ball. Does the $0.5$ change the rule, or the starting value?</p>
+  </details>
+  <details class="disclosure">
+    <summary>Solution</summary>
+    <p><strong>(a)</strong> With $\mu(t) = \mu t$ and $P(T > 0) = 1$, the ODE is $S' = -\mu t\, S$. Since $\int_0^t \mu s\,ds = \mu t^2/2$,</p>
+    $$P(T > t) = e^{-\mu t^2/2}, \qquad t \ge 0 .$$
+    <p>Compared with $e^{-\mu t}$, this curve starts flat (a fresh player rarely loses the ball) and then falls ever faster.</p>
+    <p><strong>(b)</strong> The hazard is conditional on having the ball, so it is unchanged. Only the initial value changes: $P(T > 0) = 0.5$. The ODE is linear, so the solution simply scales with its initial value:</p>
+    $$P(T > t) = 0.5\, e^{-\mu t^2/2}, \qquad t \ge 0 .$$
+    <p>The missing $0.5$ is a point mass at $T = 0$: half the time he never had the ball. It multiplies the curve instead of entering the exponent because the exponent encodes the rule <em>given possession</em>, while the $0.5$ is about who starts with the ball at all.</p>
+  </details>
+</div>
+
+<h2>Mean lifetime = area under the survival curve</h2>
+
+<p>Your model hands you $S(t)$ directly, while data hand you average lifetimes. So you want $E[T]$ straight from $S$, without a detour through densities every time.</p>
+
+<p>Since $S = 1 - F$, the density of $T$ is $f = -S'$, so $E[T] = -\int t\,S'(t)\,dt$. For a lifetime $T \ge 0$, integrate by parts:</p>
+
+<div class="math-scroll">
+$$E[T] = -\int_0^\infty t\,S'(t)\,dt = \Big[-t\,S(t)\Big]_0^\infty + \int_0^\infty S(t)\,dt = \int_0^\infty P(T > t)\,dt .$$
+</div>
+
+<p>The boundary term vanishes: at $0$ trivially, and at $\infty$ because $t\,P(T>t) \le \int_t^\infty s f(s)\,ds \to 0$ whenever $E[T] &lt; \infty$.</p>
+
+<div class="key-idea">
+  <p>For a nonnegative lifetime, $E[T]$ is the area under the survival curve. For $\mathrm{Exp}(\mu)$: $\displaystyle E[T] = \int_0^\infty e^{-\mu t}\,dt = \frac1\mu$.</p>
+</div>
+
+<p>That gives a natural way to estimate a rate. Set the model mean equal to the data mean $\bar t$: $\ 1/\mu = \bar t$, so $\hat\mu = 1/\bar t$. This is a <strong>moment estimator</strong>.</p>
+
+<div class="exercise" id="ex-s1-3">
+  <p class="ex-label">Sheet 1 · Exercise 3</p>
+  <h3 class="ex-title">Ion channels and a moment estimator</h3>
+  <p>Ion channels in a neuron's membrane are either open or closed; all are open at $t = 0$. Let $T$ be the time a channel closes, with constant "death" rate:</p>
+  $$\frac{d}{dt}P(T > t) = -\mu\, P(T > t).$$
+  <p>An experiment measured closing times, but only up to an interval:</p>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr><th>time to close (ms)</th><th>channels</th></tr></thead>
+      <tbody>
+        <tr><td>0 – 0.2</td><td>51</td></tr>
+        <tr><td>0.2 – 0.4</td><td>13</td></tr>
+        <tr><td>0.4 – 0.6</td><td>3</td></tr>
+        <tr><td>0.6 – 0.8</td><td>0</td></tr>
+        <tr><td>0.8 – 1.0</td><td>1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>(a) Show that for a random variable $X$, $\displaystyle E[X] = -\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X > t)\,dt$.</p>
+  <p>(b) Estimate $\mu$, assuming the mean of the data equals $E[T]$.</p>
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>(a) What is $-\frac{d}{dt}P(X>t)$ in terms of the density? (b) You only know intervals, so let each channel stand at the midpoint of its interval.</p>
+  </details>
+  <details class="disclosure">
+    <summary>Solution</summary>
+    <p><strong>(a)</strong> $P(X > t) = 1 - F_X(t)$, so $-\frac{d}{dt}P(X>t) = F_X'(t) = f_X(t)$. Therefore</p>
+    <div class="math-scroll">
+    $$-\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X>t)\,dt = \int_{-\infty}^{\infty} t\, f_X(t)\,dt = E[X].$$
+    </div>
+    <p><strong>(b)</strong> Here $E[T] = 1/\mu$. Use midpoints $t_j$:</p>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead><tr><th>interval</th><th>$t_j$</th><th>$n_j$</th><th>$n_j t_j$</th></tr></thead>
+        <tbody>
+          <tr><td>0 – 0.2</td><td>0.1</td><td>51</td><td>5.1</td></tr>
+          <tr><td>0.2 – 0.4</td><td>0.3</td><td>13</td><td>3.9</td></tr>
+          <tr><td>0.4 – 0.6</td><td>0.5</td><td>3</td><td>1.5</td></tr>
+          <tr><td>0.6 – 0.8</td><td>0.7</td><td>0</td><td>0</td></tr>
+          <tr><td>0.8 – 1.0</td><td>0.9</td><td>1</td><td>0.9</td></tr>
+          <tr><td>total</td><td></td><td>68</td><td>11.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="math-scroll">
+    $$\bar t = \frac{11.4}{68}\ \text{ms} = \frac{57}{340}\ \text{ms} \approx 0.168\ \text{ms}, \qquad \hat\mu = \frac{1}{\bar t} = \frac{340}{57}\ \text{ms}^{-1} \approx 5.96\ \text{ms}^{-1}.$$
+    </div>
+  </details>
+</div>
+
+<h2>When the short events go missing</h2>
+
+<p>Real equipment can't resolve very fast closings. Suppose nothing below $c = 0.2$ ms is ever recorded. Then your data are a sample of $T$ <em>given</em> $T > c$, not of $T$. Can you still recover $\mu$?</p>
+
+<p>With a constant hazard, yes, thanks to <strong>memorylessness</strong>. For $t \ge c$,</p>
+
+<div class="math-scroll">
+$$P(T > t \mid T > c) = \frac{P(T>t)}{P(T>c)} = \frac{e^{-\mu t}}{e^{-\mu c}} = e^{-\mu (t-c)},$$
+</div>
+
+<p>and for $t \lt c$ the conditional survival is simply $1$. A channel that is still open at time $c$ is as good as new: its remaining lifetime is again $\mathrm{Exp}(\mu)$.</p>
+
+<figure class="ink-figure" id="fig-condition">
+  <svg viewBox="0 0 340 200" width="100%" role="img" aria-label="Survival curve e to the minus mu t with hatched area one over mu. When conditioned on T greater than c, the part before c becomes a solid block of height one and the tail becomes a shifted copy of the original curve.">
+    <defs>
+      <pattern id="hatch-cond" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+      </pattern>
+    </defs>
+    <path data-tail d="" fill="url(#hatch-cond)"/>
+    <path data-head-hatch d="" fill="url(#hatch-cond)"/>
+    <path data-head-solid d="" fill="currentColor" fill-opacity="0.16" opacity="0"/>
+    <path data-ghost d="" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="3 3" opacity="0"/>
+    <path data-curve d="" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.55">
+      <line x1="40" y1="165" x2="328" y2="165"/>
+      <line x1="40" y1="165" x2="40" y2="22"/>
+    </g>
+    <line data-cline x1="103.3" y1="165" x2="103.3" y2="30" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3" opacity="0.45"/>
+    <g fill="currentColor" font-size="10.5" opacity="0.75">
+      <text x="40" y="179" text-anchor="middle">0</text>
+      <text x="103.3" y="179" text-anchor="middle">c</text>
+      <text x="332" y="161" text-anchor="end">t</text>
+      <text x="34" y="169" text-anchor="end">0</text>
+      <text x="34" y="39" text-anchor="end">1</text>
+    </g>
+    <text data-curve-label x="160" y="58" font-size="11" fill="currentColor">P(T &gt; t)</text>
+    <g fill="currentColor" font-size="12" font-weight="600" text-anchor="middle">
+      <text data-lab-full x="74" y="142">area 1/μ</text>
+      <text data-lab-c x="72" y="104" opacity="0">c</text>
+      <text data-lab-tail x="160" y="142" opacity="0">area 1/μ</text>
+    </g>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Conditioning">
+    <button type="button" data-cond="0" aria-pressed="true">Full curve</button>
+    <button type="button" data-cond="1" aria-pressed="false">Condition on T &gt; c</button>
+  </div>
+  <p class="ink-readout small muted" data-readout aria-live="polite">E[T] = area under P(T &gt; t) = 1/μ</p>
+  <figcaption>Conditioning on $T > c$ turns $[0,c]$ into a solid block of height $1$ (area $c$) and lifts the tail by the factor $e^{\mu c}$, which makes it an exact shifted copy of the original curve (area $1/\mu$). The dashed line is the original $e^{-\mu t}$.</figcaption>
+</figure>
+
+<p>Read the area off the picture: $E[T \mid T > c] = c + 1/\mu$.</p>
+
+<div class="check" data-check>
+  <p class="check-q">Your data are truncated below $c = 0.2$ ms and you naively compute $1/\bar t$. Is that estimate of $\mu$ too high or too low?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Other way round. The short closings are missing, so the average is too long, and one over a too-long average is too small.">too high</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Without the short closings t̄ estimates c + 1/μ instead of 1/μ, so it is too large and 1/t̄ is too small.">too low</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<div class="exercise" id="ex-s1-4">
+  <p class="ex-label">Sheet 1 · Exercise 4</p>
+  <h3 class="ex-title">Truncated ion channel data</h3>
+  <p>For a specific type of ion channel there are no data points for short closing times:</p>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead><tr><th>time to close (ms)</th><th>channels</th></tr></thead>
+      <tbody>
+        <tr><td>0.2 – 0.3</td><td>21</td></tr>
+        <tr><td>0.3 – 0.4</td><td>10</td></tr>
+        <tr><td>0.4 – 0.5</td><td>5</td></tr>
+        <tr><td>0.5 – 0.6</td><td>3</td></tr>
+        <tr><td>0.6 – 0.7</td><td>2</td></tr>
+        <tr><td>0.7 – 0.8</td><td>0</td></tr>
+        <tr><td>0.8 – 0.9</td><td>1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>(a) Compute $E[T \mid T > c]$.</p>
+  <p>(b) Can you still give an estimate for the death rate $\mu$?</p>
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>(a) The area formula works for any nonnegative random variable, including $T$ conditioned on $T > c$. (b) Which expectation does the data mean estimate now?</p>
+  </details>
+  <details class="disclosure">
+    <summary>Solution</summary>
+    <p><strong>(a)</strong> The conditional survival is $1$ on $[0, c)$ and $e^{-\mu(t-c)}$ for $t \ge c$. Its area is</p>
+    <div class="math-scroll">
+    $$E[T \mid T > c] = \int_0^c 1\,dt + \int_c^\infty e^{-\mu(t-c)}\,dt = c + \frac{1}{\mu}.$$
+    </div>
+    <p><strong>(b)</strong> Yes. Every recorded channel has $T > 0.2$ ms, so the data mean estimates $0.2\ \text{ms} + 1/\mu$. With midpoints:</p>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead><tr><th>interval</th><th>$t_j$</th><th>$n_j$</th><th>$n_j t_j$</th></tr></thead>
+        <tbody>
+          <tr><td>0.2 – 0.3</td><td>0.25</td><td>21</td><td>5.25</td></tr>
+          <tr><td>0.3 – 0.4</td><td>0.35</td><td>10</td><td>3.5</td></tr>
+          <tr><td>0.4 – 0.5</td><td>0.45</td><td>5</td><td>2.25</td></tr>
+          <tr><td>0.5 – 0.6</td><td>0.55</td><td>3</td><td>1.65</td></tr>
+          <tr><td>0.6 – 0.7</td><td>0.65</td><td>2</td><td>1.3</td></tr>
+          <tr><td>0.7 – 0.8</td><td>0.75</td><td>0</td><td>0</td></tr>
+          <tr><td>0.8 – 0.9</td><td>0.85</td><td>1</td><td>0.85</td></tr>
+          <tr><td>total</td><td></td><td>42</td><td>14.8</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="math-scroll">
+    $$\bar t_{>0.2} = \frac{14.8}{42}\ \text{ms} = \frac{37}{105}\ \text{ms} \approx 0.352\ \text{ms}, \qquad \bar t_{>0.2} - 0.2 = \frac{16}{105}\ \text{ms},$$
+    </div>
+    <div class="math-scroll">
+    $$\hat\mu = \frac{105}{16}\ \text{ms}^{-1} = 6.5625\ \text{ms}^{-1}.$$
+    </div>
+    <p>The naive $1/\bar t_{>0.2} \approx 2.84\ \text{ms}^{-1}$ would underestimate $\mu$ by more than a factor of two.</p>
+  </details>
+</div>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="1-2">Mark as read</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson context for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="1-1-story-to-ode.html"><small>Previous</small>← 1.1 From a Story to an ODE</a>
+  <a class="next" href="1-3-many-individuals-master-eq.html"><small>Next</small>1.3 Many Individuals &amp; Master Equations →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM, Mathematical Models in Biology 1) - Lesson 1.2: Random lifetimes, hazards and estimating rates
+1. Lifetime T, survival function S(t) = P(T > t). Hazard: P(T in [t, t+dt] | T > t) = mu(t) dt + o(dt).
+2. S(t+dt) = S(t)(1 - mu(t) dt - o(dt))  =>  S'(t) = -mu(t) S(t)  =>  P(T > t) = P(T > 0) exp(-int_0^t mu(s) ds).
+3. Constant hazard mu  &lt;=&gt;  P(T > t) = e^(-mu t), T ~ Exp(mu); memoryless (risk per slice is always mu dt).
+4. Sheet 1 Ex 2 (tired player, hazard mu*t): (a) P(T > t) = exp(-mu t^2 / 2); (b) with ball at start w.p. 0.5: P(T > t) = 0.5 exp(-mu t^2 / 2), point mass 0.5 at T = 0 (initial value changes, hazard does not).
+5. E[X] = -int t d/dt P(X > t) dt (since -d/dt P(X > t) is the density); for T >= 0: E[T] = int_0^inf P(T > t) dt (integration by parts, boundary term t S(t) -> 0).
+6. Exp(mu): E[T] = 1/mu. Moment estimator: set model mean = data mean, mu_hat = 1 / t_bar.
+7. Sheet 1 Ex 3: midpoints, n = 68, sum n_j t_j = 11.4 ms, t_bar = 57/340 ms ~ 0.168 ms, mu_hat = 340/57 ~ 5.96 per ms.
+8. Truncation: P(T > t | T > c) = 1 for t &lt; c and e^(-mu (t - c)) for t >= c; E[T | T > c] = c + 1/mu (block of area c plus shifted copy of area 1/mu).
+9. Sheet 1 Ex 4 (no data below c = 0.2 ms): n = 42, sum = 14.8 ms, t_bar = 37/105 ~ 0.352 ms, t_bar - 0.2 = 16/105 ms, mu_hat = 105/16 = 6.5625 per ms (naive 1/t_bar ~ 2.84 is too low).
+10. Next lesson: many individuals at once - binomial death process and master equations.</pre>
+
+</main>
+
+<script>
+(function () {
+  var fig = document.getElementById("fig-hazard");
+  if (!fig) return;
+  var NS = "http://www.w3.org/2000/svg";
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var X0 = 40, X1 = 325, YB = 170, H = 150, TMAX = 3, SWEEP_SECONDS = 3.2;
+  var DTS = [0.5, 0.25, 0.1, 0.05];
+  var surv = { c: function (t) { return Math.exp(-t); }, g: function (t) { return Math.exp(-t * t / 2); } };
+  var haz = { c: function () { return 1; }, g: function (t) { return t; } };
+
+  var barsEl = fig.querySelector("[data-bars]");
+  var headEl = fig.querySelector("[data-head]");
+  var insetEl = fig.querySelector("[data-inset]");
+  var readout = fig.querySelector("[data-readout]");
+  var range = fig.querySelector("[data-dt]");
+  var rangeOut = fig.querySelector("[data-dt-out]");
+  var hzBtns = fig.querySelectorAll("[data-hz]");
+  var replayBtn = fig.querySelector("[data-replay]");
+  var curveEls = { c: fig.querySelector('[data-curve="c"]'), g: fig.querySelector('[data-curve="g"]') };
+
+  var mode = "c", dtIdx = 1, sweep = TMAX, animating = false, last = 0, seen = false;
+
+  function X(t) { return X0 + t / TMAX * (X1 - X0); }
+  function Y(s) { return YB - s * H; }
+  function pathOf(f) {
+    var d = "";
+    for (var i = 0; i <= 150; i++) {
+      var t = i / 150 * TMAX;
+      d += (i ? "L" : "M") + X(t).toFixed(1) + " " + Y(f(t)).toFixed(1);
+    }
+    return d;
+  }
+  curveEls.c.setAttribute("d", pathOf(surv.c));
+  curveEls.g.setAttribute("d", pathOf(surv.g));
+
+  function products() {
+    var dt = DTS[dtIdx], k = Math.round(TMAX / dt), p = 1, out = [];
+    for (var j = 0; j < k; j++) {
+      out.push(p);
+      p = p * Math.max(0, 1 - haz[mode](j * dt) * dt);
+    }
+    return { vals: out, end: p, k: k, dt: dt };
+  }
+
+  function render() {
+    var pr = products();
+    while (barsEl.firstChild) barsEl.removeChild(barsEl.firstChild);
+    for (var j = 0; j < pr.k; j++) {
+      var t0 = j * pr.dt;
+      if (t0 >= sweep) break;
+      var r = document.createElementNS(NS, "rect");
+      var h = pr.vals[j] * H;
+      r.setAttribute("x", X(t0).toFixed(2));
+      r.setAttribute("y", (YB - h).toFixed(2));
+      r.setAttribute("width", Math.max(0.5, X(t0 + pr.dt) - X(t0) - (pr.k > 30 ? 0.3 : 0.8)).toFixed(2));
+      r.setAttribute("height", h.toFixed(2));
+      r.setAttribute("fill", "currentColor");
+      r.setAttribute("fill-opacity", "0.13");
+      r.setAttribute("stroke", "currentColor");
+      r.setAttribute("stroke-opacity", "0.45");
+      r.setAttribute("stroke-width", "0.6");
+      barsEl.appendChild(r);
+    }
+    var other = mode === "c" ? "g" : "c";
+    curveEls[mode].setAttribute("opacity", "1");
+    curveEls[mode].removeAttribute("stroke-dasharray");
+    curveEls[other].setAttribute("opacity", "0.28");
+    curveEls[other].setAttribute("stroke-dasharray", "4 4");
+    var showHead = sweep < TMAX;
+    headEl.setAttribute("x1", X(Math.min(sweep, TMAX)).toFixed(1));
+    headEl.setAttribute("x2", X(Math.min(sweep, TMAX)).toFixed(1));
+    headEl.setAttribute("opacity", showHead ? "0.4" : "0");
+    insetEl.setAttribute("d", mode === "c" ? "M252 46 L316 46" : "M252 60 L316 32");
+    rangeOut.textContent = String(pr.dt);
+    readout.textContent = "Δt = " + pr.dt + ", k = " + pr.k + " slices · survival at t = 3: product " +
+      pr.end.toFixed(3) + ", curve " + surv[mode](TMAX).toFixed(3);
+  }
+
+  function frame(now) {
+    if (!animating) return;
+    var dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    sweep = Math.min(TMAX + 0.001, sweep + dt * TMAX / SWEEP_SECONDS);
+    render();
+    if (sweep > TMAX) { animating = false; sweep = TMAX; render(); return; }
+    requestAnimationFrame(frame);
+  }
+  function play() {
+    if (reduce) { sweep = TMAX; render(); return; }
+    sweep = 0;
+    render();
+    if (!animating) {
+      animating = true;
+      last = performance.now();
+      requestAnimationFrame(frame);
+    }
+  }
+
+  for (var i = 0; i < hzBtns.length; i++) {
+    hzBtns[i].addEventListener("click", function (ev) {
+      mode = ev.currentTarget.getAttribute("data-hz");
+      for (var k = 0; k < hzBtns.length; k++) {
+        hzBtns[k].setAttribute("aria-pressed", hzBtns[k].getAttribute("data-hz") === mode ? "true" : "false");
+      }
+      play();
+    });
+  }
+  range.addEventListener("input", function () {
+    dtIdx = parseInt(range.value, 10) || 0;
+    play();
+  });
+  replayBtn.addEventListener("click", play);
+
+  render();
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting && !seen) { seen = true; play(); io.disconnect(); }
+    }, { threshold: 0.4 });
+    io.observe(fig);
+  }
+})();
+
+(function () {
+  var fig = document.getElementById("fig-condition");
+  if (!fig) return;
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var X0 = 40, X1 = 325, YB = 165, H = 130, TMAX = 4.5, C = 1, DURATION = 700;
+  var EC = Math.exp(C);
+
+  var tailEl = fig.querySelector("[data-tail]");
+  var headHatch = fig.querySelector("[data-head-hatch]");
+  var headSolid = fig.querySelector("[data-head-solid]");
+  var ghostEl = fig.querySelector("[data-ghost]");
+  var curveEl = fig.querySelector("[data-curve]");
+  var curveLabel = fig.querySelector("[data-curve-label]");
+  var labFull = fig.querySelector("[data-lab-full]");
+  var labC = fig.querySelector("[data-lab-c]");
+  var labTail = fig.querySelector("[data-lab-tail]");
+  var readout = fig.querySelector("[data-readout]");
+  var btns = fig.querySelectorAll("[data-cond]");
+
+  var s = 0, from = 0, to = 0, t0 = 0, animating = false;
+
+  function X(t) { return X0 + t / TMAX * (X1 - X0); }
+  function Y(v) { return YB - v * H; }
+  function y(t, k) {
+    var e = Math.exp(-t);
+    return t < C ? e + k * (1 - e) : e * (1 + k * (EC - 1));
+  }
+  function pts(a, b, k, n) {
+    var d = "";
+    for (var i = 0; i <= n; i++) {
+      var t = a + (b - a) * i / n;
+      d += "L" + X(t).toFixed(1) + " " + Y(y(t, k)).toFixed(1);
+    }
+    return d;
+  }
+  function area(a, b, k, n) {
+    return "M" + X(a).toFixed(1) + " " + YB + pts(a, b, k, n) + "L" + X(b).toFixed(1) + " " + YB + "Z";
+  }
+  function render() {
+    tailEl.setAttribute("d", area(C, TMAX, s, 90));
+    headHatch.setAttribute("d", area(0, C, s, 30));
+    headSolid.setAttribute("d", area(0, C, s, 30));
+    headHatch.setAttribute("opacity", (1 - s).toFixed(3));
+    headSolid.setAttribute("opacity", s.toFixed(3));
+    curveEl.setAttribute("d", "M" + pts(0, TMAX, s, 120).slice(1));
+    ghostEl.setAttribute("d", "M" + pts(0, TMAX, 0, 120).slice(1));
+    ghostEl.setAttribute("opacity", (0.45 * s).toFixed(3));
+    labFull.setAttribute("opacity", (1 - s).toFixed(3));
+    labC.setAttribute("opacity", s.toFixed(3));
+    labTail.setAttribute("opacity", s.toFixed(3));
+    var tl = 1.25;
+    curveLabel.setAttribute("x", (X(tl) + 6).toFixed(1));
+    curveLabel.setAttribute("y", (Y(y(tl, s)) - 8).toFixed(1));
+  }
+  function setLabels(cond) {
+    curveLabel.textContent = cond ? "P(T > t | T > c)" : "P(T > t)";
+    readout.textContent = cond
+      ? "E[T | T > c] = area = c + 1/μ"
+      : "E[T] = area under P(T > t) = 1/μ";
+  }
+  function frame(now) {
+    if (!animating) return;
+    var p = Math.min(1, (now - t0) / DURATION);
+    var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    s = from + (to - from) * e;
+    render();
+    if (p < 1) requestAnimationFrame(frame); else animating = false;
+  }
+  function go(cond) {
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed", (btns[i].getAttribute("data-cond") === "1") === cond ? "true" : "false");
+    }
+    setLabels(cond);
+    to = cond ? 1 : 0;
+    if (reduce) { s = to; render(); return; }
+    from = s;
+    t0 = performance.now();
+    if (!animating) { animating = true; requestAnimationFrame(frame); }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function (ev) {
+      go(ev.currentTarget.getAttribute("data-cond") === "1");
+    });
+  }
+  setLabels(false);
+  render();
+})();
+</script>
+</body>
+</html>
