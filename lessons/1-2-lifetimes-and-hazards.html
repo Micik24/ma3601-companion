@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1.2 Random Lifetimes, Hazards &amp; Rate Estimation · MA 3601</title>
-<meta name="description" content="MA 3601 Lesson 1.2 (Script Ch. 2.1–2.2.3): survival function, hazard rate, exponential lifetimes, mean as area, moment estimation, truncated data, and Sheet 1 Exercises 2–4.">
+<meta name="description" content="MA 3601 Lesson 1.2: survival function, hazard rate, exponential lifetimes, mean as area, moment estimation, truncated data, and Sheet 1 Exercises 2–4.">
 <meta name="theme-color" content="#ffffff">
 <script>
 (function () {
@@ -46,14 +46,10 @@
 <main class="page">
 
 <header class="lesson-header">
-  <p class="kicker">Chapter 1 · Lesson 1.2 · Script Ch. 2.1–2.2.3 (pp. 15–22)</p>
+  <p class="kicker">Chapter 1 · Lesson 2 of 3</p>
   <h1>Random Lifetimes, Hazards &amp; Rate Estimation</h1>
   <p class="lead">Zooming in on one single individual: how a local risk over a tiny time slice determines the whole lifetime distribution, how the mean lifetime equals the area under the survival curve, and how to estimate rates from incomplete experimental data.</p>
 </header>
-
-<div class="skip-note">
-  <strong>Skipped from the script:</strong> Section 2.2.1 (pp. 16–18) spends two pages reviewing probability spaces and the Banach–Tarski paradox — safe to skip. All we need from Section 2.2.2 is the definition of a <strong>Markov process</strong>: a random process whose future depends only on its current state, not on the past path that led there.
-</div>
 
 <h2>1. From a local risk to the survival curve</h2>
 
@@ -141,7 +137,7 @@ $$S'(t) = -\mu(t)\,S(t).$$
   <figcaption>Each bar multiplies the previous survival height by $1 - \mu(t_j)\Delta t$ (with $\mu = 1$). Shrinking $\Delta t$ sends the bars onto the solid survival curve $S(t)$ — either $e^{-\mu t}$ (constant hazard) or $e^{-\mu t^2/2}$ (growing hazard). The faint dashed curve shows the other hazard for comparison.</figcaption>
 </figure>
 
-<p>One tiny notation preview before the first exercise: in the script, Müller also writes this two-state individual as a Markov process $X_t \in \{0, 1\}$ ($1 = \text{alive}$, $0 = \text{dead}$) with state probabilities $p_1(t) = P(X_t = 1)$ and $p_0(t) = P(X_t = 0)$. Because $X_t = 1$ means the individual is still alive, $p_1(t)$ is literally the same function as $S(t)$, so $p_1' = -\mu p_1$ and $p_0' = +\mu p_1$. That two-equation system is our very first tiny example of a master equation, which we will scale up to $N$ individuals in Lesson 1.3.</p>
+<p>We can also view this single individual as a two-state <strong>Markov process</strong> $X_t \in \{0, 1\}$ ($1 = \text{alive}$, $0 = \text{dead}$) — meaning a random process whose future depends only on its current state, not on the past path that led there. Write $p_1(t) = P(X_t = 1)$ and $p_0(t) = P(X_t = 0)$ for the state probabilities at time $t$. Because $X_t = 1$ means the individual is still alive, $p_1(t)$ is literally the same function as $S(t)$, so $p_1' = -\mu p_1$ and $p_0' = +\mu p_1$. That two-equation system is our first tiny example of a master equation, which we will scale up to $N$ individuals in Lesson 1.3.</p>
 
 <div class="check" data-check>
   <p class="check-q">Quick check: an ion channel has a constant hazard rate $\mu$ and has already stayed open for 1 ms. Compared with a channel that just opened at $t = 0$, its probability of closing during the next tiny slice $\Delta t$ is…</p>
@@ -230,7 +226,7 @@ $$E[T] = -\int_0^\infty t\,S'(t)\,dt = -\Big[t\,S(t)\Big]_0^\infty + \int_0^\inf
   </div>
 </div>
 
-<p>This immediately gives us a <strong>moment estimator</strong> for an unknown constant hazard rate $\mu$. The model predicts a theoretical mean lifetime $E[T] = 1/\mu$, while an experiment gives us an empirical average $\bar t$. Setting the two equal, $1/\hat\mu = \bar t$, yields the estimate $\hat\mu = 1/\bar t$. (The script applies this exact trick to COVID-19 recovery data: average infectious period $\bar t = 12.16$ days $\implies$ recovery rate $\hat\alpha = 1/12.16 \approx 0.082\text{ day}^{-1}$.) When the data only report counts inside time bins rather than exact timestamps, we represent each bin by its midpoint $t_j$ and compute the weighted average $\bar t = \frac{1}{n}\sum_j n_j t_j$.</p>
+<p>This immediately gives us a <strong>moment estimator</strong> for an unknown constant hazard rate $\mu$. The model predicts a theoretical mean lifetime $E[T] = 1/\mu$, while an experiment gives us an empirical average $\bar t$. Setting the two equal, $1/\hat\mu = \bar t$, yields the estimate $\hat\mu = 1/\bar t$. For example, if COVID-19 patients have an average infectious period of $\bar t = 12.16$ days, the estimated recovery rate is $\hat\alpha = 1/12.16 \approx 0.082\text{ day}^{-1}$. When the data only report counts inside time bins rather than exact timestamps, we represent each bin by its midpoint $t_j$ and compute the weighted average $\bar t = \frac{1}{n}\sum_j n_j t_j$.</p>
 
 <section class="exercise" id="ex-s1-3">
   <div class="ex-head">

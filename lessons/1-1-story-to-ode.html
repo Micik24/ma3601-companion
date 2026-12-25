@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1.1 From a Story to an ODE · MA 3601</title>
-<meta name="description" content="MA 3601 Lesson 1.1 (Script Ch. 1.4): compartments, events, stoichiometric matrix N, rate vector v, closed vs. open systems, and Sheet 1 Exercise 1.">
+<meta name="description" content="MA 3601 Lesson 1.1: compartments, events, stoichiometric matrix N, rate vector v, closed vs. open systems, and Sheet 1 Exercise 1.">
 <meta name="theme-color" content="#ffffff">
 <script>
 (function () {
@@ -46,20 +46,16 @@
 <main class="page">
 
 <header class="lesson-header">
-  <p class="kicker">Chapter 1 · Lesson 1.1 · Script Ch. 1.4 (pp. 6–14)</p>
+  <p class="kicker">Chapter 1 · Lesson 1 of 3</p>
   <h1>From a Story to an ODE</h1>
   <p class="lead">How to turn a plain verbal description of a population into compartments, a stoichiometric matrix, a rate vector, and a system of differential equations — and how to tell whether the total population is conserved.</p>
 </header>
 
-<div class="skip-note">
-  <strong>Skipped from the script:</strong> Sections 1.1–1.3 (pp. 3–6) are short introductory biology vignettes with no exercises attached. Section 1.4 also includes a two-page proof of the Lie–Trotter formula and a greyed-out least-squares paragraph — safe to skip for the exam. Everything exam-relevant from Chapter 1 is kept below.
-</div>
-
 <h2>1. Compartments first, equations second</h2>
 
-<p>Many problems in this course start as a short story in words: people catching a flu, bacteria consuming nutrients in a tank, or customers moving through a shop. Rather than guessing a differential equation straight from the paragraph, we always break the translation into two separate steps. First, we decide which groups of individuals we need to count at any given time $t$; these groups are called <strong>compartments</strong> (you can picture them as labeled buckets), and the vector holding their counts is called the <strong>state</strong> of the system. Second, we list every distinct <strong>event</strong> (or <strong>process</strong>) that can move individuals into, out of, or between those compartments.</p>
+<p>Many modeling problems start as a short story in words: people catching a flu, bacteria consuming nutrients in a tank, or customers moving through a shop. Rather than guessing a differential equation straight from the paragraph, we always break the translation into two separate steps. First, we decide which groups of individuals we need to count at any given time $t$; these groups are called <strong>compartments</strong> (you can picture them as labeled buckets), and the vector holding their counts is called the <strong>state</strong> of the system. Second, we list every distinct <strong>event</strong> (or <strong>process</strong>) that can move individuals into, out of, or between those compartments.</p>
 
-<p>Let us walk through the standard example from the lecture: a simple epidemic in a population of people. Suppose every person is in one of three compartments — <strong>S</strong>usceptible (healthy and able to catch the disease), <strong>I</strong>nfected (currently sick and contagious), or <strong>R</strong>ecovered (healthy again and permanently immune). We collect their sizes at time $t$ into a column vector, the state vector</p>
+<p>Let us walk through a simple epidemic in a population of people. Suppose every person is in one of three compartments — <strong>S</strong>usceptible (healthy and able to catch the disease), <strong>I</strong>nfected (currently sick and contagious), or <strong>R</strong>ecovered (healthy again and permanently immune). We collect their sizes at time $t$ into a column vector, the state vector</p>
 
 <div class="math-scroll">
 $$\vec x(t) = \begin{pmatrix} S(t) \\ I(t) \\ R(t) \end{pmatrix}.$$
@@ -82,7 +78,7 @@ $$\vec x(t) = \begin{pmatrix} S(t) \\ I(t) \\ R(t) \end{pmatrix}.$$
 $$S(t + \Delta t) - S(t) = -\beta S(t)I(t)\,\Delta t + O(\Delta t^2) \quad\Longrightarrow\quad \frac{S(t+\Delta t)-S(t)}{\Delta t} \xrightarrow{\Delta t \to 0} S'(t) = -\beta S I.$$
 </div>
 
-<p>The same short-window calculation for recovery alone gives $I' = -\alpha I$ and $R' = +\alpha I$. Now how do we combine the two events when both are running at the same time? Over a tiny slice $\Delta t$, two independent processes barely interfere with each other (the chance that both affect the same person inside the same tiny $\Delta t$ is $O(\Delta t^2)$, which vanishes when we divide by $\Delta t$ and send $\Delta t \to 0$). In the script this is justified formally by the Lie–Trotter formula, which says that alternating two flows on tiny steps converges to the flow of their sum. The practical rule for us is simple: <strong>when sub-processes act independently, we just add their right-hand sides.</strong> (The only caveat is when two actions are genuinely tied together — for instance, plants that only disperse seeds during reproduction — in which case they form one combined event rather than two separate ones.)</p>
+<p>The same short-window calculation for recovery alone gives $I' = -\alpha I$ and $R' = +\alpha I$. Now how do we combine the two events when both are running at the same time? Over a tiny slice $\Delta t$, two independent processes barely interfere with each other: the chance that both affect the same person inside the same tiny $\Delta t$ is $O(\Delta t^2)$, which vanishes when we divide by $\Delta t$ and send $\Delta t \to 0$. Therefore, <strong>when sub-processes act independently, we simply add their right-hand sides.</strong> (The only caveat is when two actions are genuinely tied together — for instance, plants that only disperse seeds during reproduction — in which case they form one combined event rather than two separate ones.)</p>
 
 <p>Adding the infection and recovery contributions gives the Kermack–McKendrick SIR equations:</p>
 
@@ -101,7 +97,7 @@ $$S' = -\beta S I, \qquad I' = \beta S I - \alpha I, \qquad R' = \alpha I.$$
 
 <h2>3. Separating "what changes" from "how fast": $\mathbf N$ and $\vec v$</h2>
 
-<p>Look back at the three SIR equations above. Notice that two different pieces of information are mixed together in every term: <em>which compartments change when one event happens</em>, and <em>how often that event happens</em>. The course introduces a compact matrix notation borrowed from chemistry that keeps those two pieces cleanly apart.</p>
+<p>Look back at the three SIR equations above. Notice that two different pieces of information are mixed together in every term: <em>which compartments change when one event happens</em>, and <em>how often that event happens</em>. A compact matrix notation borrowed from chemistry keeps those two pieces cleanly apart.</p>
 
 <p>Start with the first piece — <strong>what one single firing of an event does to the state vector $\vec x = (S, I, R)^T$</strong>. When one single infection takes place, $S$ goes down by $1$, $I$ goes up by $1$, and $R$ does not change. We record that net change as a column vector $\Delta\vec X_1$, called the <strong>stoichiometric vector</strong> (or jump vector) of event 1. Similarly, one single recovery leaves $S$ untouched, reduces $I$ by $1$, and raises $R$ by $1$, giving a second stoichiometric vector $\Delta\vec X_2$:</p>
 
@@ -119,7 +115,7 @@ $$\mathbf N = \big(\Delta\vec X_1,\; \Delta\vec X_2\big) = \begin{pmatrix} -1 &a
 
 <p>Let us multiply $\mathbf N\,\vec v(\vec x)$ out row by row just to verify that nothing magical happened. Row 1 gives $(-1)(\beta SI) + (0)(\alpha I) = -\beta SI = S'$. Row 2 gives $(1)(\beta SI) + (-1)(\alpha I) = \beta SI - \alpha I = I'$. Row 3 gives $(0)(\beta SI) + (1)(\alpha I) = \alpha I = R'$. We recover the exact SIR system.</p>
 
-<p>Why does the course bother writing $\vec x' = \mathbf N\,\vec v(\vec x)$ instead of writing the ODEs directly? There are two practical payoffs. First, $\mathbf N$ captures the <em>wiring</em> of the model (who moves where) while the rate vector $\vec v(\vec x)$ captures the <em>speed laws</em>, so you can test conservation laws directly on $\mathbf N$ without even looking at $\vec v$. Second, once we move to random populations in Lesson 1.3, the exact same pairs of jump vector $\Delta\vec X_i$ and propensity $g_i(\vec x)$ define the stochastic Markov chain.</p>
+<p>Why bother writing $\vec x' = \mathbf N\,\vec v(\vec x)$ instead of writing the ODEs directly? There are two practical payoffs. First, $\mathbf N$ captures the <em>wiring</em> of the model (who moves where) while the rate vector $\vec v(\vec x)$ captures the <em>speed laws</em>, so you can test conservation laws directly on $\mathbf N$ without even looking at $\vec v$. Second, once we move to random populations in Lesson 1.3, the exact same pairs of jump vector $\Delta\vec X_i$ and propensity $g_i(\vec x)$ define the stochastic Markov chain.</p>
 
 <div class="key-idea">
   <p><strong>Standard recipe (A4 box [01.1]):</strong> choose the state vector $\vec x$ (the compartments) $\to$ list each event's jump vector $\Delta\vec X_i$ and propensity $g_i(\vec x)$ $\to$ assemble the stoichiometric matrix $\mathbf N = (\Delta\vec X_1, \dots, \Delta\vec X_k)$ and rate vector $\vec v(\vec x) = (g_1, \dots, g_k)^T$ $\to$ write $\vec x' = \mathbf N\,\vec v(\vec x)$.</p>

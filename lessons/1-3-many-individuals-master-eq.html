@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>1.3 Many Individuals &amp; Master Equations · MA 3601</title>
-<meta name="description" content="MA 3601 Lesson 1.3 (Script Ch. 2.2.4–2.2.6): N independent lifetimes, master equations from transition graphs, generator Q, stationary distributions, competing clocks, and Sheet 2 Exercises 1–2.">
+<meta name="description" content="MA 3601 Lesson 1.3: N independent lifetimes, master equations from transition graphs, generator Q, stationary distributions, competing clocks, and Sheet 2 Exercises 1–2.">
 <meta name="theme-color" content="#ffffff">
 <script>
 (function () {
@@ -70,14 +70,10 @@
 <main class="page">
 
 <header class="lesson-header">
-  <p class="kicker">Chapter 1 · Lesson 1.3 · Script Ch. 2.2.4–2.2.6 (pp. 23–31)</p>
+  <p class="kicker">Chapter 1 · Lesson 3 of 3</p>
   <h1>Many Individuals &amp; Master Equations</h1>
   <p class="lead">Scaling up from one individual to a finite population: why continuous-time chains jump one step at a time, how to read a master equation straight off a transition graph, how stationary distributions work, and why equilibrium only sees rate ratios.</p>
 </header>
-
-<div class="skip-note">
-  <strong>Skipped from the script:</strong> Remark 2.2 (p. 27, differentiating the binomial formula by hand to verify the death master equation) and the formal distinction between generator $A$ and infinitesimal generator $Q$ in Remark 2.3 are nice checks but safe to skip. Everything needed for Sheet 2 Exercises 1–2 and all later master-equation problems is covered below.
-</div>
 
 <h2>1. From one individual to $N$ independent individuals</h2>
 
@@ -241,7 +237,7 @@ $$Q = \begin{pmatrix} 0 &amp; \mu &amp; 0 \\ 0 &amp; -\mu &amp; 2\mu \\ 0 &amp; 
 
 <h2>4. How a Markov chain actually moves: competing clocks</h2>
 
-<p>There is one more piece from Section 2.2.6 that ties the graph to actual random paths (and shows up again later in population genetics). Suppose the process is currently sitting in state $a$, and there are outgoing arrows to states $b_1, \dots, b_n$ with positive rates $\lambda_1, \dots, \lambda_n$. How long does the chain wait in state $a$, and which arrow does it take?</p>
+<p>To see how a transition graph generates an actual random path over time, suppose the process is currently sitting in state $a$, and there are outgoing arrows to states $b_1, \dots, b_n$ with positive rates $\lambda_1, \dots, \lambda_n$. How long does the chain wait in state $a$, and which arrow does it take?</p>
 
 <p>Picture $n$ independent alarm clocks set in state $a$, where clock $\ell$ rings after an $\mathrm{Exp}(\lambda_\ell)$ waiting time. Whichever clock rings first triggers the jump along that arrow:</p>
 
@@ -345,7 +341,7 @@ Sub-parts to walk me through one at a time:
 </section>
 
 <div class="key-idea">
-  <p><strong>End of Chapter 1.</strong> Once you have worked through Sheet 1 Exercises 1–4 and Sheet 2 Exercises 1–2 (without peeking first), you have locked in the entire first core block of the course — and the next block waiting on the roadmap is <strong>Ch. 2.4–2.9 (Fokker–Planck &amp; Method of Characteristics)</strong>.</p>
+  <p><strong>Summary of Chapter 1.</strong> Single jumps only to first order; master equations are inflow minus outflow along the transition graph ($\dot p = Qp$ with column sums zero); stationary distributions solve $Qp^* = 0$ and depend only on rate ratios, never on the overall speed of the clock.</p>
 </div>
 
 <div class="ai-copy-bar">
