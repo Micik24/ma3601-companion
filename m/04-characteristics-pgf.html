@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>04 · Characteristics &amp; PGF · MA 3601</title>
+  <meta name="description" content="Visual-first method of characteristics, chemotaxis transport, generating-function PDEs, red-pen bug hunts, and a 12-minute cold test for MA 3601.">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ma3601-theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="../assets/a4-sheet.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-page="04 · Characteristics & PGF">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← MA 3601</a>
+    <nav class="topbar-nav" aria-label="Site">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Sheet · Modules 01–08</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+  <header class="lesson-header">
+    <p class="kicker">Module 04 · Sheets 4.4, 5.1, 8.2 · A4 Boxes [04.1]–[04.6]</p>
+    <h1>Riding Curves: Characteristics &amp; PGF</h1>
+    <p class="lead">First master how a first-order PDE carries values along curves in the $(x, t)$ plane. Then apply the exact same curve-riding engine to infinite state chains.</p>
+  </header>
+
+  <!-- ==================== BEAT 1 ==================== -->
+  <section class="beat">
+    <div class="beat-head">01 · Riding a Curve in the (x, t) Plane</div>
+    <p class="beat-say">Pick a curve $x = S(t)$ whose speed matches the PDE velocity $f(S)$. The height $u$ stays constant along that curve, so to read $u(x,t)$, trace backward to $x_0 = g(x,t)$ on the bottom axis.</p>
+    <div class="beat-canvas">
+      <svg id="svg-m04-b1" viewBox="0 0 360 200" role="img" aria-label="Characteristic curves fanning away from x equals 3 with crimson dot riding forward and dashed arrow tracing backward">
+        <defs>
+          <marker id="m4-b1-k" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 1 L7 4 L1 7" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          </marker>
+        </defs>
+
+        <!-- Axes -->
+        <line x1="36" y1="166" x2="338" y2="166" class="ink"/>
+        <line x1="36" y1="166" x2="36" y2="24" class="ink"/>
+        <text x="26" y="30" text-anchor="end">t</text>
+        <text x="338" y="182" text-anchor="end">x</text>
+
+        <!-- Vertical fixed characteristic at x = 3 -->
+        <line x1="141" y1="166" x2="141" y2="38" class="dash"/>
+        <text x="141" y="182" text-anchor="middle">3</text>
+
+        <!-- Background characteristic fan for S' = S - 3 -->
+        <path d="M 92 166 Q 76 106 43 42" class="thin"/>
+        <path d="M 116.5 166 Q 108 106 92 42" class="thin"/>
+        <path d="M 165.5 166 Q 174 106 190 42" class="thin"/>
+        <path d="M 186.5 166 Q 202 106 232 42" class="thin"/>
+
+        <!-- Active crimson characteristic: x0 = 5 -> x = 7 at t = ln 2 -->
+        <path id="m4-b1-curve" d="M 211.0 166.0 L 216.0 153.6 L 221.4 141.2 L 227.2 128.8 L 233.4 116.4 L 240.0 104.0 L 247.1 91.6 L 254.7 79.2 L 262.9 66.8 L 271.6 54.4 L 281.0 42.0" class="sig"/>
+
+        <!-- Dashed backward arrow tracing from (x, t) back to x0 -->
+        <path d="M 270 46 Q 230 108 205 159" class="dash" marker-end="url(#m4-b1-k)"/>
+        <text x="200" y="96" text-anchor="end" class="lbl">trace back</text>
+        <text x="200" y="110" text-anchor="end" class="lbl">x₀ = g(x, t)</text>
+
+        <!-- Start dot and moving dot -->
+        <circle cx="211" cy="166" r="3.6" class="hollow"/>
+        <circle id="m4-b1-dot" cx="281" cy="42" r="4.8" class="sig-fill"/>
+
+        <text x="211" y="182" text-anchor="middle">x₀</text>
+        <text x="288" y="38">(x, t)</text>
+        <text id="m4-b1-tag" x="288" y="54" class="lbl">u = u₀(x₀)</text>
+        <text x="26" y="46" text-anchor="end" class="lbl">t</text>
+        <line x1="32" y1="42" x2="40" y2="42" class="ink"/>
+      </svg>
+    </div>
+    <div class="beat-controls">
+      <button type="button" id="btn-m04-b1">Replay curve ride</button>
+    </div>
+    <div class="beat-eq">$$u_t + f(x)u_x = 0 \;\Longrightarrow\; S' = f(S),\; S(0) = x_0 \;\Longrightarrow\; x_0 = g(x,t) \;\Longrightarrow\; u(x,t) = u_0\big(g(x,t)\big).$$</div>
+  </section>
+
+  <!-- ==================== BEAT 2 ==================== -->
+  <section class="beat">
+    <div class="beat-head">02 · Sliding Uphill on a Chemical Gradient</div>
+    <p class="beat-say">Expanding a divergence-form PDE reveals the characteristic speed $S' = a'(S)$. Wherever the hill $a(x)$ rises to the right, $a' &gt; 0$ pushes dots uphill toward the peak.</p>
+    <div class="beat-canvas">
+      <svg id="svg-m04-b2" viewBox="0 0 360 190" role="img" aria-label="Chemical hill curve a of x with active dot sliding uphill when speed is plus a prime">
+        <defs>
+          <marker id="m4-b2-s" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--signal)" stroke-width="1.5"/>
+          </marker>
+        </defs>
+
+        <!-- Axis -->
+        <line x1="28" y1="154" x2="332" y2="154" class="ink"/>
+        <text x="332" y="170" text-anchor="end">x</text>
+
+        <!-- Peak drop line -->
+        <line x1="180" y1="44" x2="180" y2="154" class="dash"/>
+        <text x="180" y="34" text-anchor="middle" class="lbl">peak of a(x)</text>
+
+        <!-- Hill curve a(x) -->
+        <path d="M 32 151.1 L 44 150.1 L 56 148.2 L 68 145.0 L 80 139.8 L 92 132.1 L 104 121.6 L 116 108.3 L 128 92.9 L 140 77.0 L 152 62.5 L 164 51.7 L 176 46.4 L 188 47.5 L 200 54.8 L 212 67.1 L 224 82.3 L 236 98.2 L 248 113.0 L 260 125.4 L 272 135.0 L 284 141.8 L 296 146.2 L 308 148.9 L 320 150.5 L 332 151.3" class="ink"/>
+        <text x="278" y="122">a(x)</text>
+
+        <!-- Slope signs -->
+        <text x="86" y="106" text-anchor="middle" class="lbl">a'(x) &gt; 0</text>
+        <text x="274" y="106" text-anchor="middle" class="lbl">a'(x) &lt; 0</text>
+
+        <!-- Active crimson dot & direction arrow -->
+        <circle id="m4-b2-dot" cx="136" cy="82.3" r="4.8" class="sig-fill"/>
+        <line id="m4-b2-vec" x1="136" y1="82.3" x2="158" y2="56.5" class="sig" marker-end="url(#m4-b2-s)"/>
+        <text id="m4-b2-lbl" x="180" y="174" text-anchor="middle">S' = +a'(S) · attracted uphill</text>
+      </svg>
+    </div>
+    <div class="beat-controls">
+      <button type="button" id="btn-m04-b2" aria-pressed="false">Flip sign: +a'(S) / −a'(S)</button>
+    </div>
+    <div class="beat-eq">$$u_t + \partial_x\big(a'(x)u\big) = 0 \;\Longleftrightarrow\; u_t + a'(x)u_x = -a''(x)u, \qquad S'(t) = a'\big(S(t)\big).$$</div>
+  </section>
+
+  <!-- ==================== BEAT 3 ==================== -->
+  <section class="beat">
+    <div class="beat-head">03 · Growing or Decaying Along the Curve</div>
+    <p class="beat-say">Adding a right-hand term $h(x)u$ keeps the exact same characteristic path in the $(x, t)$ plane. Instead of staying constant, the height $v(\tau) = u(S(\tau),\tau)$ grows or decays along the ride.</p>
+    <div class="beat-canvas">
+      <svg id="svg-m04-b3" viewBox="0 0 360 195" role="img" aria-label="Characteristic path with vertical height bars scaling up or down along the curve">
+        <!-- Base curve in (x, t) plane -->
+        <path d="M 46 164 Q 176 154 314 126" class="ink"/>
+        <text x="46" y="182" text-anchor="middle">(x₀, 0)</text>
+        <text x="304" y="148" text-anchor="middle">(x, t)</text>
+        <text x="178" y="172" text-anchor="middle" class="lbl">same curve S(τ; x₀)</text>
+
+        <!-- Dashed height envelope -->
+        <path id="m4-b3-env" d="M 62 134.7 L 120 118.9 L 178 97.5 L 236 70.5 L 294 36.0" class="dash"/>
+
+        <!-- Five vertical height bars along the curve -->
+        <line id="m4-b3-h0" x1="62" y1="162.7" x2="62" y2="134.7" class="ink"/>
+        <circle id="m4-b3-c0" cx="62" cy="134.7" r="3.2" class="hollow"/>
+
+        <line id="m4-b3-h1" x1="120" y1="156.9" x2="120" y2="118.9" class="ink"/>
+        <circle id="m4-b3-c1" cx="120" cy="118.9" r="3.2" class="hollow"/>
+
+        <line id="m4-b3-h2" x1="178" y1="149.5" x2="178" y2="97.5" class="ink"/>
+        <circle id="m4-b3-c2" cx="178" cy="97.5" r="3.2" class="hollow"/>
+
+        <line id="m4-b3-h3" x1="236" y1="140.5" x2="236" y2="70.5" class="ink"/>
+        <circle id="m4-b3-c3" cx="236" cy="70.5" r="3.2" class="hollow"/>
+
+        <!-- Final crimson bar at (x, t) -->
+        <line id="m4-b3-h4" x1="294" y1="130.0" x2="294" y2="36.0" class="sig"/>
+        <circle id="m4-b3-c4" cx="294" cy="36.0" r="4.6" class="sig-fill"/>
+
+        <text x="62" y="124" text-anchor="middle" class="lbl">u₀(x₀)</text>
+        <text id="m4-b3-end" x="294" y="24" text-anchor="middle">v(t) = u(x, t)</text>
+      </svg>
+    </div>
+    <div class="beat-controls">
+      <button type="button" id="btn-m04-b3" aria-pressed="false">Switch: Growth h &gt; 0 / Decay h &lt; 0</button>
+    </div>
+    <div class="beat-eq">$$u_t + f(x)u_x = h(x)u \;\Longrightarrow\; v'(\tau) = h\big(S(\tau; x_0)\big)v(\tau),\; v(0) = u_0(x_0) \;\Longrightarrow\; u(x,t) = v(t)\big|_{x_0 = g(x,t)}.$$</div>
+  </section>
+
+  <h3>Worked Example · $u_t + 2x\,u_x = 0$</h3>
+  <ol class="steps">
+    <li>
+      <span class="sn">1</span>
+      <div>
+        $$S'(t) = 2S(t), \qquad S(0) = x_0$$
+        <span class="why">Curve speed matches the coefficient in front of $u_x$.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">2</span>
+      <div>
+        $$S(t; x_0) = x_0 e^{2t}$$
+        <span class="why">Solve forward to see where $x_0$ lands at $t$.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">3</span>
+      <div>
+        $$x_0 e^{2t} = x \;\Longrightarrow\; x_0 = g(x, t) = x e^{-2t}$$
+        <span class="why">Invert along Beat 1's dashed backward arrow.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">4</span>
+      <div>
+        $$u(x, t) = u_0\!\left(x e^{-2t}\right)$$
+        <span class="why">Carry constant initial height forward along each curve.</span>
+      </div>
+    </li>
+  </ol>
+
+  <!-- ==================== BEAT 4 ==================== -->
+  <section class="beat">
+    <div class="beat-head">04 · Packing Probabilities into One Curve</div>
+    <p class="beat-say">Pack every state probability $p_i(t)$ as a coefficient of $s^i$ in one smooth curve $f(s, t)$ on $[0, 1]$. The curve is pinned to height $1$ at $s = 1$, and its tangent slope there is the mean $E[Z_t]$.</p>
+    <div class="beat-canvas">
+      <svg id="svg-m04-b4" viewBox="0 0 360 200" role="img" aria-label="Probability bar chart mapping into generating function curve pinned at height 1 with tangent slope equal to the mean">
+        <defs>
+          <marker id="m4-b4-k" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 1 L7 4 L1 7" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          </marker>
+        </defs>
+
+        <!-- Left panel: bar chart -->
+        <line x1="22" y1="154" x2="144" y2="154" class="ink"/>
+        <line x1="22" y1="154" x2="22" y2="44" class="thin"/>
+        <rect id="m4-b4-r0" x="30" y="76" width="16" height="78" class="hollow"/>
+        <rect id="m4-b4-r1" x="52" y="76" width="16" height="78" class="hollow"/>
+        <rect id="m4-b4-r2" x="74" y="115" width="16" height="39" class="hollow"/>
+        <rect id="m4-b4-r3" x="96" y="141" width="16" height="13" class="hollow"/>
+        <rect id="m4-b4-r4" x="118" y="150.8" width="16" height="3.2" class="hollow"/>
+        <text x="38" y="169" text-anchor="middle">p₀</text>
+        <text x="60" y="169" text-anchor="middle">p₁</text>
+        <text x="82" y="169" text-anchor="middle">p₂</text>
+        <text x="104" y="169" text-anchor="middle">p₃</text>
+        <text x="126" y="169" text-anchor="middle">p₄</text>
+        <text x="83" y="30" text-anchor="middle" class="lbl">probabilities</text>
+
+        <!-- Mapping arrow -->
+        <line x1="152" y1="100" x2="194" y2="100" class="ink" marker-end="url(#m4-b4-k)"/>
+        <text x="173" y="90" text-anchor="middle">Σ sⁱ pᵢ</text>
+
+        <!-- Right panel: curve f(s) on [0, 1] -->
+        <line x1="214" y1="154" x2="342" y2="154" class="ink"/>
+        <line x1="214" y1="154" x2="214" y2="34" class="ink"/>
+        <line x1="214" y1="44" x2="334" y2="44" class="dash"/>
+        <line x1="334" y1="154" x2="334" y2="44" class="dash"/>
+
+        <path id="m4-b4-curve" d="M 214 113.5 L 238 104.6 L 262 93.6 L 286 80.2 L 310 63.9 L 334 44" class="ink"/>
+        <line id="m4-b4-tan" x1="286" y1="88" x2="334" y2="44" class="sig"/>
+        <circle id="m4-b4-p0" cx="214" cy="113.5" r="3.4" class="hollow"/>
+        <circle cx="334" cy="44" r="4.6" class="sig-fill"/>
+
+        <text x="206" y="48" text-anchor="end">1</text>
+        <text x="214" y="169" text-anchor="middle">0</text>
+        <text x="334" y="169" text-anchor="middle">1</text>
+        <text x="274" y="30" text-anchor="middle" class="lbl">f(s, t) on [0, 1]</text>
+        <text id="m4-b4-slope" x="274" y="187" text-anchor="middle">slope at s = 1: E[Z] = 1.0</text>
+      </svg>
+    </div>
+    <div class="beat-controls">
+      <button type="button" id="btn-m04-b4" aria-pressed="false">Switch mean: E[Z] = 1.0 / 2.4</button>
+    </div>
+    <div class="beat-eq">$$f(s, t) = \sum_{i=0}^{\infty} s^i p_i(t), \qquad f(1, t) = 1, \qquad f_s(1, t) = E[Z_t].$$</div>
+  </section>
+
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Master-equation sum</th>
+          <th>PGF term</th>
+          <th>Index move</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>$\displaystyle\sum_{i=1}^{\infty} s^i p_{i-1}$</td>
+          <td>$\longrightarrow\; s\,f(s, t)$</td>
+          <td>Shift $j = i - 1$ and pull out one $s$</td>
+        </tr>
+        <tr>
+          <td>$\displaystyle\sum_{i=0}^{\infty} i\,s^i p_i$</td>
+          <td>$\longrightarrow\; s\,f_s(s, t)$</td>
+          <td>Write $i s^i = s \cdot (i s^{i-1})$</td>
+        </tr>
+        <tr>
+          <td>$\displaystyle\sum_{i=0}^{\infty} (i+1)\,s^i p_{i+1}$</td>
+          <td>$\longrightarrow\; f_s(s, t)$</td>
+          <td>Shift $j = i + 1$; exact derivative of $s^j$</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Sheet Exercises</h2>
+
+  <!-- ==================== EXERCISE 1: SHEET 5 EX 1 (EXAM TASK) ==================== -->
+  <article class="exercise">
+    <div class="ex-label">Sheet 5 · Exercise 1 · Past Exam Task · A4 [04.1]–[04.2]</div>
+    <h3 class="ex-title">Linear Transport Equation &amp; Chain-Rule Check</h3>
+    <p>Consider the transport equation $\partial_t u(x,t) + (x - 3)\partial_x u(x,t) = 0$.</p>
+    <p>(a) State the ODE for the characteristic curve $x = S(t)$. (b) Solve it for $S(0) = x_0$ to obtain $S(t; x_0)$. (c) Solve $S(t; x_0) = x$ for $x_0$ to define $x_0 = g(x, t)$. (d) Show that for any differentiable $u_0 : \mathbb{R} \to \mathbb{R}$, $u(x,t) := u_0(g(x,t))$ solves the PDE.</p>
+
+    <div class="num-check" data-item="m04-s5e1-S" data-accept="7" data-ok="Exact: S(ln 2; 5) = 3 + (5 − 3)e^(ln 2) = 3 + 4 = 7." data-wrong="Solve S' = S − 3 with S(0) = x₀, then plug in t = ln 2 and x₀ = 5." data-traps='{"10":"Keep the −3 shift: S(t) = 3 + (x₀ − 3)e^t, not x₀ e^t.","4":"Forward time uses +t, so e^(+ln 2) = 2, not 1/2.","1":"Check the sign of (x₀ − 3) = +2."}'>
+      <p class="num-prompt">Commit check 1: evaluate your forward characteristic $S(\ln 2; 5)$.</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" placeholder="number" aria-label="S at t equals ln 2 and x0 equals 5">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="num-check" data-item="m04-s5e1-g" data-accept="8" data-ok="Exact: g(13, ln 2) = 3 + (13 − 3)e^(−ln 2) = 3 + 10/2 = 8." data-wrong="Invert x = 3 + (x₀ − 3)e^t for x₀, then plug in x = 13 and t = ln 2." data-traps='{"23":"Sign flip on the exponent: dividing by e^t multiplies by e^(−t), giving 3 + 10/2 = 8.","6.5":"Subtract 3 before multiplying by e^(−t), then add 3 back.","5":"Add the +3 back after computing (13 − 3)e^(−ln 2) = 5."}'>
+      <p class="num-prompt">Commit check 2: evaluate your inverse map $g(13, \ln 2)$.</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" placeholder="number" aria-label="g at x equals 13 and t equals ln 2">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s5e1">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s5e1" hidden>Drill Sheet 5 Ex. 1 (Past exam task: u_t + (x-3)u_x = 0; characteristic ODE, solve S(t;x0), invert for g(x,t), chain-rule verification). Start with sub-part (a).</pre>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Use <strong>[04.1]</strong> for steps (a)–(c) and <strong>[04.2]</strong> for the chain-rule verification in (d).</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Rewrite $S' = S - 3$ as $(S - 3)' = S - 3$. In (d), compute $g_t$ and $g_x$ first, then factor $u_0'(g)$ out of $u_t + (x-3)u_x$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <div class="subpart">
+          <div class="subpart-head">(a) Characteristic ODE</div>
+          $$S'(t) = S(t) - 3.$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(b) Forward solution</div>
+          <p>Since $(S - 3)' = S - 3$ with $S(0) - 3 = x_0 - 3$:</p>
+          $$S(t; x_0) = 3 + (x_0 - 3)e^t.$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(c) Inverse map $g(x, t)$</div>
+          <p>Solve $3 + (x_0 - 3)e^t = x$ for $x_0$:</p>
+          $$x_0 - 3 = (x - 3)e^{-t} \;\Longrightarrow\; g(x, t) = 3 + (x - 3)e^{-t}.$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(d) Chain-rule verification</div>
+          <p>Compute $g_t(x,t) = -(x-3)e^{-t}$ and $g_x(x,t) = e^{-t}$. For $u(x,t) = u_0(g(x,t))$:</p>
+          $$u_t + (x-3)u_x = u_0'(g)\,g_t + (x-3)\,u_0'(g)\,g_x = u_0'(g)\big(-(x-3)e^{-t} + (x-3)e^{-t}\big) = 0.$$
+          <p>At $t = 0$, $u(x,0) = u_0(g(x,0)) = u_0(x)$.</p>
+        </div>
+      </details>
+    </div>
+  </article>
+
+  <!-- ==================== EXERCISE 2: SHEET 4 EX 4 (CHEMOTAXIS) ==================== -->
+  <article class="exercise">
+    <div class="ex-label">Sheet 4 · Exercise 4 · A4 [04.2]–[04.3]</div>
+    <h3 class="ex-title">One-Dimensional Chemotaxis</h3>
+    <p>In a thin tube containing a chemical of density $a(x)$, bacterial density obeys $\partial_t u(x,t) + \partial_x\big(a'(x)u(x,t)\big) = 0$.</p>
+    <p>(a) Are the bacteria attracted by the substance or repelled? Explain via transport equations. (b) On $[-L, L]$, assume $a(x) = a_1 x + a_0$ and initial density $u(x,0) = u_0(x)$ supported in $(-\varepsilon, \varepsilon)$. Find $u(x,t)$ while the bacteria remain inside $[-L, L]$.</p>
+
+    <div class="num-check" data-item="m04-s4e4-dir" data-accept="attracted|attract|attracting" data-ok="Exact: S' = +a'(S) moves dots toward larger values of a(x), so the substance attracts." data-wrong="Expand ∂x(a'u) and read the sign of S' = f(S)." data-traps='{"repelled":"Check the sign: u_t + a&#39; u_x = −a&#39;&#39; u puts +a&#39; on the left, so S&#39; = +a&#39;(S) climbs uphill.","repel":"S&#39; = +a&#39;(S) moves in the direction of increasing a, so the substance attracts."}'>
+      <p class="num-prompt">Commit check 1: are the bacteria <code>attracted</code> or <code>repelled</code>?</p>
+      <div class="num-row">
+        <input type="text" placeholder="attracted or repelled" aria-label="Attracted or repelled">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="num-check" data-item="m04-s4e4-peak" data-accept="7" data-ok="Exact: u(x,t) = u₀(x − a₁ t) puts the peak where x − 2·3 = 1, so x = 7." data-wrong="Solve x − a₁ t = 1 for x with a₁ = 2 and t = 3." data-traps='{"-5":"The formula u₀(x − a₁ t) shifts the graph RIGHT by +a₁ t: x − 6 = 1 gives x = 7, not −5.","6":"6 is the shift a₁ t; add the starting peak location x = 1 to get 7."}'>
+      <p class="num-prompt">Commit check 2: for $a_1 = 2$ and an initial peak at $x = 1$, where is the peak at $t = 3$?</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" placeholder="number" aria-label="Peak position at t equals 3">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s4e4">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s4e4" hidden>Drill Sheet 4 Ex. 4 (Chemotaxis: u_t + ∂x(a'(x)u) = 0; attracted vs repelled via characteristics, explicit solution for linear a(x) = a1 x + a0). Start with sub-part (a).</pre>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Use <strong>[04.2]</strong> and <strong>[04.3]</strong>.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Apply the product rule to $\partial_x(a' u)$ to identify $f(x) = a'(x)$. For $a(x) = a_1 x + a_0$, $a'(x) = a_1$ is constant and $a''(x) = 0$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <div class="subpart">
+          <div class="subpart-head">(a) Direction of motion</div>
+          <p>Expand $\partial_x(a'u) = a'u_x + a''u$ to rewrite the PDE as $u_t + a'(x)u_x = -a''(x)u$. Its characteristic ODE is $S'(t) = a'(S(t))$. Where $a$ increases, $S' &gt; 0$ moves bacteria right; where $a$ decreases, $S' &lt; 0$ moves them left. In both regions they climb toward larger $a(x)$, so they are attracted.</p>
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(b) Explicit solution for linear $a(x) = a_1 x + a_0$</div>
+          <p>Since $a'(x) = a_1$ and $a''(x) = 0$, the PDE becomes $u_t + a_1 u_x = 0$. Solving $S'(t) = a_1$ with $S(0) = x_0$ gives $S(t; x_0) = x_0 + a_1 t$, so $x_0 = g(x, t) = x - a_1 t$ and:</p>
+          $$u(x, t) = u_0(x - a_1 t).$$
+        </div>
+      </details>
+    </div>
+  </article>
+
+  <!-- ==================== EXERCISE 3: SHEET 8 EX 2 (IMMIGRATION-DEATH PGF) ==================== -->
+  <article class="exercise">
+    <div class="ex-label">Sheet 8 · Exercise 2 · Full Pipeline · A4 [04.3]–[04.6]</div>
+    <h3 class="ex-title">Immigration–Death Process via Generating Function</h3>
+    <p>Let $Z_t \in \mathbb{N}_0$ be a population with constant immigration rate $\beta$ and death rate $\mu i$ when $Z_t = i$.</p>
+    <p>(a) Set up the Master equations for $p_i(t) = P(Z_t = i)$. (b) Derive the PDE for $f(s, t) = \sum_{i=0}^{\infty} s^i p_i(t)$. (c) Solve this PDE by characteristics when $Z_0 = 0$, and state $f(s, 0)$. (d) Find the stationary solution $f^*(s)$ and the equilibrium mean $E[Z]$.</p>
+
+    <div class="subpart">
+      <div class="subpart-head">(a) Assemble the Master equations</div>
+      <div class="tile-check" data-item="m04-s8e2-master" data-ok="Exact Master equations for both interior states and the zero boundary." data-wrong="Check dashed slots: dying from i+1 happens at rate μ(i+1), immigration is constant β, and nobody can die at i = 0.">
+        <div class="tile-eq">
+          <span>For $i \ge 1$: $\;p_i' =$</span>
+          <button type="button" class="tile-slot" data-want="b-prev" data-group="pi">___</button>
+          <button type="button" class="tile-slot" data-want="m-next" data-group="pi">___</button>
+          <button type="button" class="tile-slot" data-want="out-i" data-group="pi">___</button>
+        </div>
+        <div class="tile-eq">
+          <span>For $i = 0$: $\;p_0' =$</span>
+          <button type="button" class="tile-slot" data-want="m-p1" data-group="p0">___</button>
+          <button type="button" class="tile-slot" data-want="out-0" data-group="p0">___</button>
+        </div>
+        <div class="tile-bank">
+          <button type="button" class="tile-chip" data-chip="b-prev">$+\beta p_{i-1}$</button>
+          <button type="button" class="tile-chip" data-chip="d-mi">$+\mu i p_{i+1}$</button>
+          <button type="button" class="tile-chip" data-chip="m-next">$+\mu(i+1)p_{i+1}$</button>
+          <button type="button" class="tile-chip" data-chip="out-i">$-(\beta + \mu i)p_i$</button>
+          <button type="button" class="tile-chip" data-chip="m-p1">$+\mu p_1$</button>
+          <button type="button" class="tile-chip" data-chip="d-b0">$-(\beta + \mu)p_0$</button>
+          <button type="button" class="tile-chip" data-chip="out-0">$-\beta p_0$</button>
+          <button type="button" class="tile-chip" data-chip="d-bp">$+\beta i p_{i-1}$</button>
+        </div>
+        <div class="tile-actions">
+          <button type="button" class="text-btn" data-tile-check>Check</button>
+          <button type="button" class="text-btn" data-tile-reset>Reset</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="subpart">
+      <div class="subpart-head">(b) Initial PGF</div>
+      <div class="num-check" data-item="m04-s8e2-ic" data-accept="1" data-ok="Exact: Z₀ = 0 gives p₀(0) = 1, so f(s, 0) = 1·s⁰ = 1." data-wrong="Plug p₀(0) = 1 and pᵢ(0) = 0 for i ≥ 1 into Σ sⁱ pᵢ(0)." data-traps='{"0":"Z₀ = 0 means p₀(0) = 1, so the sum equals 1·s⁰ = 1, not 0.","s":"f(s, 0) = s corresponds to Z₀ = 1. Here Z₀ = 0 gives s⁰ = 1."}'>
+        <p class="num-prompt">Commit check: when $Z_0 = 0$, what is $f(s, 0)$?</p>
+        <div class="num-row">
+          <input type="text" placeholder="expression in s or number" aria-label="Initial PGF for Z0 equals 0">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="subpart">
+      <div class="subpart-head">(c) Transient mean from characteristics</div>
+      <div class="num-check" data-item="m04-s8e2-mean-t" data-accept="6" data-ok="Exact: E[Z_t] = (β/μ)(1 − e^(−μt)) = 9(1 − 1/3) = 6." data-wrong="Differentiate f(s, t) at s = 1 to get (β/μ)(1 − e^(−μt)), then plug in β = 9, μ = 1, t = ln 3." data-traps='{"-18":"Substitute s₀ − 1 = (s − 1)e^(−μt) before evaluating; leaving e^(+μt) gives the unphysical 9(1 − 3) = −18.","9":"9 is the infinite-time limit β/μ, not the finite-time mean at t = ln 3.","3":"Use 1 − e^(−μt) = 2/3, not e^(−μt) = 1/3."}'>
+        <p class="num-prompt">Commit check: for $\beta = 9$, $\mu = 1$, and $t = \ln 3$, compute $E[Z_t] = f_s(1, t)$.</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="number" aria-label="Expected population at t equals ln 3">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="subpart">
+      <div class="subpart-head">(d) Stationary mean</div>
+      <div class="num-check" data-item="m04-s8e2-mean-eq" data-accept="5" data-ok="Exact: f*(s) = exp((β/μ)(s − 1)) has slope E[Z] = β/μ = 10/2 = 5 at s = 1." data-wrong="Solve (f*)' = (β/μ)f* with f*(1) = 1, then compute (f*)'(1)." data-traps='{"0.2":"You flipped the ratio to μ/β. Equilibrium mean is immigration over death rate: β/μ = 10/2 = 5.","1/5":"You flipped the ratio to μ/β. Equilibrium mean is β/μ = 10/2 = 5."}'>
+        <p class="num-prompt">Commit check: for $\beta = 10$ and $\mu = 2$, compute the stationary mean $E[Z]$.</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="number" aria-label="Stationary mean E of Z">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s8e2">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s8e2" hidden>Drill Sheet 8 Ex. 2 (Immigration-death process with rates β and μi: Master equations, PGF PDE, characteristics with Z0=0, stationary PGF and E[Z]). Start with sub-part (a).</pre>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Walk straight through <strong>[04.4]</strong>, <strong>[04.5]</strong>, <strong>[04.3]</strong>, and <strong>[04.6]</strong>.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Move all $f_s$ terms to the left to obtain $f_t + \mu(s-1)f_s = \beta(s-1)f$. Solve $S'(\tau) = \mu(S - 1)$, invert for $s_0 - 1 = (s - 1)e^{-\mu t}$, integrate $v'(\tau) = \beta(s_0 - 1)e^{\mu\tau}v$, and substitute $s_0 - 1$ back.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <div class="subpart">
+          <div class="subpart-head">(a) Master equations</div>
+          $$p_i' = \beta p_{i-1} + \mu(i+1)p_{i+1} - (\beta + \mu i)p_i \quad (i \ge 1), \qquad p_0' = \mu p_1 - \beta p_0.$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(b) PGF PDE</div>
+          <p>Multiply by $s^i$, sum over $i \ge 0$, and apply Beat 4's three index-shift rules:</p>
+          $$f_t = \beta s f - \beta f + \mu f_s - \mu s f_s \;\Longrightarrow\; f_t + \mu(s - 1)f_s = \beta(s - 1)f.$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(c) Method of characteristics with $Z_0 = 0$</div>
+          <p>Since $Z_0 = 0$, $p_0(0) = 1$ and $f(s, 0) = 1$. Now run Beat 3's three steps:</p>
+          <ol class="steps">
+            <li>
+              <span class="sn">1</span>
+              <div>
+                $$S'(\tau) = \mu(S - 1), \; S(0) = s_0 \;\Longrightarrow\; S(\tau; s_0) = 1 + (s_0 - 1)e^{\mu\tau}$$
+                <span class="why">Solve characteristic curve forward from $s_0$.</span>
+              </div>
+            </li>
+            <li>
+              <span class="sn">2</span>
+              <div>
+                $$S(t; s_0) = s \;\Longrightarrow\; s_0 - 1 = (s - 1)e^{-\mu t}$$
+                <span class="why">Trace backward from $(s, t)$ to $s_0$.</span>
+              </div>
+            </li>
+            <li>
+              <span class="sn">3</span>
+              <div>
+                $$v'(\tau) = \beta(s_0 - 1)e^{\mu\tau} v(\tau),\; v(0) = 1 \;\Longrightarrow\; v(t) = \exp\!\left(\frac{\beta}{\mu}(s_0 - 1)(e^{\mu t} - 1)\right)$$
+                <span class="why">Integrate growth factor along the characteristic ride.</span>
+              </div>
+            </li>
+            <li>
+              <span class="sn">4</span>
+              <div>
+                $$f(s, t) = \exp\!\left(\frac{\beta}{\mu}\big(1 - e^{-\mu t}\big)(s - 1)\right), \qquad E[Z_t] = f_s(1, t) = \frac{\beta}{\mu}\big(1 - e^{-\mu t}\big)$$
+                <span class="why">Substitute $s_0 - 1$ and read slope at $s = 1$.</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(d) Stationary solution &amp; equilibrium mean</div>
+          <p>Set $f_t = 0$ and divide by $s - 1$ for $s \ne 1$:</p>
+          $$(f^*)'(s) = \frac{\beta}{\mu}f^*(s) \;\Longrightarrow\; f^*(s) = C e^{(\beta/\mu)s}.$$
+          <p>Pin the curve at $f^*(1) = 1$ to get $C = e^{-\beta/\mu}$, so:</p>
+          $$f^*(s) = \exp\!\left(\frac{\beta}{\mu}(s - 1)\right), \qquad E[Z] = (f^*)'(1) = \frac{\beta}{\mu}.$$
+        </div>
+      </details>
+    </div>
+  </article>
+
+  <h2>Red-Pen Bug-Hunts</h2>
+
+  <!-- ==================== BUG-HUNT 1 ==================== -->
+  <section class="bughunt" data-item="m04-bh-inv">
+    <div class="ex-label">Bug-Hunt 1 · Characteristic Inversion · Tap the broken line</div>
+    <h3 class="ex-title">Transport Equation $u_t + (4 - 2x)u_x = 0$</h3>
+    <ul class="bh-lines">
+      <li><button type="button" class="bh-line" data-why="Clean: characteristic speed matches f(x) = 4 − 2x."><span class="ln">L1</span><span>Characteristic ODE: $S'(t) = 4 - 2S(t)$ with $S(0) = x_0$.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="Clean: (S − 2)' = −2(S − 2) integrates cleanly to 2 + (x₀ − 2)e^(−2t)."><span class="ln">L2</span><span>Rewrite $(S - 2)' = -2(S - 2)$, giving $S(t; x_0) = 2 + (x_0 - 2)e^{-2t}$.</span></button></li>
+      <li><button type="button" class="bh-line" data-bug data-why="Inverting x − 2 = (x₀ − 2)e^(−2t) multiplies by e^(+2t), flipping the sign in the exponent: g(x,t) = 2 + (x − 2)e^(+2t)."><span class="ln">L3</span><span>Invert $S(t; x_0) = x$ for $x_0$: $g(x, t) = 2 + (x - 2)e^{-2t}$.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="Clean: homogeneous transport always evaluates u₀ at g(x, t)."><span class="ln">L4</span><span>Plug into the initial data: $u(x, t) = u_0(g(x, t))$.</span></button></li>
+    </ul>
+    <p class="bh-fb" hidden aria-live="polite"></p>
+  </section>
+
+  <!-- ==================== BUG-HUNT 2 ==================== -->
+  <section class="bughunt" data-item="m04-bh-shift">
+    <div class="ex-label">Bug-Hunt 2 · Index Shift · Tap the broken line</div>
+    <h3 class="ex-title">Summing the Immigration–Death Master Equation</h3>
+    <ul class="bh-lines">
+      <li><button type="button" class="bh-line" data-why="Clean: differentiating Σ sⁱ pᵢ(t) term by term gives f_t on the left."><span class="ln">L1</span><span>Multiply $p_i'$ by $s^i$ and sum over $i \ge 0$ to obtain $f_t(s, t)$ on the left.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="Clean: shifting j = i − 1 pulls out one s, giving β(s − 1)f."><span class="ln">L2</span><span>Immigration terms: $\beta\sum_{i\ge 1} s^i p_{i-1} - \beta\sum_{i\ge 0} s^i p_i = \beta(s - 1)f$.</span></button></li>
+      <li><button type="button" class="bh-line" data-bug data-why="Shifting j = i + 1 gives Σ j s^(j−1) pⱼ = f_s with NO extra factor of s. Only the outflow −μ Σ i sⁱ pᵢ carries the s."><span class="ln">L3</span><span>Death inflow term: $\mu\sum_{i\ge 0} (i+1)s^i p_{i+1} = \mu s f_s$.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="Clean: i sⁱ = s · (i s^(i−1)) gives −μ s f_s."><span class="ln">L4</span><span>Death outflow term: $-\mu\sum_{i\ge 0} i s^i p_i = -\mu s f_s$.</span></button></li>
+    </ul>
+    <p class="bh-fb" hidden aria-live="polite"></p>
+  </section>
+
+  <!-- ==================== BUG-HUNT 3 ==================== -->
+  <section class="bughunt" data-item="m04-bh-norm">
+    <div class="ex-label">Bug-Hunt 3 · Stationary Normalization · Tap the broken line</div>
+    <h3 class="ex-title">Stationary PGF of $f_t + \mu(s-1)f_s = \beta(s-1)f$</h3>
+    <ul class="bh-lines">
+      <li><button type="button" class="bh-line" data-why="Clean: setting ∂_t f = 0 leaves μ(s − 1)(f*)' = β(s − 1)f*."><span class="ln">L1</span><span>Set $f_t = 0$ to obtain $\mu(s - 1)(f^*)'(s) = \beta(s - 1)f^*(s)$.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="Clean: dividing by (s − 1) away from s = 1 gives a separable linear ODE."><span class="ln">L2</span><span>For $s \ne 1$, divide by $(s - 1)$: $(f^*)'(s) = \frac{\beta}{\mu}f^*(s)$.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="Clean: the general solution of y' = (β/μ)y is C exp((β/μ)s)."><span class="ln">L3</span><span>Integrate to get $f^*(s) = C e^{(\beta/\mu)s}$.</span></button></li>
+      <li><button type="button" class="bh-line" data-bug data-why="Probabilities sum to 1 at s = 1, never at s = 0: f*(1) = 1 fixes C = e^(−β/μ), giving f*(s) = exp((β/μ)(s − 1)). Meanwhile f*(0) = p₀* is unknown beforehand."><span class="ln">L4</span><span>Normalize with $f^*(0) = 1$, which fixes $C = 1$ and $f^*(s) = e^{(\beta/\mu)s}$.</span></button></li>
+    </ul>
+    <p class="bh-fb" hidden aria-live="polite"></p>
+  </section>
+
+  <!-- ==================== SEALED 48-HOUR COLD TEST ==================== -->
+  <section class="cold-box">
+    <div class="ex-label">Sealed 48-Hour Cold Test · Blank Page &amp; A4 Sheet Only</div>
+    <h2 style="border-top:0;padding-top:0;margin-top:0.2em">12-Minute Exam Checkpoint</h2>
+    <p>Come back 48 hours after studying this page. Start the clock, solve both parts on blank paper, and commit your numbers before opening the key.</p>
+    <div class="cold-timer" data-seconds="720">
+      <span class="cold-clock">12:00</span>
+      <button type="button" class="text-btn" data-timer-start>Start</button>
+      <button type="button" class="text-btn" data-timer-reset>Reset</button>
+    </div>
+
+    <div class="subpart">
+      <div class="subpart-head">Part A · Homogeneous Transport</div>
+      <p>Solve $u_t + (5 - x)u_x = 0$ with $u(x, 0) = u_0(x)$ by finding $S(t; x_0)$, inverting for $g(x, t)$, and writing $u(x, t)$.</p>
+      <div class="num-check" data-item="m04-cold-A" data-accept="9" data-ok="Exact: S(t) = 5 + (x₀ − 5)e^(−t) inverts to g(x, t) = 5 + (x − 5)e^t, so g(7, ln 2) = 5 + 2·2 = 9." data-wrong="Solve S' = 5 − S = −(S − 5), invert for x₀ = g(x, t), then plug in x = 7 and t = ln 2." data-traps='{"6":"Flip the exponent when inverting e^(−t): g(x, t) has e^(+t), giving 5 + 2·2 = 9.","14":"Keep the shift at x = 5: subtract 5 first and add 5 back.","4":"Add +5 back after computing (7 − 5)e^(ln 2) = 4."}'>
+        <p class="num-prompt">Commit check A: evaluate $g(7, \ln 2)$.</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="number" aria-label="Cold test Part A g at 7 and ln 2">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="subpart">
+      <div class="subpart-head">Part B · Non-Zero Initial Population PGF</div>
+      <p>Solve $f_t + 2(s - 1)f_s = 6(s - 1)f$ starting from $Z_0 = 1$, then compute $E[Z_t] = f_s(1, t)$.</p>
+      <div class="num-check" data-item="m04-cold-B" data-accept="2" data-ok="Exact: f(s, t) = (1 + (s − 1)e^(−2t)) exp(3(1 − e^(−2t))(s − 1)), giving E[Z_t] = 3 − 2e^(−2t) and E[Z_(1/2 ln 2)] = 3 − 1 = 2." data-wrong="Remember Z₀ = 1 sets f(s, 0) = s, so v(0) = s₀. Then differentiate f(s, t) at s = 1." data-traps='{"1.5":"That assumes f(s, 0) = 1. Here Z₀ = 1 gives f(s, 0) = s, adding e^(−2t) = 0.5 to 1.5.","3":"3 is the infinite-time equilibrium β/μ, not the value at t = (1/2)ln 2.","0.5":"0.5 counts only the surviving initial individual e^(−2t) and drops the immigration term 3(1 − e^(−2t))."}'>
+        <p class="num-prompt">Commit check B: evaluate $E[Z_{\frac{1}{2}\ln 2}]$.</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="number" aria-label="Cold test Part B mean at half ln 2">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Sealed answer key · open only after finishing</summary>
+        <div class="subpart">
+          <div class="subpart-head">Part A</div>
+          <p>Characteristic ODE: $S' = 5 - S = -(S - 5)$, $S(0) = x_0 \implies S(t; x_0) = 5 + (x_0 - 5)e^{-t}$. Invert for $x_0$: $g(x, t) = 5 + (x - 5)e^t$, so $u(x, t) = u_0(5 + (x - 5)e^t)$ and $g(7, \ln 2) = 5 + 2\cdot 2 = 9$.</p>
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">Part B</div>
+          <p>With $Z_0 = 1$, $f(s, 0) = s$. Characteristics: $S'(\tau) = 2(S - 1) \implies S(\tau; s_0) = 1 + (s_0 - 1)e^{2\tau}$, inverted to $s_0 = 1 + (s - 1)e^{-2t}$. Integrating $v'(\tau) = 6(s_0 - 1)e^{2\tau}v$ from $v(0) = s_0$ gives $v(t) = s_0 \exp(3(s_0 - 1)(e^{2t} - 1))$. Substituting $s_0$ yields:</p>
+          $$f(s, t) = \big(1 + (s - 1)e^{-2t}\big)\exp\!\Big(3(1 - e^{-2t})(s - 1)\Big).$$
+          <p>Differentiating at $s = 1$ gives $E[Z_t] = e^{-2t} + 3(1 - e^{-2t}) = 3 - 2e^{-2t}$. At $t = \frac{1}{2}\ln 2$, $e^{-2t} = \frac{1}{2}$, so $E[Z_{\frac{1}{2}\ln 2}] = 3 - 1 = 2$.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <div class="ai-copy-bar">
+    <button type="button" class="text-btn" data-lesson-read="m04">Mark done</button>
+    <button type="button" class="text-btn" data-copy-weak="04 · Characteristics & PGF">Copy weak spots for AI Examiner</button>
+    <span data-weak-status></span>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Module navigation">
+    <a class="prev" href="03-fokker-planck.html"><small>Previous</small>03 · Drift &amp; Spread</a>
+    <a class="next" href="05-discrete-maps.html"><small>Next</small>05 · Stepping in Time: Maps &amp; Ricker</a>
+  </nav>
+
+</main>
+
+<script>
+(function () {
+  /* Beat 1: replay crimson dot riding forward along x = 3 + 2 e^t */
+  var b1 = document.getElementById("btn-m04-b1");
+  var dot1 = document.getElementById("m4-b1-dot");
+  if (b1 && dot1) {
+    var raf1 = 0;
+    function ride() {
+      cancelAnimationFrame(raf1);
+      var t0 = performance.now();
+      function step(now) {
+        var p = Math.min(1, (now - t0) / 1100);
+        var t = p * Math.LN2;
+        var x = 3 + 2 * Math.exp(t);
+        dot1.setAttribute("cx", (36 + x * 35).toFixed(1));
+        dot1.setAttribute("cy", (166 - p * 124).toFixed(1));
+        if (p < 1) raf1 = requestAnimationFrame(step);
+      }
+      raf1 = requestAnimationFrame(step);
+    }
+    b1.addEventListener("click", ride);
+  }
+
+  /* Beat 2: toggle +a'(S) attracted uphill vs -a'(S) repelled downhill */
+  var b2 = document.getElementById("btn-m04-b2");
+  var dot2 = document.getElementById("m4-b2-dot");
+  var vec2 = document.getElementById("m4-b2-vec");
+  var lbl2 = document.getElementById("m4-b2-lbl");
+  if (b2 && dot2 && vec2 && lbl2) {
+    var raf2 = 0;
+    function hillY(x) {
+      var u = (x - 180) / 68;
+      return 152 - 106 * Math.exp(-u * u);
+    }
+    function glideHill(xStart, xEnd, up) {
+      cancelAnimationFrame(raf2);
+      var t0 = performance.now();
+      function step(now) {
+        var p = Math.min(1, (now - t0) / 850);
+        var e = 1 - Math.pow(1 - p, 3);
+        var x = xStart + (xEnd - xStart) * e;
+        var y = hillY(x);
+        dot2.setAttribute("cx", x.toFixed(1));
+        dot2.setAttribute("cy", y.toFixed(1));
+        var dx = up ? 22 : -22;
+        var x2 = x + dx, y2 = hillY(x2);
+        vec2.setAttribute("x1", x.toFixed(1)); vec2.setAttribute("y1", y.toFixed(1));
+        vec2.setAttribute("x2", x2.toFixed(1)); vec2.setAttribute("y2", y2.toFixed(1));
+        if (p < 1) raf2 = requestAnimationFrame(step);
+      }
+      raf2 = requestAnimationFrame(step);
+    }
+    b2.addEventListener("click", function () {
+      var repel = b2.getAttribute("aria-pressed") !== "true";
+      b2.setAttribute("aria-pressed", repel ? "true" : "false");
+      lbl2.textContent = repel ? "S' = −a'(S) · repelled downhill" : "S' = +a'(S) · attracted uphill";
+      if (repel) glideHill(146, 86, false);
+      else glideHill(94, 152, true);
+    });
+  }
+
+  /* Beat 3: toggle growth h > 0 vs decay h < 0 along curve */
+  var b3 = document.getElementById("btn-m04-b3");
+  var env3 = document.getElementById("m4-b3-env");
+  var end3 = document.getElementById("m4-b3-end");
+  if (b3 && env3 && end3) {
+    var xs = [62, 120, 178, 236, 294];
+    var y0 = [162.7, 156.9, 149.5, 140.5, 130.0];
+    var growH = [28, 38, 52, 70, 94];
+    var decayH = [88, 66, 49, 36, 26];
+    b3.addEventListener("click", function () {
+      var dec = b3.getAttribute("aria-pressed") !== "true";
+      b3.setAttribute("aria-pressed", dec ? "true" : "false");
+      var hs = dec ? decayH : growH;
+      var pts = [];
+      for (var i = 0; i < 5; i++) {
+        var top = y0[i] - hs[i];
+        document.getElementById("m4-b3-h" + i).setAttribute("y2", top);
+        document.getElementById("m4-b3-c" + i).setAttribute("cy", top);
+        pts.push((i === 0 ? "M " : "L ") + xs[i] + " " + top);
+      }
+      env3.setAttribute("d", pts.join(" "));
+      end3.setAttribute("y", (y0[4] - hs[4] - 11));
+    });
+  }
+
+  /* Beat 4: toggle Poisson mean 1.0 vs 2.4 in bar chart + PGF curve */
+  var b4 = document.getElementById("btn-m04-b4");
+  var crv4 = document.getElementById("m4-b4-curve");
+  var tan4 = document.getElementById("m4-b4-tan");
+  var p04 = document.getElementById("m4-b4-p0");
+  var slp4 = document.getElementById("m4-b4-slope");
+  if (b4 && crv4 && tan4 && p04 && slp4) {
+    function paintPGF(lam) {
+      var fact = 1;
+      for (var i = 0; i < 5; i++) {
+        if (i > 1) fact *= i;
+        var p = Math.exp(-lam) * Math.pow(lam, i) / fact;
+        var h = Math.max(2, p * 212);
+        var r = document.getElementById("m4-b4-r" + i);
+        r.setAttribute("y", (154 - h).toFixed(1));
+        r.setAttribute("height", h.toFixed(1));
+      }
+      var d = [];
+      for (var k = 0; k <= 10; k++) {
+        var s = k / 10;
+        var x = 214 + s * 120;
+        var y = 154 - Math.exp(lam * (s - 1)) * 110;
+        d.push((k === 0 ? "M " : "L ") + x.toFixed(1) + " " + y.toFixed(1));
+      }
+      crv4.setAttribute("d", d.join(" "));
+      p04.setAttribute("cy", (154 - Math.exp(-lam) * 110).toFixed(1));
+      var ty = 44 + 0.4 * lam * 110;
+      tan4.setAttribute("x1", "286");
+      tan4.setAttribute("y1", ty.toFixed(1));
+      slp4.textContent = "slope at s = 1: E[Z] = " + lam.toFixed(1);
+    }
+    b4.addEventListener("click", function () {
+      var hi = b4.getAttribute("aria-pressed") !== "true";
+      b4.setAttribute("aria-pressed", hi ? "true" : "false");
+      paintPGF(hi ? 2.4 : 1.0);
+    });
+  }
+})();
+</script>
+</body>
+</html>

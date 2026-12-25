@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>08 · Tipping Points &amp; Outbreaks · MA 3601</title>
+  <meta name="description" content="Transcritical, saddle-node, and backward bifurcations, consistency equations, retentostat Dulac proof, pure birth PGF, and outbreak extinction for MA 3601.">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ma3601-theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="../assets/a4-sheet.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-page="08 · Tipping Points &amp; Outbreaks">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← MA 3601</a>
+    <nav class="topbar-nav" aria-label="Site">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+
+  <header class="lesson-header">
+    <p class="kicker">Module 08 · Sheets 7.3, 8.1 &amp; 8.3</p>
+    <h1>Tipping Points &amp; Early Outbreaks</h1>
+    <p class="lead">See how one fold curve traps an epidemic below $R_0 = 1$, collapse five ODEs into one scalar crossing, and compute the exact chance a single case explodes.</p>
+  </header>
+
+  <!-- ==================== BEAT 1 ==================== -->
+  <section class="beat" aria-label="Visual beat 1">
+    <div class="beat-head">01 · Three bifurcation silhouettes</div>
+    <p class="beat-say">Solid curves track stable equilibria $\Lambda^*$ and dashed curves track unstable ones as a control parameter moves right. When the curve folds backward to the left of $R_0 = 1$, crossing $R_0 = 1$ causes a sudden jump and pushing $R_0$ just below $1$ fails to wipe out the disease.</p>
+
+    <div class="beat-controls" role="group" aria-label="Bifurcation mode">
+      <button type="button" id="m8b1-fwd" aria-pressed="false">Forward</button>
+      <button type="button" id="m8b1-bwd" aria-pressed="true">Backward</button>
+    </div>
+    <p class="beat-readout" id="m8b1-readout">Backward: at R0 = 1 the disease jumps onto the high crimson branch and stays stuck even below R0 = 1.</p>
+
+    <div class="beat-canvas">
+      <svg viewBox="0 0 360 202" role="img" aria-label="Three bifurcation diagrams: transcritical X-cross, saddle-node fold, and backward S-curve">
+        <!-- Dividers -->
+        <line class="thin" x1="120" y1="12" x2="120" y2="188"/>
+        <line class="thin" x1="240" y1="12" x2="240" y2="188"/>
+
+        <!-- Panel 1: Transcritical -->
+        <g id="m8b1-p1">
+          <text x="60" y="16" text-anchor="middle">Transcritical</text>
+          <line class="thin" x1="18" y1="152" x2="110" y2="152"/>
+          <line class="thin" x1="18" y1="172" x2="18" y2="38"/>
+          <text x="18" y="32" text-anchor="middle">Λ*</text>
+          <text x="94" y="168">R0</text>
+          <text x="61" y="168">1</text>
+
+          <!-- Zero line: solid left, dashed right -->
+          <line class="ink" x1="18" y1="152" x2="64" y2="152"/>
+          <line class="dash" x1="64" y1="152" x2="108" y2="152"/>
+
+          <!-- Crossing branch: dashed below, solid above -->
+          <line class="dash" x1="42" y1="176" x2="64" y2="152"/>
+          <line id="m8b1-tc-up" class="ink" x1="64" y1="152" x2="106" y2="68"/>
+          <circle class="ink-fill" cx="64" cy="152" r="3"/>
+        </g>
+
+        <!-- Panel 2: Saddle-node -->
+        <g id="m8b1-p2">
+          <text x="180" y="16" text-anchor="middle">Saddle-node</text>
+          <line class="thin" x1="138" y1="152" x2="230" y2="152"/>
+          <line class="thin" x1="138" y1="172" x2="138" y2="38"/>
+          <text x="138" y="32" text-anchor="middle">Λ*</text>
+          <text x="214" y="168">β2</text>
+          <text x="168" y="168">β2*</text>
+
+          <!-- Sideways U fold -->
+          <path class="ink" d="M 176 104 C 176 74 202 58 228 52"/>
+          <path class="dash" d="M 176 104 C 176 130 202 140 228 144"/>
+          <line class="dash" x1="176" y1="104" x2="176" y2="152"/>
+          <circle class="hollow" cx="176" cy="104" r="3.2"/>
+        </g>
+
+        <!-- Panel 3: Backward bifurcation -->
+        <g id="m8b1-p3">
+          <text x="302" y="16" text-anchor="middle">Backward</text>
+          <line class="thin" x1="258" y1="152" x2="352" y2="152"/>
+          <line class="thin" x1="258" y1="172" x2="258" y2="38"/>
+          <text x="258" y="32" text-anchor="middle">Λ*</text>
+          <text x="336" y="168">R0</text>
+          <text x="313" y="168">1</text>
+
+          <!-- Zero branch -->
+          <line class="ink" x1="258" y1="152" x2="316" y2="152"/>
+          <line class="dash" x1="316" y1="152" x2="350" y2="152"/>
+
+          <!-- Folded S-curve -->
+          <path class="dash" d="M 316 152 C 296 142 280 128 280 108"/>
+          <path id="m8b1-bw-up" class="sig" d="M 280 108 C 280 78 308 58 348 44"/>
+          <circle class="hollow" cx="280" cy="108" r="3.2"/>
+          <circle class="ink-fill" cx="316" cy="152" r="3"/>
+
+          <!-- Jump up arrow at R0 = 1 -->
+          <g id="m8b1-jump">
+            <line class="sig" x1="316" y1="146" x2="316" y2="70"/>
+            <polyline class="sig" points="312,77 316,69 320,77"/>
+            <text x="273" y="186" fill="var(--signal)">bistable zone</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="beat-eq">
+      $$\text{Backward bifurcation} = \text{saddle-node fold left of } R_0 = 1 \;+\; \text{transcritical crossing at } R_0 = 1.$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 2 ==================== -->
+  <section class="beat" aria-label="Visual beat 2">
+    <div class="beat-head">02 · Freezing $\Lambda$ collapses 5 equations to 1</div>
+    <p class="beat-say">Treat the force of infection $\Lambda$ as a fixed number to solve the chain $S_1 \to I_1 \to S_2 \to I_2 \to R$ linearly, then plug $I_1(\Lambda)$ and $I_2(\Lambda)$ back into $y = F(\Lambda)$. Equilibria are exact intersections of $y = F(\Lambda)$ with the dashed diagonal $y = \Lambda$.</p>
+
+    <div class="beat-controls" role="group" aria-label="Secondary infectivity beta2">
+      <button type="button" id="m8b2-sm" aria-pressed="false">Small β2</button>
+      <button type="button" id="m8b2-lg" aria-pressed="true">Large β2</button>
+    </div>
+    <p class="beat-readout" id="m8b2-readout">Large β2 with R0 = 0.2 &lt; 1: curve starts below diagonal yet arches above it, creating Λ− and Λ+.</p>
+
+    <div class="beat-canvas">
+      <svg viewBox="0 0 360 202" role="img" aria-label="Five-compartment chain S1 to I1 to S2 to I2 to R collapsing into 1D consistency graph of F(Lambda) crossing y equals Lambda">
+        <!-- Left half: 5-box chain -->
+        <text x="10" y="16">1. Freeze Λ</text>
+        <!-- Birth arrow into S1 -->
+        <line class="ink" x1="25" y1="22" x2="25" y2="38"/>
+        <polyline class="ink" points="21,33 25,39 29,33"/>
+        <text x="30" y="33">b</text>
+
+        <!-- Row 1: S1 -> I1 -> S2 -->
+        <rect class="ink" x="10" y="40" width="30" height="24" rx="3"/>
+        <text x="19" y="56">S1</text>
+        <line class="ink" x1="40" y1="52" x2="58" y2="52"/>
+        <polyline class="ink" points="53,48 59,52 53,56"/>
+        <text x="46" y="46">Λ</text>
+
+        <rect class="ink" x="60" y="40" width="30" height="24" rx="3"/>
+        <text x="69" y="56">I1</text>
+        <line class="ink" x1="90" y1="52" x2="108" y2="52"/>
+        <polyline class="ink" points="103,48 109,52 103,56"/>
+        <text x="95" y="46">α</text>
+
+        <rect class="ink" x="110" y="40" width="30" height="24" rx="3"/>
+        <text x="119" y="56">S2</text>
+
+        <!-- Down S2 -> I2 -->
+        <line class="ink" x1="125" y1="64" x2="125" y2="96"/>
+        <polyline class="ink" points="121,91 125,97 129,91"/>
+        <text x="131" y="84">Λ</text>
+
+        <!-- Row 2: R <- I2 -->
+        <rect class="sig" x="110" y="98" width="30" height="24" rx="3"/>
+        <text x="119" y="114">I2</text>
+        <line class="ink" x1="110" y1="110" x2="92" y2="110"/>
+        <polyline class="ink" points="97,106 91,110 97,114"/>
+        <text x="97" y="104">α</text>
+
+        <rect class="ink" x="60" y="98" width="30" height="24" rx="3"/>
+        <text x="71" y="114">R</text>
+
+        <!-- Collapse summary -->
+        <text class="lbl" x="8" y="148">Every box leaves at μ</text>
+        <text x="8" y="168">F(Λ) = β1 I1 + β2 I2</text>
+        <line class="ink" x1="138" y1="164" x2="162" y2="164"/>
+        <polyline class="ink" points="156,160 162,164 156,168"/>
+
+        <!-- Right half: 1D consistency graph -->
+        <text x="180" y="16">2. Cross y = Λ</text>
+        <line class="thin" x1="180" y1="166" x2="348" y2="166"/>
+        <line class="thin" x1="180" y1="166" x2="180" y2="20"/>
+        <text x="342" y="182">Λ</text>
+        <text x="164" y="28">y</text>
+
+        <!-- Dashed diagonal y = Lambda -->
+        <line class="dash" x1="180" y1="166" x2="342" y2="22"/>
+        <text class="lbl" x="316" y="22">y = Λ</text>
+
+        <!-- Small beta2 curve (exact R0=0.2, beta2=5) -->
+        <polyline id="m8b2-csm" class="thin" points="180.0,166.0 185.8,164.5 191.6,162.5 197.4,160.2 203.1,157.8 208.9,155.4 214.7,153.1 220.5,150.9 226.3,148.7 232.1,146.7 237.9,144.8 243.6,143.0 249.4,141.3 255.2,139.6 261.0,138.1 266.8,136.7 272.6,135.3 278.4,134.0 284.1,132.8 289.9,131.7 295.7,130.6 301.5,129.5 307.3,128.5 313.1,127.6 318.9,126.7 324.6,125.9 330.4,125.0 336.2,124.3 342.0,123.5"/>
+
+        <!-- Large beta2 curve (exact R0=0.2, beta2=18) -->
+        <polyline id="m8b2-clg" class="sig" points="180.0,166.0 185.8,163.2 191.6,157.9 197.4,151.3 203.1,144.2 208.9,136.9 214.7,129.6 220.5,122.5 226.3,115.7 232.1,109.2 237.9,103.0 243.6,97.1 249.4,91.5 255.2,86.3 261.0,81.2 266.8,76.5 272.6,72.0 278.4,67.8 284.1,63.7 289.9,59.9 295.7,56.3 301.5,52.8 307.3,49.5 313.1,46.4 318.9,43.4 324.6,40.6 330.4,37.9 336.2,35.3 342.0,32.8"/>
+
+        <!-- Crossing dots -->
+        <circle class="ink-fill" cx="180" cy="166" r="3.2"/>
+        <g id="m8b2-dots">
+          <circle class="hollow" cx="199.6" cy="148.6" r="3.4"/>
+          <text x="206" y="156">Λ−</text>
+          <circle class="sig-fill" cx="316.6" cy="44.6" r="4"/>
+          <text x="322" y="54" fill="var(--signal)">Λ+</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="beat-eq">
+      $$\Lambda = F(\Lambda) = \beta_1 I_1(\Lambda) + \beta_2 I_2(\Lambda), \qquad F'(0) = R_0 = \frac{\beta_1 b}{\mu(\mu+\alpha)}$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 3 ==================== -->
+  <section class="beat" aria-label="Visual beat 3">
+    <div class="beat-head">03 · Branching outbreaks: fizzle or explode</div>
+    <p class="beat-say">Even when $R_0 = \beta/\mu > 1$, a single initial infection can still die out by random bad luck before spreading. Every infected lineage either dies at rate $\mu$ or splits at rate $\beta$, yielding exactly two fates.</p>
+
+    <div class="beat-controls" role="group" aria-label="Outbreak R0 setting">
+      <button type="button" id="m8b3-r15" aria-pressed="false">R0 = 1.5</button>
+      <button type="button" id="m8b3-r30" aria-pressed="true">R0 = 3.0</button>
+    </div>
+    <p class="beat-readout" id="m8b3-readout">At R0 = 3.0: fizzle probability q = 1/3 ≈ 33%; major outbreak probability 1 − 1/3 ≈ 67%.</p>
+
+    <div class="beat-canvas">
+      <svg viewBox="0 0 360 192" role="img" aria-label="Branching tree starting from one infected individual showing extinction on left versus exponential outbreak on right">
+        <line class="dash" x1="180" y1="14" x2="180" y2="178"/>
+
+        <!-- Left: Fizzle out -->
+        <text x="22" y="20">Fizzle · prob 1/R0</text>
+        <polyline class="ink" points="90,34 66,70 48,108"/>
+        <line class="ink" x1="66" y1="70" x2="86" y2="108"/>
+        <line class="ink" x1="90" y1="34" x2="116" y2="70"/>
+        <circle class="ink-fill" cx="90" cy="34" r="3.4"/>
+        <circle class="ink-fill" cx="66" cy="70" r="2.8"/>
+
+        <!-- Death X marks -->
+        <path class="ink" d="M 112,66 L 120,74 M 120,66 L 112,74"/>
+        <path class="ink" d="M 44,104 L 52,112 M 52,104 L 44,112"/>
+        <path class="ink" d="M 82,104 L 90,112 M 90,104 L 82,112"/>
+        <text class="lbl" x="52" y="156">all branches end</text>
+        <text id="m8b3-lq" x="62" y="176">q = 33%</text>
+
+        <!-- Right: Major outbreak -->
+        <text x="196" y="20" fill="var(--signal)">Explode · prob 1 − 1/R0</text>
+        <!-- Gen 1 -->
+        <line class="sig" x1="270" y1="34" x2="236" y2="68"/>
+        <line class="sig" x1="270" y1="34" x2="304" y2="68"/>
+        <!-- Gen 2 -->
+        <line class="sig" x1="236" y1="68" x2="214" y2="104"/>
+        <line class="ink" x1="236" y1="68" x2="256" y2="104"/>
+        <line class="sig" x1="304" y1="68" x2="284" y2="104"/>
+        <line class="sig" x1="304" y1="68" x2="328" y2="104"/>
+        <!-- Gen 3 -->
+        <line class="sig" x1="214" y1="104" x2="200" y2="144"/>
+        <line class="sig" x1="214" y1="104" x2="228" y2="144"/>
+        <line class="sig" x1="284" y1="104" x2="268" y2="144"/>
+        <line class="sig" x1="284" y1="104" x2="298" y2="144"/>
+        <line class="sig" x1="328" y1="104" x2="316" y2="144"/>
+        <line class="sig" x1="328" y1="104" x2="344" y2="144"/>
+
+        <!-- Nodes -->
+        <circle class="sig-fill" cx="270" cy="34" r="3.8"/>
+        <circle class="sig-fill" cx="236" cy="68" r="2.8"/>
+        <circle class="sig-fill" cx="304" cy="68" r="2.8"/>
+        <circle class="sig-fill" cx="214" cy="104" r="2.6"/>
+        <path class="ink" d="M 252,100 L 260,108 M 260,100 L 252,108"/>
+        <circle class="sig-fill" cx="284" cy="104" r="2.6"/>
+        <circle class="sig-fill" cx="328" cy="104" r="2.6"/>
+        <circle class="sig-fill" cx="200" cy="144" r="2.5"/>
+        <circle class="sig-fill" cx="228" cy="144" r="2.5"/>
+        <circle class="sig-fill" cx="268" cy="144" r="2.5"/>
+        <circle class="sig-fill" cx="298" cy="144" r="2.5"/>
+        <circle class="sig-fill" cx="316" cy="144" r="2.5"/>
+        <circle class="sig-fill" cx="344" cy="144" r="2.5"/>
+        <text id="m8b3-rp" x="234" y="176" fill="var(--signal)">1 − q = 67%</text>
+      </svg>
+    </div>
+
+    <div class="beat-eq">
+      $$q = \frac{\mu}{\beta+\mu}\cdot 1 + \frac{\beta}{\beta+\mu} q^2 \implies q = \min\!\left(1,\, \frac{\mu}{\beta}\right) = \min\!\left(1,\, \frac{1}{R_0}\right)$$
+    </div>
+  </section>
+
+  <h2>Sheet Exercises</h2>
+
+  <!-- ==================== SHEET 8 EX 1 ==================== -->
+  <article class="exercise" id="ex-s8-1">
+    <p class="ex-label">Sheet 8 · Exercise 1</p>
+    <h3 class="ex-title">Bovine $S_1 I_1 S_2 I_2 R$ model and backward bifurcation</h3>
+    <p>In a bovine disease where a second infection produces much higher viral load, the compartments follow</p>
+    $$S_1' = b - \mu S_1 - \Lambda S_1, \quad I_1' = \Lambda S_1 - (\mu+\alpha) I_1, \quad S_2' = \alpha I_1 - \mu S_2 - \Lambda S_2,$$
+    $$I_2' = \Lambda S_2 - (\mu+\alpha) I_2, \quad R' = \alpha I_2 - \mu R, \qquad \Lambda = \beta_1 I_1 + \beta_2 I_2,$$
+    <p>where $\beta_1$ is small so that $R_0 = \frac{\beta_1 b}{\mu(\mu+\alpha)} &lt; 1$. Use the consistency method to find the equilibria as $\beta_2$ varies, name the bifurcations, and explain the biological mechanism.</p>
+
+    <div class="num-check"
+         data-item="s8-1-beta"
+         data-accept="beta1|beta_1|1|β1"
+         data-ok="Exact: at $\Lambda = 0$, the quadratic $I_2$ term vanishes to first order, so $R_0 = F'(0)$ depends only on $\beta_1$."
+         data-wrong="Differentiate $F(\Lambda) = \beta_1 I_1(\Lambda) + \beta_2 I_2(\Lambda)$ at $\Lambda = 0$; $I_2(\Lambda)$ starts at order $\Lambda^2$."
+         data-traps='{"beta2":"$I_2(\\Lambda)$ is proportional to $\\Lambda^2$, so its derivative at $\\Lambda = 0$ is zero! Only $\\beta_1$ enters $R_0$.","beta_2":"$I_2(\\Lambda)$ is proportional to $\\Lambda^2$, so its derivative at $\\Lambda = 0$ is zero! Only $\\beta_1$ enters $R_0$.","2":"$I_2(\\Lambda)$ is proportional to $\\Lambda^2$, so its derivative at $\\Lambda = 0$ is zero! Only $\\beta_1$ enters $R_0$.","both":"At $\\Lambda = 0$, the $I_2$ term is $O(\\Lambda^2)$ and drops out of $F&#39;(0)$; only $\\beta_1$ enters $R_0$."}'>
+      <p class="num-prompt"><strong>Commit check:</strong> At $\Lambda = 0$, the basic reproduction number $R_0$ depends only on which transmission rate, <code>beta1</code> or <code>beta2</code>?</p>
+      <div class="num-row">
+        <input type="text" placeholder="e.g. beta1" aria-label="Which beta determines R0 at zero">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden></p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 — A4 box</summary>
+        <p>Use boxes <strong>[08.1]</strong> and <strong>[08.2]</strong> on the A4 sheet.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 — Key moves</summary>
+        <p>Set each derivative to $0$ sequentially along the chain in Beat 02 to express $S_1, I_1, S_2, I_2$ in terms of $\Lambda$. Plug into $\Lambda = \beta_1 I_1 + \beta_2 I_2$, cancel $\Lambda > 0$, and clear $(\mu+\Lambda)^2$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full worked solution</summary>
+        <ol class="steps">
+          <li>
+            <span class="sn">1</span>
+            <div>$S_1 = \frac{b}{\mu+\Lambda}, \quad I_1 = \frac{\Lambda b}{(\mu+\alpha)(\mu+\Lambda)}, \quad S_2 = \frac{\alpha I_1}{\mu+\Lambda}, \quad I_2 = \frac{\alpha\Lambda^2 b}{(\mu+\alpha)^2(\mu+\Lambda)^2}$<span class="why">Freeze $\Lambda$ and march along the five boxes in Beat 02.</span></div>
+          </li>
+          <li>
+            <span class="sn">2</span>
+            <div>$\Lambda = \frac{\beta_1 b \Lambda}{(\mu+\alpha)(\mu+\Lambda)} + \frac{\beta_2 \alpha b \Lambda^2}{(\mu+\alpha)^2(\mu+\Lambda)^2}$<span class="why">Plug $I_1(\Lambda)$ and $I_2(\Lambda)$ back into $\Lambda = \beta_1 I_1 + \beta_2 I_2$.</span></div>
+          </li>
+          <li>
+            <span class="sn">3</span>
+            <div>Either $\Lambda = 0$, or after dividing by $\Lambda$ and multiplying by $(\mu+\Lambda)^2$:
+            $$\Lambda^2 + \left(2\mu - \frac{\beta_1 b}{\mu+\alpha} - \frac{\beta_2\alpha b}{(\mu+\alpha)^2}\right)\Lambda + \mu^2(1 - R_0) = 0$$<span class="why">Positive crossings solve a quadratic with positive constant term $\mu^2(1-R_0) > 0$.</span></div>
+          </li>
+          <li>
+            <span class="sn">4</span>
+            <div>As $\beta_2$ crosses a threshold $\beta_2^*$, the linear coefficient turns negative enough that the discriminant hits $0$, birthing two positive roots $0 &lt; \Lambda_- &lt; \Lambda_+$.<span class="why">Matches the saddle-node fold in Beat 01 and arch in Beat 02.</span></div>
+          </li>
+          <li>
+            <span class="sn">5</span>
+            <div>Named bifurcations: a <strong>saddle-node</strong> fold in $\beta_2$ below $R_0 = 1$, forming a <strong>backward bifurcation</strong> together with the <strong>transcritical</strong> crossing at $R_0 = 1$.<span class="why">Read directly off the third panel in Beat 01.</span></div>
+          </li>
+          <li>
+            <span class="sn">6</span>
+            <div>Mechanism: one initial case only enters $I_1$, which cannot sustain spread since $R_0 &lt; 1$. Once a large wave builds up the weakened pool $S_2$, reinfection feeds highly infective $I_2$ cases that keep $\Lambda$ high on their own.<span class="why">Explains why bistability needs a push above the threshold $\Lambda_-$.</span></div>
+          </li>
+        </ol>
+      </details>
+    </div>
+  </article>
+
+  <!-- ==================== SHEET 7 EX 3 (a & c) ==================== -->
+  <article class="exercise" id="ex-s7-3">
+    <p class="ex-label">Sheet 7 · Exercise 3 (a &amp; c)</p>
+    <h3 class="ex-title">Retentostat with maintenance energy and Dulac exclusion</h3>
+    <p>A retentostat works like a chemostat with dilution rate $D$ and inflow substrate concentration $S_0$, except a filter blocks bacteria $p$ from leaving while substrate $S$ still flows out. <strong>(a)</strong> Write the ODE system for $S$ and $p$. <strong>(c)</strong> Add bacterial maintenance energy at constant rate $m > 0$, find all stationary states and their existence condition, and rule out periodic orbits using Bendixson–Dulac.</p>
+
+    <div class="num-check"
+         data-item="s7-3-dulac"
+         data-accept="1/p|1/(sp)|1/(ps)"
+         data-ok="Exact: multiplying by $g(S,p) = 1/p$ kills the $p$-derivative of $p'$ and leaves divergence $-(D + \beta p)/p < 0$ everywhere on $\mathbb{R}_+^2$."
+         data-wrong="Pick a simple multiplier from box [06.3] that cancels $p$ out of $p' = (\alpha S - m)p$."
+         data-traps='{"1":"With $g = 1$, divergence is $-D - \\beta p + \\alpha S - m$, which changes sign across $\\mathbb{R}_+^2$.","1/s":"With $g = 1/S$, $\\partial_p(p&#39;/S) = (\\alpha S - m)/S$ still changes sign at $S = m/\\alpha$."}'>
+      <p class="num-prompt"><strong>Commit check:</strong> Which Bendixson–Dulac multiplier $g(S, p)$ cleanly removes the sign-changing term in $p'$?</p>
+      <div class="num-row">
+        <input type="text" placeholder="e.g. 1/p" aria-label="Dulac multiplier for retentostat">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden></p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 — A4 box</summary>
+        <p>Use box <strong>[06.3]</strong> on the A4 sheet.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 — Key moves</summary>
+        <p>Drop $-Dp$ from the standard chemostat bacterial equation in (a), then subtract $-mp$ in (c). Multiply the vector field by $1/p$ before taking the divergence.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full worked solution</summary>
+        <ol class="steps">
+          <li>
+            <span class="sn">a</span>
+            <div>$S' = D(S_0 - S) - \beta S p, \qquad p' = \alpha S p$<span class="why">Filter deletes the $-Dp$ bacterial washout term.</span></div>
+          </li>
+          <li>
+            <span class="sn">c.1</span>
+            <div>With maintenance rate $m > 0$: $S' = D(S_0 - S) - \beta S p, \quad p' = (\alpha S - m)p$<span class="why">Cells burn energy at rate $m$ regardless of division.</span></div>
+          </li>
+          <li>
+            <span class="sn">c.2</span>
+            <div>Equilibria: washout $(S_0, 0)$ always exists; positive state is $S^* = \frac{m}{\alpha}$, $p^* = \frac{D(S_0 - m/\alpha)}{\beta m/\alpha}$ when $S_0 > \frac{m}{\alpha}$.<span class="why">Solve $p' = 0$ for $S^*$, then plug into $S' = 0$.</span></div>
+          </li>
+          <li>
+            <span class="sn">c.3</span>
+            <div>Scale by $g(S,p) = \frac{1}{p}$ on simply connected $\mathbb{R}_+^2$:
+            $$\frac{\partial}{\partial S}\!\left(\frac{S'}{p}\right) + \frac{\partial}{\partial p}\!\left(\frac{p'}{p}\right) = \left(-\frac{D}{p} - \beta\right) + 0 = -\frac{D + \beta p}{p} &lt; 0$$<span class="why">$p'/p = \alpha S - m$ no longer depends on $p$.</span></div>
+          </li>
+          <li>
+            <span class="sn">c.4</span>
+            <div>Strict constant negative sign on $\mathbb{R}_+^2 \implies$ no periodic orbits exist.<span class="why">Bendixson–Dulac rules out loops in the positive quadrant.</span></div>
+          </li>
+        </ol>
+      </details>
+    </div>
+  </article>
+
+  <!-- ==================== SHEET 8 EX 3 (a) & EXTINCTION ==================== -->
+  <article class="exercise" id="ex-s8-3">
+    <p class="ex-label">Sheet 8 · Exercise 3 (a) &amp; Extinction</p>
+    <h3 class="ex-title">Pure birth distribution and linear birth–death extinction</h3>
+    <p>Consider a linear birth–death process with per-capita birth rate $\beta > 0$ and death rate $\mu \ge 0$, starting from $Z_0 = 1$. <strong>(a)</strong> For the pure birth case $\mu = 0$, solve the PGF transport PDE from Module 04 to find the exact distribution $P(Z_t = k)$ for $k \ge 1$. <strong>(b)</strong> When $\mu > 0$, derive the extinction probability $q = \min(1, \mu/\beta) = \min(1, 1/R_0)$.</p>
+
+    <div class="num-check"
+         data-item="s8-3-purebirth"
+         data-accept="0.5|1/2|0.50"
+         data-ok="Exact: $P(Z_t = 1) = e^{-\beta t} = e^{-\ln 2} = 0.5$, the chance that the lone initial individual has not divided yet."
+         data-wrong="Evaluate the $k = 1$ geometric term $P(Z_t = 1) = e^{-\beta t}(1 - e^{-\beta t})^0 = e^{-\beta t}$ at $\beta = 1, t = \ln 2$."
+         data-traps='{"2":"$2 = e^{\\beta t}$ is the expected size $E[Z_t]$, not a probability.","0.25":"$0.25 = e^{-\\beta t}(1 - e^{-\\beta t})$ is $P(Z_t = 2)$, not $P(Z_t = 1)$.","0":"In a pure birth process from $Z_0 = 1$, $Z_t \\ge 1$ always, so $k=1$ has positive probability $e^{-\\beta t}$."}'>
+      <p class="num-prompt"><strong>Commit check:</strong> For a pure birth process with $\beta = 1$, $Z_0 = 1$, and $t = \ln 2$, what is $P(Z_t = 1)$?</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" placeholder="e.g. 0.5" aria-label="Probability Z_t equals 1">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden></p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 — A4 box</summary>
+        <p>Use boxes <strong>[04.1]</strong>, <strong>[04.5]</strong>, and <strong>[08.3]</strong> on the A4 sheet.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 — Key moves</summary>
+        <p>Write $f_t + \beta s(1-s) f_s = 0$ with $f(s,0)=s$, separate variables on $S' = \beta S(1-S)$, invert for $s_0$, and expand $\frac{1}{1-r}$ as a geometric series.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full worked solution</summary>
+        <ol class="steps">
+          <li>
+            <span class="sn">a.1</span>
+            <div>$p_i' = \beta(i-1)p_{i-1} - \beta i p_i \implies f_t + \beta s(1-s)f_s = 0, \quad f(s,0) = s$<span class="why">Apply PGF sum rules [04.5] to the pure birth master equation.</span></div>
+          </li>
+          <li>
+            <span class="sn">a.2</span>
+            <div>Characteristic $S' = \beta S(1-S) \implies \frac{S}{1-S} = \frac{s_0}{1-s_0} e^{\beta t}$<span class="why">Separate variables using $\frac{1}{S(1-S)} = \frac{1}{S} + \frac{1}{1-S}$.</span></div>
+          </li>
+          <li>
+            <span class="sn">a.3</span>
+            <div>Invert at $S = s$: $s_0 = \frac{s e^{-\beta t}}{1 - s(1 - e^{-\beta t})} \implies f(s,t) = \frac{s e^{-\beta t}}{1 - s(1 - e^{-\beta t})}$<span class="why">Plug $x_0 = g(s,t)$ into initial profile $f(s,0) = s$.</span></div>
+          </li>
+          <li>
+            <span class="sn">a.4</span>
+            <div>$f(s,t) = \sum_{k=1}^\infty s^k \, e^{-\beta t}(1 - e^{-\beta t})^{k-1} \implies P(Z_t = k) = e^{-\beta t}(1 - e^{-\beta t})^{k-1}$<span class="why">Geometric distribution on $k \ge 1$ with parameter $e^{-\beta t}$.</span></div>
+          </li>
+          <li>
+            <span class="sn">b</span>
+            <div>First event gives $q = \frac{\mu}{\beta+\mu}\cdot 1 + \frac{\beta}{\beta+\mu} q^2 \iff (\beta q - \mu)(q - 1) = 0$<span class="why">Two daughters after a birth must both fizzle independently, as in Beat 03.</span></div>
+          </li>
+          <li>
+            <span class="sn">b.2</span>
+            <div>Take the smallest root in $[0,1]$: $q = \min\!\left(1,\, \frac{\mu}{\beta}\right) = \min\!\left(1,\, \frac{1}{R_0}\right)$<span class="why">Major outbreak probability from 1 case is $1 - q = 1 - 1/R_0$ when $R_0 > 1$.</span></div>
+          </li>
+        </ol>
+      </details>
+    </div>
+  </article>
+
+  <!-- ==================== RED-PEN BUG-HUNT ==================== -->
+  <section class="bughunt" data-item="m08-bughunt">
+    <p class="ex-label">Red-Pen Audit</p>
+    <h3 class="ex-title">Spot the false conclusion in this $S_1 I_1 S_2 I_2 R$ analysis</h3>
+    <p>Tap the line where the student misses a whole family of equilibria.</p>
+    <ul class="bh-lines">
+      <li>
+        <button type="button" class="bh-line" data-why="Valid: freezing $\Lambda$ lets you solve $S_1 = b/(\mu+\Lambda)$ and step linearly down the chain to $I_1$ and $I_2$.">
+          <span class="ln">L1</span>
+          <span>Freeze $\Lambda$ as a parameter and solve $S_1, I_1, S_2, I_2$ linearly in $\Lambda$.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bh-line" data-why="Valid: evaluating $F'(0)$ gives $R_0 = \frac{\beta_1 b}{\mu(\mu+\alpha)}$, which is strictly less than $1$ by assumption.">
+          <span class="ln">L2</span>
+          <span>At $\Lambda = 0$, the slope of $F(\Lambda) = \beta_1 I_1(\Lambda) + \beta_2 I_2(\Lambda)$ is $F'(0) = R_0 = \frac{\beta_1 b}{\mu(\mu+\alpha)} &lt; 1$.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bh-line" data-bug data-why="$F'(0) &lt; 1$ only means the curve starts below the diagonal near $\Lambda = 0$! Because $I_2(\Lambda)$ grows quadratically for large $\beta_2$, $F(\Lambda)$ can arch above $y = \Lambda$ and create two positive equilibria via a backward bifurcation.">
+          <span class="ln">L3</span>
+          <span>Since $R_0 &lt; 1$, the disease-free equilibrium $\Lambda = 0$ is the only nonnegative equilibrium for every value of $\beta_2$.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bh-line" data-why="Valid method: multiplying $1 = F(\Lambda)/\Lambda$ by $(\mu+\Lambda)^2$ yields the exact quadratic whose positive roots locate the endemic states — the bug is already in L3.">
+          <span class="ln">L4</span>
+          <span>To test for positive equilibria, divide $\Lambda = F(\Lambda)$ by $\Lambda$ and multiply by $(\mu+\Lambda)^2$.</span>
+        </button>
+      </li>
+    </ul>
+    <p class="bh-fb" hidden></p>
+  </section>
+
+  <!-- ==================== AI EXAMINER KEY ==================== -->
+  <details class="disclosure">
+    <summary>Copy exercise key for AI Examiner</summary>
+    <p><button class="text-btn" type="button" data-copy-target="m08-key">Copy Module 08 key</button></p>
+    <pre id="m08-key" class="wrap">Module 08 · Tipping Points &amp; Outbreaks (Sheets 7.3, 8.1, 8.3)
+1) Sheet 8.1 S1I1S2I2R bovine model: freeze Lambda -&gt; I1, I2(Lambda) -&gt; quadratic in Lambda; R0 = beta1*b/(mu*(mu+alpha)) &lt; 1 yet large beta2 causes saddle-node + backward bifurcation.
+2) Sheet 7.3 (a &amp; c) Retentostat: S'=D(S0-S)-beta*S*p, p'=(alpha*S-m)p; coexistence S*=m/alpha, p*=D(S0-m/alpha)/(beta*m/alpha) for S0 &gt; m/alpha; Dulac g=1/p gives div = -(D+beta*p)/p &lt; 0.
+3) Sheet 8.3 (a) &amp; extinction: pure birth Z0=1 -&gt; PGF f(s,t) = s*e^{-beta*t}/(1 - s(1-e^{-beta*t})) -&gt; Geom(e^{-beta*t}) on k &gt;= 1; linear birth-death extinction q = min(1, mu/beta) = min(1, 1/R0).
+Drill me one sub-part at a time.</pre>
+  </details>
+
+  <!-- ==================== FOOTER BAR & NAV ==================== -->
+  <div class="ai-copy-bar">
+    <button class="text-btn" type="button" data-lesson-read="m08">Mark done</button>
+    <button class="text-btn" type="button" data-copy-weak="08 · Tipping Points &amp; Outbreaks">Copy weak spots</button>
+    <span data-weak-status>No weak spots logged yet on this page.</span>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Module navigation">
+    <a class="prev" href="07-coalescent-genetics.html">
+      <small>← Previous</small>
+      07 · Looking Backwards: Coalescent &amp; DNA
+    </a>
+    <a class="next" href="../cheat-sheet.html">
+      <small>Finish →</small>
+      Master A4 Cheat Sheet
+    </a>
+  </nav>
+
+</main>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet · [01]–[08]</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<script>
+(function () {
+  /* Beat 1 toggle: Forward vs Backward */
+  var b1f = document.getElementById("m8b1-fwd"), b1b = document.getElementById("m8b1-bwd");
+  var p1 = document.getElementById("m8b1-p1"), p3 = document.getElementById("m8b1-p3");
+  var tc = document.getElementById("m8b1-tc-up"), bw = document.getElementById("m8b1-bw-up");
+  var jmp = document.getElementById("m8b1-jump"), b1out = document.getElementById("m8b1-readout");
+  function setB1(bwd) {
+    b1f.setAttribute("aria-pressed", bwd ? "false" : "true");
+    b1b.setAttribute("aria-pressed", bwd ? "true" : "false");
+    p1.setAttribute("opacity", bwd ? "0.45" : "1");
+    p3.setAttribute("opacity", bwd ? "1" : "0.45");
+    tc.setAttribute("class", bwd ? "ink" : "sig");
+    bw.setAttribute("class", bwd ? "sig" : "ink");
+    jmp.setAttribute("opacity", bwd ? "1" : "0.2");
+    b1out.textContent = bwd
+      ? "Backward: at R0 = 1 the disease jumps onto the high crimson branch and stays stuck even below R0 = 1."
+      : "Forward: the endemic branch rises smoothly from zero at R0 = 1, so pushing R0 below 1 always clears it.";
+  }
+  if (b1f && b1b) {
+    b1f.addEventListener("click", function () { setB1(false); });
+    b1b.addEventListener("click", function () { setB1(true); });
+    setB1(true);
+  }
+
+  /* Beat 2 toggle: Small vs Large beta2 */
+  var b2s = document.getElementById("m8b2-sm"), b2l = document.getElementById("m8b2-lg");
+  var csm = document.getElementById("m8b2-csm"), clg = document.getElementById("m8b2-clg");
+  var dots = document.getElementById("m8b2-dots"), b2out = document.getElementById("m8b2-readout");
+  function setB2(large) {
+    b2s.setAttribute("aria-pressed", large ? "false" : "true");
+    b2l.setAttribute("aria-pressed", large ? "true" : "false");
+    csm.setAttribute("class", large ? "thin" : "sig");
+    clg.setAttribute("class", large ? "sig" : "thin");
+    dots.setAttribute("opacity", large ? "1" : "0.12");
+    b2out.textContent = large
+      ? "Large β2 with R0 = 0.2 < 1: curve starts below diagonal yet arches above it, creating Λ− and Λ+."
+      : "Small β2 with R0 = 0.2 < 1: curve stays below the diagonal everywhere, leaving only Λ = 0.";
+  }
+  if (b2s && b2l) {
+    b2s.addEventListener("click", function () { setB2(false); });
+    b2l.addEventListener("click", function () { setB2(true); });
+  }
+
+  /* Beat 3 toggle: R0 = 1.5 vs R0 = 3.0 */
+  var b3a = document.getElementById("m8b3-r15"), b3b = document.getElementById("m8b3-r30");
+  var lq = document.getElementById("m8b3-lq"), rp = document.getElementById("m8b3-rp"), b3out = document.getElementById("m8b3-readout");
+  function setB3(hi) {
+    b3a.setAttribute("aria-pressed", hi ? "false" : "true");
+    b3b.setAttribute("aria-pressed", hi ? "true" : "false");
+    lq.textContent = hi ? "q = 33%" : "q = 67%";
+    rp.textContent = hi ? "1 − q = 67%" : "1 − q = 33%";
+    b3out.textContent = hi
+      ? "At R0 = 3.0: fizzle probability q = 1/3 ≈ 33%; major outbreak probability 1 − 1/3 ≈ 67%."
+      : "At R0 = 1.5: fizzle probability q = 2/3 ≈ 67%; major outbreak probability 1 − 2/3 ≈ 33%.";
+  }
+  if (b3a && b3b) {
+    b3a.addEventListener("click", function () { setB3(false); });
+    b3b.addEventListener("click", function () { setB3(true); });
+  }
+})();
+</script>
+</body>
+</html>

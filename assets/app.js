@@ -20,7 +20,7 @@
   function applyTheme(t) {
     root.setAttribute("data-theme", t);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", t === "dark" ? "#121316" : "#faf9f5");
+    if (meta) meta.setAttribute("content", t === "dark" ? "#111214" : "#ffffff");
   }
   var saved = store(THEME_KEY);
   applyTheme(saved === "light" || saved === "dark" ? saved : (root.getAttribute("data-theme") || systemTheme()));

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>03 · Fokker–Planck &amp; Mean ODEs · MA 3601</title>
+  <meta name="description" content="Visual guide to scaled jump rates, drift versus diffusion, Fokker–Planck PDEs, mean ODEs by parts, Allee thresholds, and the Moran invasion limit.">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ma3601-theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="../assets/a4-sheet.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-page="03 · Fokker–Planck & Mean ODEs">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← MA 3601</a>
+    <nav class="topbar-nav" aria-label="Site">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Sheet · Modules 01–08</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+  <header class="lesson-header">
+    <p class="kicker">Module 03 · Sheets 3.3, 4.2, 4.3 · A4 Boxes [03.1]–[03.4]</p>
+    <h1>Drift &amp; Spread</h1>
+    <p class="lead">Zoom out on a discrete Master-equation ladder until the rungs blur into a density curve that drifts sideways and spreads.</p>
+  </header>
+
+  <!-- ==================== BEAT 1 ==================== -->
+  <section class="beat">
+    <div class="beat-head">01 · Zooming Out on the Ladder</div>
+    <p class="beat-say">Divide the integer count $X_t \in \{0,\dots,N\}$ by $N$ so every jump moves by $\pm 1/N$ along $[0,1]$. As $N$ grows, the discrete rungs pack into a continuous line.</p>
+    <div class="beat-canvas">
+      <svg id="svg-m03-b1" viewBox="0 0 360 190" role="img" aria-label="Discrete state ladder zooming out into continuous interval from 0 to 1">
+        <defs>
+          <marker id="m3-arr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 1 L7 4 L1 7" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          </marker>
+          <marker id="m3-arr-sig" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--signal)" stroke-width="1.5"/>
+          </marker>
+        </defs>
+
+        <!-- Base line -->
+        <line x1="30" y1="108" x2="330" y2="108" class="thin"/>
+
+        <!-- N = 10 view -->
+        <g id="m3-b1-n10">
+          <circle cx="30" cy="108" r="3.2" class="hollow"/>
+          <circle cx="60" cy="108" r="3.2" class="hollow"/>
+          <circle cx="90" cy="108" r="3.2" class="hollow"/>
+          <circle cx="120" cy="108" r="3.2" class="hollow"/>
+          <circle cx="180" cy="108" r="3.2" class="hollow"/>
+          <circle cx="210" cy="108" r="3.2" class="hollow"/>
+          <circle cx="240" cy="108" r="3.2" class="hollow"/>
+          <circle cx="270" cy="108" r="3.2" class="hollow"/>
+          <circle cx="300" cy="108" r="3.2" class="hollow"/>
+          <circle cx="330" cy="108" r="3.2" class="hollow"/>
+
+          <!-- Active rung x = 4/10 -->
+          <circle cx="150" cy="108" r="4.5" class="sig-fill"/>
+
+          <!-- Right and left jump arrows -->
+          <path d="M 152 99 Q 165 72 178 99" class="sig" marker-end="url(#m3-arr-sig)"/>
+          <path d="M 148 117 Q 135 144 122 117" class="ink" marker-end="url(#m3-arr)"/>
+
+          <text x="165" y="64" text-anchor="middle">N f+(x)</text>
+          <text x="135" y="158" text-anchor="middle">N f−(x)</text>
+
+          <!-- Step size indicator -->
+          <line x1="210" y1="126" x2="240" y2="126" class="thin"/>
+          <line x1="210" y1="122" x2="210" y2="130" class="thin"/>
+          <line x1="240" y1="122" x2="240" y2="130" class="thin"/>
+          <text x="225" y="143" text-anchor="middle" class="lbl">step 1/10</text>
+
+          <text x="30" y="128" text-anchor="middle">0</text>
+          <text x="60" y="128" text-anchor="middle">1/N</text>
+          <text x="90" y="128" text-anchor="middle">2/N</text>
+          <text x="150" y="92" text-anchor="middle">x</text>
+          <text x="330" y="128" text-anchor="middle">1</text>
+          <text x="330" y="34" text-anchor="end" class="lbl">N = 10 discrete rungs</text>
+        </g>
+
+        <!-- N = 100 view -->
+        <g id="m3-b1-n100" style="display:none">
+          <line x1="30" y1="108" x2="330" y2="108" class="ink"/>
+          <g id="m3-b1-ticks" class="thin"></g>
+          <circle cx="150" cy="108" r="4.5" class="sig-fill"/>
+          <path d="M 153 101 Q 160 80 167 101" class="sig" marker-end="url(#m3-arr-sig)"/>
+          <path d="M 147 115 Q 140 136 133 115" class="ink" marker-end="url(#m3-arr)"/>
+          <text x="176" y="74" text-anchor="middle">N f+(x)</text>
+          <text x="124" y="148" text-anchor="middle">N f−(x)</text>
+          <text x="30" y="128" text-anchor="middle">0</text>
+          <text x="150" y="90" text-anchor="middle">x</text>
+          <text x="330" y="128" text-anchor="middle">1</text>
+          <text x="245" y="140" text-anchor="middle" class="lbl">step 1/100 → dx</text>
+          <text x="330" y="34" text-anchor="end" class="lbl">N = 100 continuous axis</text>
+        </g>
+      </svg>
+    </div>
+    <div class="beat-controls">
+      <button type="button" id="btn-m03-b1" aria-pressed="false">Zoom out: N = 10 → N = 100</button>
+    </div>
+    <div class="beat-eq">$$x_t = \frac{X_t}{N} \in [0,1], \qquad x \to x + \frac{1}{N} \text{ at rate } N f_+(x), \qquad x \to x - \frac{1}{N} \text{ at rate } N f_-(x).$$</div>
+  </section>
+
+  <!-- ==================== BEAT 2 ==================== -->
+  <section class="beat">
+    <div class="beat-head">02 · Drift vs Spread</div>
+    <p class="beat-say">Right jumps and left jumps fight in the mean push $A = f_+ - f_-$, while both jump directions add up to variance $B/N = (f_+ + f_-)/N$. Larger $N$ shrinks the spread to zero while the sideways drift stays fixed.</p>
+    <div class="beat-canvas">
+      <svg id="svg-m03-b2" viewBox="0 0 360 190" role="img" aria-label="Probability density bump drifting right and spreading according to N">
+        <defs>
+          <marker id="m3-b2-arr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--signal)" stroke-width="1.5"/>
+          </marker>
+        </defs>
+        <line x1="24" y1="152" x2="336" y2="152" class="ink"/>
+        <text x="28" y="168">0</text>
+        <text x="332" y="168" text-anchor="end">1</text>
+
+        <!-- Initial narrow density bump at t = 0 -->
+        <path d="M 55 152 C 74 152 84 148 92 100 C 98 62 102 42 106 42 C 110 42 114 62 120 100 C 128 148 138 152 157 152" class="dash"/>
+        <line x1="106" y1="152" x2="106" y2="157" class="ink"/>
+        <text x="106" y="170" text-anchor="middle">x₀</text>
+        <text x="106" y="30" text-anchor="middle" class="lbl">u(x, 0)</text>
+
+        <!-- Drift arrow -->
+        <line x1="112" y1="62" x2="226" y2="62" class="sig" marker-end="url(#m3-b2-arr)"/>
+        <text x="169" y="53" text-anchor="middle">drift A = f+ − f−</text>
+
+        <!-- Shifted & spread crimson bump -->
+        <path id="m3-b2-bump" d="M 148 152 C 176 152 195 144 210 116 C 221 95 228 84 236 84 C 244 84 251 95 262 116 C 277 144 296 152 324 152" class="sig"/>
+        <line x1="236" y1="152" x2="236" y2="157" class="ink"/>
+        <text x="236" y="170" text-anchor="middle">x₀ + AΔt</text>
+
+        <!-- Spread bracket -->
+        <line id="m3-b2-span" x1="186" y1="128" x2="286" y2="128" class="thin"/>
+        <text id="m3-b2-tag" x="236" y="143" text-anchor="middle" class="lbl">spread √(B/N) · small N</text>
+      </svg>
+    </div>
+    <div class="beat-controls">
+      <button type="button" id="btn-m03-b2" aria-pressed="false">Switch: Small N / Large N</button>
+    </div>
+    <div class="beat-eq">$$dx_t = A(x_t)\,dt + \sqrt{\frac{B(x_t)}{N}}\,dW_t, \qquad u_t = -\partial_x\big(A u\big) + \frac{1}{2N}\partial_{xx}\big(B u\big), \qquad A = f_+ - f_-,\; B = f_+ + f_-.$$</div>
+  </section>
+
+  <!-- ==================== BEAT 3 ==================== -->
+  <section class="beat">
+    <div class="beat-head">03 · Why Diffusion Vanishes for the Mean</div>
+    <p class="beat-say">Symmetric spreading pushes equal probability mass left and right around $\bar x$, leaving the balance point fixed. Only the drift $A$ moves the center of mass.</p>
+    <div class="beat-canvas">
+      <svg viewBox="0 0 360 190" role="img" aria-label="Symmetric diffusion leaves mean balance point unchanged while drift shifts it right">
+        <defs>
+          <marker id="m3-b3-k" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 1 L7 4 L1 7" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          </marker>
+          <marker id="m3-b3-s" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--signal)" stroke-width="1.5"/>
+          </marker>
+        </defs>
+
+        <!-- Left panel: symmetric spread -->
+        <line x1="18" y1="138" x2="164" y2="138" class="ink"/>
+        <path d="M 55 138 C 68 138 76 128 82 88 C 86 58 89 48 91 48 C 93 48 96 58 100 88 C 106 128 114 138 127 138" class="dash"/>
+        <path d="M 28 138 C 48 138 62 128 73 105 C 81 89 86 82 91 82 C 96 82 101 89 109 105 C 120 128 134 138 154 138" class="ink"/>
+        <line x1="84" y1="112" x2="54" y2="112" class="ink" marker-end="url(#m3-b3-k)"/>
+        <line x1="98" y1="112" x2="128" y2="112" class="ink" marker-end="url(#m3-b3-k)"/>
+        <polygon points="91,139 85,151 97,151" class="ink-fill"/>
+        <text x="91" y="166" text-anchor="middle">x̄ stays fixed</text>
+        <text x="91" y="28" text-anchor="middle" class="lbl">pure spread · ∂xx(Bu)</text>
+
+        <!-- Divider -->
+        <line x1="180" y1="20" x2="180" y2="174" class="thin"/>
+
+        <!-- Right panel: drift moves center -->
+        <line x1="196" y1="138" x2="342" y2="138" class="ink"/>
+        <path d="M 206 138 C 218 138 225 128 231 92 C 235 66 238 56 240 56 C 242 56 245 66 249 92 C 255 128 262 138 274 138" class="dash"/>
+        <path d="M 258 138 C 270 138 277 128 283 92 C 287 66 290 56 292 56 C 294 56 297 66 301 92 C 307 128 314 138 326 138" class="sig"/>
+        <line x1="244" y1="74" x2="286" y2="74" class="sig" marker-end="url(#m3-b3-s)"/>
+        <text x="265" y="65" text-anchor="middle">A</text>
+        <polygon points="240,139 235,150 245,150" class="hollow"/>
+        <polygon points="292,139 286,151 298,151" class="sig-fill"/>
+        <text x="269" y="166" text-anchor="middle">x̄ moves by A</text>
+        <text x="269" y="28" text-anchor="middle" class="lbl">drift · −∂x(Au)</text>
+      </svg>
+    </div>
+    <div class="beat-eq">$$\frac{d}{dt}\bar x(t) = \int_{-\infty}^{\infty} A(x)\,u(x, t)\,dx.$$</div>
+  </section>
+
+  <ol class="steps">
+    <li>
+      <span class="sn">1</span>
+      <div>
+        $$\frac{d}{dt}\bar x(t) = \int_{-\infty}^{\infty} x\,u_t\,dx = -\int_{-\infty}^{\infty} x\,\partial_x(Au)\,dx + \frac{1}{2N}\int_{-\infty}^{\infty} x\,\partial_{xx}(Bu)\,dx$$
+        <span class="why">Swap time derivative inside and insert Fokker–Planck.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">2</span>
+      <div>
+        $$-\int_{-\infty}^{\infty} x\,\partial_x(Au)\,dx = -\Big[x A u\Big]_{-\infty}^{\infty} + \int_{-\infty}^{\infty} A(x)\,u(x,t)\,dx = \int_{-\infty}^{\infty} A(x)\,u(x,t)\,dx$$
+        <span class="why">Integrate drift once; tails vanish at infinity.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">3</span>
+      <div>
+        $$\frac{1}{2N}\int_{-\infty}^{\infty} x\,\partial_{xx}(Bu)\,dx = -\frac{1}{2N}\int_{-\infty}^{\infty} \partial_x(Bu)\,dx = -\frac{1}{2N}\Big[Bu\Big]_{-\infty}^{\infty} = 0$$
+        <span class="why">Two integrations kill linear weight; spread cancels.</span>
+      </div>
+    </li>
+  </ol>
+
+  <!-- ==================== BEAT 4 ==================== -->
+  <section class="beat">
+    <div class="beat-head">04 · Allee Threshold Picture</div>
+    <p class="beat-say">When death $f_-$ lies above birth $f_+$ near zero, small populations drift left to extinction. Above the crossing $x_1$, birth beats death and drives the population right to survival.</p>
+    <div class="beat-canvas">
+      <svg id="svg-m03-b4" viewBox="0 0 360 200" role="img" aria-label="Birth rate and death rate curves crossing at Allee threshold x1 and upper equilibrium x2">
+        <defs>
+          <marker id="m3-b4-k" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M1 1 L7 4 L1 7" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          </marker>
+          <marker id="m3-b4-s" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--signal)" stroke-width="1.5"/>
+          </marker>
+        </defs>
+
+        <!-- Axes -->
+        <line x1="36" y1="152" x2="344" y2="152" class="ink"/>
+        <line x1="36" y1="152" x2="36" y2="22" class="ink"/>
+        <text x="26" y="28" text-anchor="end">rate</text>
+        <text x="344" y="168" text-anchor="end">x</text>
+
+        <!-- Exact plotted f+(x) = 0.78(1-x)x -->
+        <path d="M 36 152 L 52 136.4 L 68 122.5 L 84 110.2 L 106.4 95.8 L 132 83.2 L 164 73.4 L 196 70.1 L 228 73.4 L 266.4 86.0 L 292 99.6 L 317.6 117.4 L 340 136.4" class="ink"/>
+        <text x="196" y="60" text-anchor="middle">f+ birth</text>
+
+        <!-- Exact plotted f-(x) = (3(0.6-x)^2 + 0.1752)x -->
+        <path d="M 36 152 L 52 129.3 L 68 113.1 L 84 102.7 L 106.4 95.8 L 132 95.9 L 164 102.4 L 196 108.9 L 228 107.8 L 266.4 86.0 L 285.6 62.8 L 298.4 41.7 L 308 22.5" class="dash"/>
+        <text x="315" y="34" text-anchor="start">f− death</text>
+
+        <!-- Vertical reference drops for x1, a, x2 -->
+        <line x1="106.4" y1="95.8" x2="106.4" y2="152" class="thin"/>
+        <line x1="228" y1="73.4" x2="228" y2="152" class="thin"/>
+        <line x1="266.4" y1="86.0" x2="266.4" y2="152" class="thin"/>
+
+        <!-- Crossing dots -->
+        <circle cx="36" cy="152" r="3.8" class="ink-fill"/>
+        <circle cx="106.4" cy="95.8" r="3.8" class="hollow"/>
+        <circle cx="106.4" cy="152" r="3.6" class="hollow"/>
+        <circle cx="266.4" cy="86.0" r="3.8" class="ink-fill"/>
+        <circle cx="266.4" cy="152" r="3.8" class="ink-fill"/>
+
+        <!-- Flow arrows on axis -->
+        <line x1="94" y1="152" x2="50" y2="152" class="ink" marker-end="url(#m3-b4-k)"/>
+        <line x1="122" y1="152" x2="250" y2="152" class="sig" marker-end="url(#m3-b4-s)"/>
+        <line x1="322" y1="152" x2="280" y2="152" class="ink" marker-end="url(#m3-b4-k)"/>
+
+        <!-- Animated test dot on x-axis -->
+        <circle id="m3-b4-dot" cx="136" cy="152" r="4.8" class="sig-fill"/>
+
+        <!-- Labels -->
+        <text x="36" y="168" text-anchor="middle">0</text>
+        <text x="106.4" y="168" text-anchor="middle">x₁</text>
+        <text x="228" y="168" text-anchor="middle">a</text>
+        <text x="266.4" y="168" text-anchor="middle">x₂</text>
+        <text x="72" y="185" text-anchor="middle" class="lbl">f+ &lt; f−</text>
+        <text x="184" y="185" text-anchor="middle" class="lbl">f+ &gt; f− · survival</text>
+        <text x="304" y="185" text-anchor="middle" class="lbl">f+ &lt; f−</text>
+      </svg>
+    </div>
+    <div class="beat-controls">
+      <button type="button" id="btn-m03-b4" aria-pressed="false">Drop dot: below x₁ / above x₁</button>
+    </div>
+    <div class="beat-eq">$$A(x) = \beta(1-x)x - \big(\mu(a-x)^2 + b\big)x, \qquad A'(0) = \beta - (\mu a^2 + b) &lt; 0, \qquad A(a) = \big(\beta(1-a) - b\big)a &gt; 0.$$</div>
+  </section>
+
+  <h2>Sheet Exercises</h2>
+
+  <!-- ==================== EXERCISE 1: SHEET 4 EX 2 ==================== -->
+  <article class="exercise">
+    <div class="ex-label">Sheet 4 · Exercise 2 · A4 [03.1]–[03.4]</div>
+    <h3 class="ex-title">Large-$N$ Ion Channels, Fokker–Planck &amp; Mean ODE</h3>
+    <p>Consider $N$ independent ion channels, each opening at rate $\nu$ and closing at rate $\mu$, with $N$ large. Let $X_t \in \{0,\dots,N\}$ be the number of open channels and $x_t = X_t/N$.</p>
+    <p>(a) Derive the stochastic differential equation for $x_t$. (b) Write down the corresponding Fokker–Planck equation. (c) Consider the Fokker–Planck equation formally on $\mathbb{R}$ with $u(x,t) \to 0$ and $u_x(x,t) \to 0$ arbitrarily fast as $|x| \to \infty$: (i) show $\int_{-\infty}^{\infty} u(x,t)\,dx = 1$ if $u(x,0)$ is a probability density; (ii) derive an ODE for the mean $\bar x(t) = \int_{-\infty}^{\infty} x\,u(x,t)\,dx$; (iii) compare with the discrete expected-value ODE from Sheet 4 Exercise 1.</p>
+
+    <div class="num-check" data-item="m03-s4e2-steady" data-accept="0.3|3/10" data-ok="Exact: setting ν − (ν + μ)x̄* = 0 gives x̄* = ν / (ν + μ) = 3 / 10 = 0.3." data-wrong="Solve ν − (ν + μ)x̄* = 0 for x̄*, or open Hint 1." data-traps='{"0.7":"That is μ/(ν+μ) — the closed fraction. Open fraction is ν/(ν+μ) = 3/10 = 0.3.","-0.3":"Check the sign in the mean ODE: drift is ν − (ν+μ)x, so the steady state is +ν/(ν+μ) = 0.3.","3/7":"Denominator is ν + μ = 10, not μ = 7.","0.428571":"Denominator is ν + μ = 10, not μ = 7."}'>
+      <p class="num-prompt">Commit check: using your mean ODE from (c.ii), find the steady-state mean open fraction $\bar x^*$ when $\nu = 3$ and $\mu = 7$.</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" placeholder="e.g. 0.5" aria-label="Steady-state mean open fraction">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s4e2">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s4e2" hidden>Drill Sheet 4 Ex. 2 (Large-N ion channels: rates ν(N-X) and μX; SDE, Fokker-Planck PDE, conservation of integral, mean ODE on R, comparison with Sheet 4 Ex. 1). Start with sub-part (a).</pre>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Use <strong>[03.1]</strong> to divide rates by $N$, <strong>[03.2]</strong>–<strong>[03.3]</strong> for the SDE and Fokker–Planck PDE, and <strong>[03.4]</strong> for the mean ODE.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Write $f_+(x) = \nu(1-x)$ and $f_-(x) = \mu x$. Compute $A = f_+ - f_-$ and $B = f_+ + f_-$, keep the Fokker–Planck PDE in divergence form, and integrate by parts once for drift and twice for diffusion.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <div class="subpart">
+          <div class="subpart-head">(a) Scaled rates &amp; SDE</div>
+          <p>The discrete jump rates are $X \to X+1$ at rate $\nu(N-X) = N\,\nu(1-x)$ and $X \to X-1$ at rate $\mu X = N\,\mu x$. Thus $f_+(x) = \nu(1-x)$ and $f_-(x) = \mu x$, giving:</p>
+          $$A(x) = \nu(1-x) - \mu x, \qquad B(x) = \nu(1-x) + \mu x.$$
+          <p>The SDE reads:</p>
+          $$dx_t = \big(\nu(1-x_t) - \mu x_t\big)\,dt + \sqrt{\frac{\nu(1-x_t) + \mu x_t}{N}}\,dW_t.$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(b) Fokker–Planck PDE</div>
+          <p>Insert $A$ and $B$ into divergence form:</p>
+          $$u_t(x,t) = -\partial_x\Big(\big(\nu(1-x) - \mu x\big)u(x,t)\Big) + \frac{1}{2N}\partial_{xx}\Big(\big(\nu(1-x) + \mu x\big)u(x,t)\Big).$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(c.i) Conservation of probability</div>
+          <p>Differentiate under the integral and apply the fundamental theorem of calculus:</p>
+          $$\frac{d}{dt}\int_{-\infty}^{\infty} u(x,t)\,dx = \int_{-\infty}^{\infty} u_t\,dx = \left[-\big(\nu(1-x)-\mu x\big)u + \frac{1}{2N}\partial_x\Big(\big(\nu(1-x)+\mu x\big)u\Big)\right]_{-\infty}^{\infty} = 0.$$
+          <p>Since $\int_{-\infty}^{\infty} u(x,0)\,dx = 1$, we get $\int_{-\infty}^{\infty} u(x,t)\,dx = 1$ for all $t \ge 0$.</p>
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(c.ii) Mean ODE</div>
+          <p>Apply Beat 3's integration by parts so the diffusion term drops out completely:</p>
+          $$\frac{d}{dt}\bar x(t) = \int_{-\infty}^{\infty} A(x)\,u(x,t)\,dx = \int_{-\infty}^{\infty} \big(\nu - (\nu+\mu)x\big)u(x,t)\,dx = \nu\int_{-\infty}^{\infty} u\,dx - (\nu+\mu)\int_{-\infty}^{\infty} x u\,dx.$$
+          <p>Using $\int u\,dx = 1$ yields:</p>
+          $$\frac{d}{dt}\bar x(t) = \nu - (\nu + \mu)\bar x(t).$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(c.iii) Comparison with Exercise 1</div>
+          <p>Exercise 1 gave $\frac{d}{dt}E[X_t] = \nu(N - E[X_t]) - \mu E[X_t]$. Dividing both sides by $N$ gives $\frac{d}{dt}\frac{E[X_t]}{N} = \nu - (\nu+\mu)\frac{E[X_t]}{N}$, which is the exact same ODE because $A(x)$ is linear in $x$.</p>
+        </div>
+      </details>
+    </div>
+  </article>
+
+  <!-- ==================== EXERCISE 2: SHEET 4 EX 3 ==================== -->
+  <article class="exercise">
+    <div class="ex-label">Sheet 4 · Exercise 3 · A4 [02.3], [03.1]–[03.3]</div>
+    <h3 class="ex-title">Stochastic Allee Effect</h3>
+    <p>Let $X_t \in \{0,\dots,N\}$ denote population size with transitions $X_t \to X_t + 1$ at rate $\beta(1 - X_t/N)X_t$ and $X_t \to X_t - 1$ at rate $(\mu(a - X_t/N)^2 + b)X_t$, where $\beta, a \in (0,1)$, $b,\mu &gt; 0$, $\beta &lt; \mu a^2 + b$, and $\beta(1-a) &gt; b$.</p>
+    <p>(a) Give an argument why $X_t$ cannot exceed $N$. (b) Explain why this model realizes the Allee effect. (c) Write down the Master equation. (d) For $N \to \infty$, find the limiting Fokker–Planck equation in the form $u_t = -\partial_x(A(x)u) + \frac{1}{2N}\partial_{xx}(B(x)u)$.</p>
+
+    <div class="num-check" data-item="m03-s4e3-sign" data-accept="positive|+|pos|&gt;0" data-ok="Exact: at x = a, the quadratic term vanishes and A(a) = (β(1 − a) − b)a &gt; 0." data-wrong="Plug x = a into A(x) = β(1 − x)x − (μ(a − x)² + b)x and use β(1 − a) &gt; b." data-traps='{"negative":"Check the condition β(1 − a) &gt; b: at x = a, the (a − x)² term disappears so β(1 − a) beats b.","-":"At x = a, the (a − x)² term is zero, leaving (β(1 − a) − b)a &gt; 0.","0":"Because β(1 − a) &gt; b strictly and a &gt; 0, A(a) is strictly positive."}'>
+      <p class="num-prompt">Commit check: at $x = a$, is the drift $A(a)$ positive, negative, or zero? Type <code>positive</code> or <code>+</code>.</p>
+      <div class="num-row">
+        <input type="text" placeholder="positive / negative / 0" aria-label="Sign of drift at x equals a">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s4e3">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s4e3" hidden>Drill Sheet 4 Ex. 3 (Allee effect: jump up β(1-X/N)X, jump down (μ(a-X/N)^2+b)X, conditions β<μa^2+b and β(1-a)>b; upper bound N, Allee argument, Master eq, Fokker-Planck PDE). Start with sub-part (a).</pre>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Use <strong>[02.3]</strong> for the Master equation and <strong>[03.1]</strong>–<strong>[03.3]</strong> for the drift $A(x)$ and diffusion $B(x)$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Check the upward rate at $X_t = N$. For the Allee sign change, compare $A'(0)$ near $0$ against $A(a)$ at $x = a$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <div class="subpart">
+          <div class="subpart-head">(a) Why $X_t \le N$</div>
+          <p>The process only moves by $\pm 1$. When $X_t = N$, the upward rate $N \to N+1$ equals $\beta(1 - N/N)N = 0$, so $X_t$ can never jump from $N$ to $N+1$.</p>
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(b) Why this realizes the Allee effect</div>
+          <p>With $x = X/N$, the scaled birth and death rates are $f_+(x) = \beta(1-x)x$ and $f_-(x) = (\mu(a-x)^2 + b)x$, so the drift is:</p>
+          $$A(x) = \Big(\beta(1-x) - \mu(a-x)^2 - b\Big)x.$$
+          <p>Near $x = 0$, $A'(0) = \beta - (\mu a^2 + b) &lt; 0$, so small populations have negative drift and head toward extinction. At $x = a$, $A(a) = (\beta(1-a) - b)a &gt; 0$, so populations above the threshold grow. At $x = 1$, $A(1) = -(\mu(a-1)^2 + b) &lt; 0$, capping growth at a positive equilibrium.</p>
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(c) Master equation</div>
+          <p>Set $p_i(t) = P(X_t = i)$ with $p_{-1} = p_{N+1} = 0$, $\lambda_i = \beta(1 - i/N)i$, and $\delta_i = (\mu(a - i/N)^2 + b)i$:</p>
+          $$\dot p_i = \lambda_{i-1} p_{i-1} + \delta_{i+1} p_{i+1} - (\lambda_i + \delta_i)p_i, \qquad i = 0,\dots,N.$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(d) Fokker–Planck equation</div>
+          <p>Form $A = f_+ - f_-$ and $B = f_+ + f_-$:</p>
+          $$u_t = -\partial_x\!\Big(\big(\beta(1-x)x - (\mu(a-x)^2 + b)x\big)u\Big) + \frac{1}{2N}\partial_{xx}\!\Big(\big(\beta(1-x)x + (\mu(a-x)^2 + b)x\big)u\Big).$$
+        </div>
+      </details>
+    </div>
+  </article>
+
+  <!-- ==================== EXERCISE 3: SHEET 3 EX 3 ==================== -->
+  <article class="exercise">
+    <div class="ex-label">Sheet 3 · Exercise 3 · A4 [03.1]–[03.3]</div>
+    <h3 class="ex-title">Moran Model with Invasion &amp; Stationary Beta Limit</h3>
+    <p>Consider a Moran population of size $N$ with types $A$ and $B$ and individual death rate $\mu$. When an individual dies, it is replaced with probability $q$ by faithful offspring of a randomly chosen individual, with probability $q_A$ by an invader of type $A$, and with probability $q_B$ by an invader of type $B$, where $q + q_A + q_B = 1$.</p>
+    <p>(a) Find the transition rates $X_t \to X_t \pm 1$. (b) Write the Master equation. (c) Find the diffusion approximation. (d) Choose $q = 1 - (N_a + N_b)/N$, $q_A = N_a/N$, $q_B = N_b/N$ and slow time $T = t/N$; transform the Fokker–Planck equation and take $N \to \infty$. (e) Find the stationary distribution of the limiting PDE.</p>
+
+    <div class="num-check" data-item="m03-s3e3-peak" data-accept="0.5|1/2" data-ok="Exact: u*(x) ∝ x^(2−1)(1 − x)^(2−1) = x(1 − x), which peaks at x = 0.5." data-wrong="Write u*(x) ∝ x^(Na − 1)(1 − x)^(Nb − 1) for Na = 2, Nb = 2 and locate its maximum." data-traps='{"0.25":"0.25 is the height x(1 − x) at the peak, not the x-location of the peak.","1":"At x = 1, the density x(1 − x) equals zero.","0":"At x = 0, the density x(1 − x) equals zero."}'>
+      <p class="num-prompt">Commit check: for $N_a = 2$ and $N_b = 2$, at what fraction $x \in (0,1)$ does the stationary distribution $u^*(x)$ peak?</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" placeholder="e.g. 0.5" aria-label="Stationary distribution peak x">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s3e3">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s3e3" hidden>Drill Sheet 3 Ex. 3 (Moran model with invasion: probabilities q, qA, qB; jump rates, Master eq, diffusion approximation, slow time T=t/N with qA=Na/N and qB=Nb/N, N->infty Fokker-Planck, stationary Beta distribution). Start with sub-part (a).</pre>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Use <strong>[03.1]</strong>–<strong>[03.3]</strong>, especially the zero-flux stationary integral formula in <strong>[03.3]</strong>.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Type $A$ increases only when a type-$B$ dies and a type-$A$ replaces it. In (d), $\partial_t = \frac{1}{N}\partial_T$, so multiply the PDE by $N$ before sending $N \to \infty$. In (e), solve $\partial_x(x(1-x)u^*) = (N_a(1-x) - N_b x)u^*$ by substituting $w = x(1-x)u^*$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <div class="subpart">
+          <div class="subpart-head">(a) Transition rates</div>
+          <p>Let $X_t$ be the number of type-$A$ individuals. A jump $X \to X+1$ needs a type-$B$ death at rate $\mu(N-X)$ paired with a type-$A$ replacement of probability $q\frac{X}{N} + q_A$; symmetrically for $X \to X-1$:</p>
+          $$\lambda_X = \mu(N-X)\!\left(q\frac{X}{N} + q_A\right), \qquad \delta_X = \mu X\!\left(q\frac{N-X}{N} + q_B\right).$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(b) Transition chain &amp; Master equation</div>
+          <p>States form a chain $0 \leftrightarrow 1 \leftrightarrow \cdots \leftrightarrow N$ with rightward rates $\lambda_i$ and leftward rates $\delta_i$. With $p_{-1} = p_{N+1} = 0$:</p>
+          $$\dot p_i = \lambda_{i-1} p_{i-1} + \delta_{i+1} p_{i+1} - (\lambda_i + \delta_i)p_i, \qquad i = 0,\dots,N.$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(c) Diffusion approximation</div>
+          <p>Set $x = X/N$ and divide jump rates by $N$:</p>
+          $$f_+(x) = \mu(1-x)(qx + q_A), \qquad f_-(x) = \mu x\big(q(1-x) + q_B\big).$$
+          <p>The $qx(1-x)$ terms cancel in the drift and double in the diffusion:</p>
+          $$A(x) = \mu\big(q_A(1-x) - q_B x\big), \qquad B(x) = \mu\big(2q x(1-x) + q_A(1-x) + q_B x\big).$$
+          $$u_t = -\partial_x\big(A(x)u\big) + \frac{1}{2N}\partial_{xx}\big(B(x)u\big).$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(d) Slow time $T = t/N$ &amp; $N \to \infty$ limit</div>
+          <p>By the chain rule, $u_t = \frac{1}{N}u_T$. Multiplying the PDE by $N$ gives $u_T = -\partial_x(N A u) + \frac{1}{2}\partial_{xx}(B u)$. Plug in $q_A = N_a/N$, $q_B = N_b/N$, $q = 1 - (N_a + N_b)/N$:</p>
+          $$N A(x) = \mu\big(N_a(1-x) - N_b x\big), \qquad \frac{1}{2}B(x) \xrightarrow{N\to\infty} \frac{1}{2}\cdot 2\mu x(1-x) = \mu x(1-x).$$
+          <p>Both factors of $N$ cancel cleanly, leaving:</p>
+          $$u_T = -\partial_x\!\Big(\mu\big(N_a(1-x) - N_b x\big)u\Big) + \partial_{xx}\!\Big(\mu x(1-x)u\Big).$$
+        </div>
+        <div class="subpart">
+          <div class="subpart-head">(e) Stationary Beta distribution</div>
+          <p>Set $u_T = 0$ and apply zero probability flux across the boundaries $x = 0$ and $x = 1$. The constant $\mu$ cancels:</p>
+          $$\partial_x\big(x(1-x)u^*\big) = \big(N_a(1-x) - N_b x\big)u^*.$$
+          <p>Write $w(x) = x(1-x)u^*(x)$ so $u^* = w / (x(1-x))$:</p>
+          $$\frac{w'(x)}{w(x)} = \frac{N_a(1-x) - N_b x}{x(1-x)} = \frac{N_a}{x} - \frac{N_b}{1-x} \;\Longrightarrow\; w(x) = C\,x^{N_a}(1-x)^{N_b}.$$
+          <p>Dividing back by $x(1-x)$ yields the $\mathrm{Beta}(N_a, N_b)$ density:</p>
+          $$u^*(x) = \frac{\Gamma(N_a + N_b)}{\Gamma(N_a)\Gamma(N_b)}\,x^{N_a - 1}(1-x)^{N_b - 1}, \qquad x \in (0,1).$$
+        </div>
+      </details>
+    </div>
+  </article>
+
+  <!-- ==================== RED-PEN BUG-HUNT ==================== -->
+  <section class="bughunt" data-item="m03-bh-fp">
+    <div class="ex-label">Red-Pen Bug-Hunt · Tap the single broken line</div>
+    <h3 class="ex-title">Spot the Diffusion Bug</h3>
+    <p>A student converts the ion-channel jumps $X \to X+1$ at rate $\nu(N-X)$ and $X \to X-1$ at rate $\mu X$ into a Fokker–Planck PDE. Tap the one line with a math error.</p>
+    <ul class="bh-lines">
+      <li><button type="button" class="bh-line" data-why="Clean: dividing the jump rates by N gives f+(x) = ν(1 − x) and f−(x) = μx."><span class="ln">L1</span><span>Scale $x = X/N$ and divide by $N$: $f_+(x) = \nu(1-x)$ and $f_-(x) = \mu x$.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="Clean: drift is always right rate minus left rate, A = f+ − f−."><span class="ln">L2</span><span>Drift coefficient: $A(x) = f_+(x) - f_-(x) = \nu(1-x) - \mu x$.</span></button></li>
+      <li><button type="button" class="bh-line" data-bug data-why="Both +1/N and −1/N jumps square to +1/N², so diffusion adds the rates: B(x) = f+(x) + f−(x) = ν(1 − x) + μx, never minus. Also keep the 1/(2N) factor in L4."><span class="ln">L3</span><span>Diffusion coefficient: $B(x) = f_+(x) - f_-(x) = \nu(1-x) - \mu x$.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="Clean: given A and B, the divergence-form Fokker–Planck PDE has −∂x(Au) and +1/(2N)∂xx(Bu)."><span class="ln">L4</span><span>Fokker–Planck PDE: $u_t = -\partial_x(A(x)u) + \frac{1}{2N}\partial_{xx}(B(x)u)$.</span></button></li>
+    </ul>
+    <p class="bh-fb" hidden aria-live="polite"></p>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <div class="ai-copy-bar">
+    <button type="button" class="text-btn" data-lesson-read="m03">Mark done</button>
+    <button type="button" class="text-btn" data-copy-weak="03 · Fokker–Planck & Mean ODEs">Copy weak spots for AI Examiner</button>
+    <span data-weak-status></span>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Module navigation">
+    <a class="prev" href="02-master-equations.html"><small>Previous</small>02 · Populations &amp; Master Equations</a>
+    <a class="next" href="04-characteristics-pgf.html"><small>Next</small>04 · Riding Curves: Characteristics &amp; PGF</a>
+  </nav>
+
+</main>
+
+<script>
+(function () {
+  /* Beat 1: populate dense ticks for N = 100 and toggle view */
+  var ticksG = document.getElementById("m3-b1-ticks");
+  if (ticksG) {
+    var ns = "http://www.w3.org/2000/svg";
+    for (var i = 0; i <= 50; i++) {
+      var l = document.createElementNS(ns, "line");
+      var x = 30 + i * 6;
+      l.setAttribute("x1", x); l.setAttribute("x2", x);
+      l.setAttribute("y1", "104"); l.setAttribute("y2", "112");
+      ticksG.appendChild(l);
+    }
+  }
+  var b1 = document.getElementById("btn-m03-b1");
+  var n10 = document.getElementById("m3-b1-n10");
+  var n100 = document.getElementById("m3-b1-n100");
+  if (b1 && n10 && n100) {
+    b1.addEventListener("click", function () {
+      var zoom = b1.getAttribute("aria-pressed") !== "true";
+      b1.setAttribute("aria-pressed", zoom ? "true" : "false");
+      n10.style.display = zoom ? "none" : "";
+      n100.style.display = zoom ? "" : "none";
+      b1.textContent = zoom ? "Zoom back: N = 100 → N = 10" : "Zoom out: N = 10 → N = 100";
+    });
+  }
+
+  /* Beat 2: Small N vs Large N spread toggle */
+  var b2 = document.getElementById("btn-m03-b2");
+  var bump = document.getElementById("m3-b2-bump");
+  var span = document.getElementById("m3-b2-span");
+  var tag = document.getElementById("m3-b2-tag");
+  if (b2 && bump && span && tag) {
+    var smallPath = "M 148 152 C 176 152 195 144 210 116 C 221 95 228 84 236 84 C 244 84 251 95 262 116 C 277 144 296 152 324 152";
+    var largePath = "M 185 152 C 204 152 214 148 222 100 C 228 62 232 46 236 46 C 240 46 244 62 250 100 C 258 148 268 152 287 152";
+    b2.addEventListener("click", function () {
+      var large = b2.getAttribute("aria-pressed") !== "true";
+      b2.setAttribute("aria-pressed", large ? "true" : "false");
+      bump.setAttribute("d", large ? largePath : smallPath);
+      span.setAttribute("x1", large ? "216" : "186");
+      span.setAttribute("x2", large ? "256" : "286");
+      tag.textContent = large ? "spread √(B/N) · large N" : "spread √(B/N) · small N";
+    });
+  }
+
+  /* Beat 4: Allee threshold dot glide */
+  var b4 = document.getElementById("btn-m03-b4");
+  var dot = document.getElementById("m3-b4-dot");
+  if (b4 && dot) {
+    var raf = 0;
+    function glide(fromX, toX) {
+      cancelAnimationFrame(raf);
+      var t0 = performance.now();
+      function step(now) {
+        var p = Math.min(1, (now - t0) / 850);
+        var e = 1 - Math.pow(1 - p, 3);
+        dot.setAttribute("cx", (fromX + (toX - fromX) * e).toFixed(1));
+        if (p < 1) raf = requestAnimationFrame(step);
+      }
+      raf = requestAnimationFrame(step);
+    }
+    b4.addEventListener("click", function () {
+      var below = b4.getAttribute("aria-pressed") !== "true";
+      b4.setAttribute("aria-pressed", below ? "true" : "false");
+      if (below) glide(86, 36);
+      else glide(136, 266.4);
+      b4.textContent = below ? "Dropped below x₁ → extinction" : "Dropped above x₁ → survival";
+    });
+  }
+})();
+</script>
+</body>
+</html>

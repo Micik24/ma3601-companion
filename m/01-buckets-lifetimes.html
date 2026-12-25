@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>01 · Buckets, Lifetimes &amp; Data · MA 3601</title>
+  <meta name="description" content="Compartment ODEs, hazard and survival curves, truncated exponential lifetimes, lake washout, and early outbreak R0 from log data.">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ma3601-theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="../assets/a4-sheet.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-page="01 · Buckets, Lifetimes &amp; Data">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← MA 3601</a>
+    <nav class="topbar-nav" aria-label="Module">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet · Modules 01–08</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+  <header class="lesson-header">
+    <p class="kicker">Module 01 · Sheets 1, 6.4, 8.4</p>
+    <h1>Buckets, Lifetimes &amp; Data</h1>
+    <p class="lead">Every biological model starts by counting what enters a box, when a clock runs out, or how fast a log plot climbs.</p>
+  </header>
+
+  <!-- ==================== BEAT 01 ==================== -->
+  <section class="beat">
+    <p class="beat-head">01 · Buckets &amp; Arrows</p>
+    <p class="beat-say">Each box holds a count in $\vec x$, and each arrow moves one unit at a rate in $\vec v$. When every arrow both leaves a box and lands in a box, the total count never changes.</p>
+    <div class="beat-canvas">
+      <div class="beat-controls">
+        <button type="button" id="b1-toggle" aria-pressed="false">Closed</button>
+      </div>
+      <p class="beat-readout" id="b1-readout">Closed · total R + Q + B = 12 · column sums = 0, 0</p>
+      <svg id="svg-buckets" viewBox="0 0 360 190" role="img" aria-label="Three compartment boxes R, Q, and B connected by flow arrows">
+        <defs>
+          <marker id="arr-ink-1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="currentColor"/>
+          </marker>
+          <marker id="arr-sig-1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="var(--signal)"/>
+          </marker>
+        </defs>
+
+        <!-- Open arrival arrow (hidden in closed mode) -->
+        <g id="b1-inflow" opacity="0.16">
+          <line id="b1-in-line" x1="12" y1="74" x2="62" y2="74" class="dash" marker-end="url(#arr-ink-1)"/>
+          <text x="35" y="64" text-anchor="middle">+1</text>
+          <text x="35" y="90" text-anchor="middle" class="lbl">γ</text>
+        </g>
+
+        <!-- Boxes R, Q, B -->
+        <rect x="68" y="46" width="64" height="56" rx="3" class="hollow"/>
+        <text x="100" y="79" text-anchor="middle" style="font-size:15px;font-weight:600">R</text>
+        <text x="100" y="116" text-anchor="middle" class="lbl">running</text>
+
+        <rect x="164" y="46" width="64" height="56" rx="3" class="hollow"/>
+        <text x="196" y="79" text-anchor="middle" style="font-size:15px;font-weight:600">Q</text>
+        <text x="196" y="116" text-anchor="middle" class="lbl">queued</text>
+
+        <rect x="260" y="46" width="64" height="56" rx="3" class="hollow"/>
+        <text x="292" y="79" text-anchor="middle" style="font-size:15px;font-weight:600">B</text>
+        <text x="292" y="116" text-anchor="middle" class="lbl">bought</text>
+
+        <!-- Internal arrows -->
+        <line x1="132" y1="74" x2="158" y2="74" class="ink" marker-end="url(#arr-ink-1)"/>
+        <text x="147" y="62" text-anchor="middle">v₁</text>
+        <text x="137" y="90" text-anchor="middle">−1</text>
+        <text x="157" y="90" text-anchor="middle">+1</text>
+
+        <line x1="228" y1="74" x2="254" y2="74" class="ink" marker-end="url(#arr-ink-1)"/>
+        <text x="243" y="62" text-anchor="middle">v₂</text>
+        <text x="233" y="90" text-anchor="middle">−1</text>
+        <text x="253" y="90" text-anchor="middle">+1</text>
+
+        <!-- Moving crimson dot -->
+        <circle id="b1-dot" cx="100" cy="74" r="4" class="sig-fill"/>
+
+        <!-- Total counter bar -->
+        <line x1="68" y1="150" x2="324" y2="150" class="thin"/>
+        <text x="68" y="142" class="lbl">total R + Q + B</text>
+        <g id="b1-ticks"></g>
+        <text id="b1-total-lbl" x="324" y="142" text-anchor="end">12 fixed</text>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$\vec x = \begin{pmatrix}R\\Q\\B\end{pmatrix}, \quad \mathbf N = \begin{pmatrix}-1 & 0\\ 1 & -1\\ 0 & 1\end{pmatrix}, \quad \vec x' = \mathbf N\,\vec v(\vec x), \quad \text{closed} \iff e^T \mathbf N = 0^T$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 02 ==================== -->
+  <section class="beat">
+    <p class="beat-head">02 · Chopping Time Into Slices</p>
+    <p class="beat-say">Split time into thin slices $\Delta t$ where an event happens with chance $\mu(t)\,\Delta t$ given survival so far. Shrinking $\Delta t \to 0$ turns the stepped survival bars $S(t) = P(T > t)$ into one smooth decay curve.</p>
+    <div class="beat-canvas">
+      <div class="beat-controls">
+        <button type="button" id="b2-toggle" aria-pressed="false">Constant μ</button>
+      </div>
+      <p class="beat-readout" id="b2-readout">Hazard μ(t) = 1 · S(t) = exp(−t) · same drop fraction each slice</p>
+      <svg id="svg-hazard" viewBox="0 0 360 195" role="img" aria-label="Step bars versus smooth survival curve for constant and growing hazard">
+        <!-- Main axes -->
+        <line x1="44" y1="24" x2="44" y2="160" class="thin"/>
+        <line x1="44" y1="160" x2="334" y2="160" class="thin"/>
+        <text x="36" y="34" text-anchor="end">1</text>
+        <text x="36" y="164" text-anchor="end">0</text>
+        <text x="44" y="177" text-anchor="middle">0</text>
+        <text x="134" y="177" text-anchor="middle">1</text>
+        <text x="224" y="177" text-anchor="middle">2</text>
+        <text x="314" y="177" text-anchor="middle">3</text>
+        <text x="336" y="164" class="lbl">t</text>
+        <text x="16" y="94" class="lbl">S(t)</text>
+
+        <!-- Inset hazard profile -->
+        <g transform="translate(232,20)">
+          <rect x="0" y="0" width="96" height="44" class="hollow" style="stroke-width:1;opacity:0.45"/>
+          <line x1="10" y1="36" x2="88" y2="36" class="thin"/>
+          <path id="b2-haz-path" d="M10,20 L86,20" class="dash"/>
+          <text x="12" y="13" class="lbl" id="b2-haz-lbl">μ(t) flat</text>
+        </g>
+
+        <!-- Slice bars + smooth curve -->
+        <g id="b2-bars"></g>
+        <path id="b2-curve" d="" class="ink"/>
+        <circle id="b2-dot" cx="134" cy="112" r="4" class="sig-fill"/>
+        <text id="b2-eq-lbl" x="152" y="96" class="lbl">exp(−μt)</text>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$S(t) = P(T > t), \qquad S'(t) = -\mu(t)\,S(t) \implies S(t) = S(0)\exp\!\left(-\int_0^t \mu(s)\,ds\right)$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 03 ==================== -->
+  <section class="beat">
+    <p class="beat-head">03 · Mean = Area &amp; Missing Short Events</p>
+    <p class="beat-say">For a nonnegative lifetime $T$, the mean $E[T]$ is literally the shaded area under $S(t)$. Conditioning on $T > c$ lifts the curve to $1$ on $[0, c]$ and turns the tail into an exact shifted copy of the original exponential.</p>
+    <div class="beat-canvas">
+      <div class="beat-controls">
+        <button type="button" id="b3-toggle" aria-pressed="false">Full</button>
+      </div>
+      <p class="beat-readout" id="b3-readout">Full exponential · shaded area = 1/μ</p>
+      <svg id="svg-trunc" viewBox="0 0 360 195" role="img" aria-label="Area under survival curve before and after conditioning on T greater than c">
+        <defs>
+          <pattern id="hatch-1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1" opacity="0.22"/>
+          </pattern>
+        </defs>
+
+        <!-- Axes -->
+        <line x1="44" y1="24" x2="44" y2="160" class="thin"/>
+        <line x1="44" y1="160" x2="334" y2="160" class="thin"/>
+        <text x="36" y="36" text-anchor="end">1</text>
+        <text x="36" y="164" text-anchor="end">0</text>
+        <text x="44" y="177" text-anchor="middle">0</text>
+        <text x="116" y="177" text-anchor="middle">c</text>
+        <text x="336" y="164" class="lbl">t</text>
+        <text x="14" y="94" class="lbl">S(t)</text>
+
+        <!-- Full mode layer -->
+        <g id="b3-full">
+          <path id="b3-full-area" d="" fill="url(#hatch-1)"/>
+          <path id="b3-full-curve" d="" class="ink"/>
+          <line x1="116" y1="32" x2="116" y2="160" class="dash"/>
+          <text x="132" y="132" class="lbl">Area = 1/μ</text>
+          <circle cx="44" cy="32" r="3.5" class="sig-fill"/>
+        </g>
+
+        <!-- Cut at c mode layer -->
+        <g id="b3-cut" display="none">
+          <path id="b3-orig-ghost" d="" class="dash"/>
+          <rect x="44" y="32" width="72" height="128" fill="url(#hatch-1)"/>
+          <path id="b3-shift-area" d="" fill="url(#hatch-1)"/>
+          <line x1="44" y1="32" x2="116" y2="32" class="ink"/>
+          <path id="b3-shift-curve" d="" class="ink"/>
+          <line x1="116" y1="32" x2="116" y2="160" class="sig"/>
+          <circle cx="116" cy="32" r="4" class="sig-fill"/>
+          <text x="80" y="98" text-anchor="middle" class="lbl">Area = c</text>
+          <text x="196" y="128" class="lbl">Area = 1/μ</text>
+        </g>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$E[T] = \int_0^\infty S(t)\,dt = \frac{1}{\mu}, \qquad E[T \mid T > c] = c + \frac{1}{\mu} \implies \hat\mu = \frac{1}{\bar t_{>c} - c}$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 04 ==================== -->
+  <section class="beat">
+    <p class="beat-head">04 · Linear Slope on Log Data</p>
+    <p class="beat-say">Early infected counts $I(t) \approx C e^{\lambda t}$ bend steeply upward, so taking $\ln I(t)$ straightens them into a line with slope $\lambda$. Combining $\lambda$ with the recovery rate $\alpha$ gives the reproduction number $R_0$ and the chance of a major outbreak.</p>
+    <div class="beat-canvas">
+      <div class="beat-controls">
+        <button type="button" id="b4-toggle" aria-pressed="false">Log scale</button>
+      </div>
+      <p class="beat-readout" id="b4-readout">ln I(t) = −3.44 + 0.457 t · slope λ = 0.457 / day</p>
+      <svg id="svg-semilog" viewBox="0 0 360 195" role="img" aria-label="Semi-log plot of early case counts on days 17 to 21 with linear slope 0.457">
+        <!-- Axes -->
+        <line x1="54" y1="22" x2="54" y2="158" class="thin"/>
+        <line x1="54" y1="158" x2="332" y2="158" class="thin"/>
+        <text x="84" y="175" text-anchor="middle">17</text>
+        <text x="140" y="175" text-anchor="middle">18</text>
+        <text x="196" y="175" text-anchor="middle">19</text>
+        <text x="252" y="175" text-anchor="middle">20</text>
+        <text x="308" y="175" text-anchor="middle">21</text>
+        <text x="336" y="162" class="lbl">day</text>
+
+        <!-- Log scale view -->
+        <g id="b4-log">
+          <text x="46" y="156" text-anchor="end">4.0</text>
+          <text x="46" y="108" text-anchor="end">5.0</text>
+          <text x="46" y="60" text-anchor="end">6.0</text>
+          <text x="14" y="92" class="lbl">ln I</text>
+
+          <!-- Best-fit line y = -3.43778 + 0.45711 x -->
+          <line x1="76" y1="143" x2="318" y2="48" class="ink"/>
+
+          <!-- Slope triangle from day 18 to 20 -->
+          <polyline points="140,118 252,118 252,74" class="sig"/>
+          <circle cx="252" cy="74" r="3.5" class="sig-fill"/>
+          <text x="196" y="132" text-anchor="middle" class="lbl">Δt = 2</text>
+          <text x="258" y="100" class="lbl">λ = 0.457</text>
+
+          <!-- Exact data points -->
+          <circle cx="84" cy="143" r="3.5" class="hollow"/>
+          <circle cx="140" cy="118" r="3.5" class="hollow"/>
+          <circle cx="196" cy="91" r="3.5" class="hollow"/>
+          <circle cx="252" cy="73" r="3.5" class="hollow"/>
+          <circle cx="308" cy="55" r="3.5" class="hollow"/>
+        </g>
+
+        <!-- Raw scale view -->
+        <g id="b4-raw" display="none">
+          <text x="46" y="160" text-anchor="end">0</text>
+          <text x="46" y="106" text-anchor="end">200</text>
+          <text x="46" y="52" text-anchor="end">400</text>
+          <text x="16" y="92" class="lbl">I(t)</text>
+
+          <path d="M84,137 L112,132 L140,126 L168,117 L196,107 L224,93 L252,77 L280,56 L308,30" class="ink"/>
+          <circle cx="84" cy="139" r="3.5" class="hollow"/>
+          <circle cx="140" cy="126" r="3.5" class="hollow"/>
+          <circle cx="196" cy="101" r="3.5" class="hollow"/>
+          <circle cx="252" cy="76" r="3.5" class="hollow"/>
+          <circle cx="308" cy="38" r="3.5" class="sig-fill"/>
+          <text x="256" y="42" class="lbl">444 cases</text>
+        </g>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$\lambda = \beta S - \alpha, \qquad R_0 = \frac{\beta S}{\alpha} = 1 + \frac{\lambda}{\alpha}, \qquad P(\text{outbreak}) = 1 - \frac{1}{R_0}$$
+    </div>
+  </section>
+
+  <!-- ==================== WORKED WALKTHROUGH ==================== -->
+  <h2>Worked Walkthrough · From Picture to Algebra</h2>
+  <p>Watch how Beat 02 and Beat 03 combine on a single clock with constant hazard $\mu$ when measurements miss every lifetime below $c$.</p>
+  <ol class="steps">
+    <li>
+      <span class="sn">1</span>
+      <div>
+        $S(t+\Delta t) = S(t)\bigl(1 - \mu\,\Delta t + o(\Delta t)\bigr)$
+        <span class="why">Survival crosses one slice $\Delta t$ in Beat 02.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">2</span>
+      <div>
+        $S'(t) = -\mu S(t) \implies S(t) = e^{-\mu t}$
+        <span class="why">Divide by $\Delta t$, send $\Delta t \to 0$, use $S(0) = 1$.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">3</span>
+      <div>
+        $P(T > t \mid T > c) = \dfrac{e^{-\mu t}}{e^{-\mu c}} = e^{-\mu(t-c)}$ for $t \ge c$
+        <span class="why">Conditioning lifts the tail at $c$ to height $1$.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">4</span>
+      <div>
+        $E[T \mid T > c] = \displaystyle\int_0^c 1\,dt + \int_c^\infty e^{-\mu(t-c)}\,dt = c + \frac{1}{\mu}$
+        <span class="why">Rectangle of area $c$ plus shifted tail of area $1/\mu$.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">5</span>
+      <div>
+        $\bar t_{>c} = c + \dfrac{1}{\hat\mu} \implies \hat\mu = \dfrac{1}{\bar t_{>c} - c}$
+        <span class="why">Subtract the cutoff $c$ before inverting the mean.</span>
+      </div>
+    </li>
+  </ol>
+
+  <!-- ==================== EXERCISES ==================== -->
+  <h2>Sheet Exercises</h2>
+
+  <!-- Sheet 1 Ex. 1 -->
+  <section class="exercise" id="ex-s1-1">
+    <p class="ex-label">Sheet 1 · Exercise 1 · A4 [01.1]</p>
+    <h3 class="ex-title">The Game Shop</h3>
+    <p>A shop sells an old-fashioned computer game that is only available on site. Kids are either running to the shop, queued up in the shop, or already done buying the game. Build an ODE model.</p>
+
+    <div class="subpart">
+      <p class="subpart-head">(a) State, processes, stoichiometric matrix $\mathbf N$, and rate vector $\vec v$</p>
+      <p>Name the state vector $\vec x$, each jump vector, $\mathbf N$, and a rate vector $\vec v(\vec x)$.</p>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(b) Assemble the queue ODE $Q'$ and test closed vs. open</p>
+      <div class="tile-check" data-item="s1-ex1-ode"
+           data-ok="Exact. Running kids enter Q at rate αR and queued kids leave Q at rate βQ."
+           data-wrong="Check which arrow enters Q and which arrow leaves Q.">
+        <p class="num-prompt">Build $Q'$ with linear rates $\alpha R$ and $\beta Q$:</p>
+        <div class="tile-eq">
+          <span>$Q' =$</span>
+          <button type="button" class="tile-slot" data-want="in-r">___</button>
+          <span>$+$</span>
+          <button type="button" class="tile-slot" data-want="out-q">___</button>
+        </div>
+        <div class="tile-bank">
+          <button type="button" class="tile-chip" data-chip="in-r">$+\alpha R$</button>
+          <button type="button" class="tile-chip" data-chip="out-q">$-\beta Q$</button>
+          <button type="button" class="tile-chip" data-chip="wrong-b">$+\beta B$</button>
+          <button type="button" class="tile-chip" data-chip="wrong-r">$-\alpha R$</button>
+        </div>
+        <div class="tile-actions">
+          <button type="button" class="text-btn" data-tile-check>Check</button>
+          <button type="button" class="text-btn" data-tile-reset>Reset</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · Which A4 box?</summary>
+        <p>Use <strong>[01.1]</strong>: $\vec x' = \mathbf N\,\vec v(\vec x)$ and closed iff $e^T \mathbf N = 0^T$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · The move</summary>
+        <p>Write $\vec x = (R, Q, B)^T$. Process 1 shifts $R \to Q$, so its column is $(-1, 1, 0)^T$. Process 2 shifts $Q \to B$, so its column is $(0, -1, 1)^T$. Sum each column with $e^T = (1,1,1)$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <p>State vector: $\vec x(t) = (R(t), Q(t), B(t))^T$ for running, queued, and bought kids.</p>
+        <p>Processes and jump vectors: joining the queue gives $\vec n_1 = (-1, 1, 0)^T$ with propensity $v_1(\vec x) = \alpha R$; buying the game gives $\vec n_2 = (0, -1, 1)^T$ with propensity $v_2(\vec x) = \beta Q$.</p>
+        $$\mathbf N = \begin{pmatrix}-1 & 0\\ 1 & -1\\ 0 & 1\end{pmatrix}, \qquad \vec v(\vec x) = \begin{pmatrix}\alpha R\\ \beta Q\end{pmatrix}, \qquad \begin{cases} R' = -\alpha R,\\ Q' = \alpha R - \beta Q,\\ B' = \beta Q. \end{cases}$$
+        <p>Closed check: $e^T \mathbf N = (1,1,1)\mathbf N = (0, 0) = 0^T$, so $(R+Q+B)' = 0$. The system is closed. Adding an arrival arrow $\emptyset \to R$ with column $(1,0,0)^T$ and rate $\gamma$ makes $e^T\mathbf N = (1,0,0) \ne 0^T$, turning it into an open system.</p>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s1-1">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s1-1" hidden>Exercise: Sheet 1 Ex. 1 (Game shop compartment ODE).
+Subparts:
+(a) Define state x=(R,Q,B)^T, jump vectors n1=(-1,1,0)^T and n2=(0,-1,1)^T, stoichiometric matrix N, and rate vector v=(aR, bQ)^T.
+(b) Write the ODE x'=Nv and prove whether the system is closed via e^T N = 0^T. Ask what extra column makes it open.
+A4 box: [01.1].</pre>
+  </section>
+
+  <!-- Sheet 1 Ex. 2 -->
+  <section class="exercise" id="ex-s1-2">
+    <p class="ex-label">Sheet 1 · Exercise 2 · A4 [01.2]</p>
+    <h3 class="ex-title">Tired Football Player</h3>
+    <p>A football player either has the ball or does not. Once the player loses the ball, they never get it back. Fatigue raises the loss hazard linearly with time: given the player still holds the ball at time $t$,</p>
+    $$P(\text{ball lost in } [t, t+\Delta t] \mid \text{with ball at } t) = \mu t\,\Delta t + o(\Delta t).$$
+
+    <div class="subpart">
+      <p class="subpart-head">(a) Player starts with the ball: find $P(T > t)$</p>
+      <p>Let $T$ be the random time when the ball is lost. Derive $P(T > t)$ for $t \ge 0$.</p>
+      <div class="num-check" data-item="s1-ex2-power"
+           data-accept="1"
+           data-ok="Correct: ∫₀¹ 2s ds = 1, so S(1) = exp(−1)."
+           data-traps='{"2":"You forgot the factor 1/2 from integrating $\\int_0^t \\mu s\\,ds = \\mu t^2/2$.","0.5":"Check the factor $\\mu = 2$: $\\mu t^2/2 = 2\\cdot 1^2/2 = 1$."}'
+           data-wrong="Integrate $\\int_0^1 \\mu s\\,ds$ with $\\mu = 2$.">
+        <p class="num-prompt">Check your exponent: set $\mu = 2$ and $t = 1$. If $P(T > 1) = e^{-k}$, what is $k$?</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="value of k" aria-label="Exponent k at mu=2, t=1">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(b) Starting probability drops to $0.5$</p>
+      <p>What changes in $P(T > t)$ if the player holds the ball at $t = 0$ only with probability $0.5$?</p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · Which A4 box?</summary>
+        <p>Use <strong>[01.2]</strong>: $S'(t) = -\mu(t)S(t)$ with $\mu(t) = \mu t$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · The move</summary>
+        <p>Write $S(t+\Delta t) = S(t)(1 - \mu t\,\Delta t + o(\Delta t))$, take $\Delta t \to 0$, integrate $-\int_0^t \mu s\,ds$, and keep $S(0) = P(T > 0)$ outside the exponential.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <p>(a) Set $S(t) = P(T > t)$ with $S(0) = 1$. Across $[t, t+\Delta t]$:</p>
+        $$S(t+\Delta t) = S(t)\bigl(1 - \mu t\,\Delta t + o(\Delta t)\bigr) \implies \frac{S(t+\Delta t)-S(t)}{\Delta t} = -\mu t\,S(t) + \frac{o(\Delta t)}{\Delta t}.$$
+        <p>Letting $\Delta t \to 0$ yields $S'(t) = -\mu t\,S(t)$. Separating variables and integrating from $0$ to $t$ gives</p>
+        $$\ln\frac{S(t)}{S(0)} = -\int_0^t \mu s\,ds = -\frac{\mu t^2}{2} \implies P(T > t) = e^{-\mu t^2/2}, \quad t \ge 0.$$
+        <p>(b) Only the initial condition changes from $S(0) = 1$ to $S(0) = 0.5$, so</p>
+        $$P(T > t) = 0.5\,e^{-\mu t^2/2}, \quad t \ge 0.$$
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s1-2">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s1-2" hidden>Exercise: Sheet 1 Ex. 2 (Tired football player, growing hazard mu*t).
+Subparts:
+(a) From P(lost in [t,t+dt] | ball at t) = mu*t*dt + o(dt) and S(0)=1, derive ODE S'=-mu*t*S and solve P(T>t)=exp(-mu*t^2/2).
+(b) Update P(T>t) when P(ball at t=0)=0.5 -> 0.5*exp(-mu*t^2/2).
+A4 box: [01.2]. Watch out for missing 1/2 in exponent.</pre>
+  </section>
+
+  <!-- Sheet 1 Ex. 3 -->
+  <section class="exercise" id="ex-s1-3">
+    <p class="ex-label">Sheet 1 · Exercise 3 · A4 [01.3]</p>
+    <h3 class="ex-title">Ion Channel Closing Times</h3>
+    <p>All ion channels are open at $t = 0$. The closing time $T$ satisfies $\frac{d}{dt}P(T > t) = -\mu P(T > t)$. Measured closing counts fall into five bins:</p>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Time to close, ms</th><th>0–0.2</th><th>0.2–0.4</th><th>0.4–0.6</th><th>0.6–0.8</th><th>0.8–1.0</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>Channels</th><td>51</td><td>13</td><td>3</td><td>0</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(a) Link expectation to $S'(t)$</p>
+      <p>Show that for a continuous random variable $X$,</p>
+      $$E[X] = -\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X > t)\,dt.$$
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(b) Moment estimator $\hat\mu$</p>
+      <p>Use bin midpoints to compute the sample mean, match it to $E[T]$, and estimate $\mu$ in $\text{ms}^{-1}$.</p>
+      <div class="num-check" data-item="s1-ex3-mu"
+           data-accept="5.96|5.965|340/57|5.9649"
+           data-ok="Correct: sample mean is 57/340 ≈ 0.1676 ms, so μ̂ = 340/57 ≈ 5.96 ms⁻¹."
+           data-traps='{"0.168":"That is the sample mean $\\bar t \\approx 0.1676$ ms. Invert it: $\\hat\\mu = 1/\\bar t$.","0.17":"That is the sample mean $\\bar t$. You still need $\\hat\\mu = 1/\\bar t$.","57/340":"That is $\\bar t = 57/340$. Flip the fraction for $\\hat\\mu = 340/57$.","0.1676":"That is $\\bar t$. Invert to get $\\hat\\mu = 1/\\bar t \\approx 5.96$."}'
+           data-wrong="Compute $\\bar t$ using bin midpoints $0.1, 0.3, 0.5, 0.7, 0.9$, then take $\\hat\\mu = 1/\\bar t$.">
+        <p class="num-prompt">Commit your estimate $\hat\mu$ in $\text{ms}^{-1}$:</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="e.g. 5.96 or 340/57" aria-label="Estimated rate mu in per ms">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · Which A4 box?</summary>
+        <p>Use <strong>[01.3]</strong> and <strong>[01.4]</strong>: $E[X] = -\int t S'(t)\,dt$ and $E[T] = 1/\mu$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · The move</summary>
+        <p>Write $P(X > t) = 1 - F(t)$ so $-\frac{d}{dt}P(X > t) = F'(t) = f(t)$. For the table, $n = 68$ channels and midpoints are $0.1, 0.3, 0.5, 0.7, 0.9$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <p>(a) Let $F(t) = P(X \le t)$ and $f(t) = F'(t)$ be the density. Because $P(X > t) = 1 - F(t)$, differentiating yields $-\frac{d}{dt}P(X > t) = f(t)$, and therefore</p>
+        $$E[X] = \int_{-\infty}^{\infty} t\,f(t)\,dt = -\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X > t)\,dt.$$
+        <p>(b) With $P(T > t) = e^{-\mu t}$ on $t \ge 0$, integration by parts gives $E[T] = \int_0^\infty \mu t e^{-\mu t}\,dt = 1/\mu$. From the table, $n = 51 + 13 + 3 + 0 + 1 = 68$, and</p>
+        $$\bar t = \frac{51(0.1) + 13(0.3) + 3(0.5) + 0(0.7) + 1(0.9)}{68} = \frac{11.4}{68} = \frac{57}{340}\text{ ms}.$$
+        <p>Setting $1/\hat\mu = \bar t$ gives $\hat\mu = \frac{340}{57} \approx 5.96\text{ ms}^{-1}$.</p>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s1-3">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s1-3" hidden>Exercise: Sheet 1 Ex. 3 (Ion channel binned closing times).
+Data bins [0,0.2]..[0.8,1.0] ms: counts 51, 13, 3, 0, 1 (total n=68).
+Subparts:
+(a) Prove E[X] = -integral_{-inf}^{inf} t * d/dt P(X>t) dt.
+(b) Compute moment estimator mu_hat from bin midpoints -> t_bar = 57/340 ms, mu_hat = 340/57 ≈ 5.96 ms^-1.
+A4 boxes: [01.3], [01.4].</pre>
+  </section>
+
+  <!-- Sheet 1 Ex. 4 -->
+  <section class="exercise" id="ex-s1-4">
+    <p class="ex-label">Sheet 1 · Exercise 4 · A4 [01.4]</p>
+    <h3 class="ex-title">Truncated Ion Channel Data</h3>
+    <p>In another ion channel experiment, the apparatus misses every closing time below $c = 0.2\text{ ms}$. Observed counts above $0.2\text{ ms}$ are:</p>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Time to close, ms</th><th>0.2–0.3</th><th>0.3–0.4</th><th>0.4–0.5</th><th>0.5–0.6</th><th>0.6–0.7</th><th>0.7–0.8</th><th>0.8–0.9</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>Channels</th><td>21</td><td>10</td><td>5</td><td>3</td><td>2</td><td>0</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(a) Conditional expectation $E[T \mid T > c]$</p>
+      <p>For $T \sim \mathrm{Exp}(\mu)$, derive $E[T \mid T > c]$.</p>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(b) Estimate $\mu$ from the truncated table</p>
+      <div class="num-check" data-item="s1-ex4-mu"
+           data-accept="6.56|6.5625|105/16|6.563"
+           data-ok="Correct: t̄ = 37/105 ≈ 0.3524 ms, subtract c = 0.2 to get 16/105 ms, so μ̂ = 105/16 = 6.5625 ms⁻¹."
+           data-traps='{"2.84":"You computed $1/\\bar t_{>0.2} = 105/37 \\approx 2.84$ and forgot to subtract $c = 0.2$ first!","2.838":"You forgot to subtract the cutoff $c = 0.2$ before inverting.","105/37":"You forgot to subtract $c = 0.2$: use $\\hat\\mu = 1/(\\bar t_{>0.2} - 0.2)$.","0.352":"That is the raw observed mean $\\bar t_{>0.2}$. Subtract $0.2$ and invert.","0.152":"That is $\\bar t_{>0.2} - 0.2 = 16/105$. Invert it to get $\\hat\\mu = 105/16$."}'
+           data-wrong="Compute $\\bar t_{>0.2}$ from midpoints $0.25, 0.35, \\dots, 0.85$, then compute $\\hat\\mu = 1/(\\bar t_{>0.2} - 0.2)$.">
+        <p class="num-prompt">Commit your truncated-data estimate $\hat\mu$ in $\text{ms}^{-1}$:</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="e.g. 6.56 or 105/16" aria-label="Truncated estimate mu in per ms">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · Which A4 box?</summary>
+        <p>Use <strong>[01.4]</strong>: $E[T \mid T > c] = c + 1/\mu$ and $\hat\mu = 1/(\bar t_{>c} - c)$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · The move</summary>
+        <p>For $t \ge c$, $P(T > t \mid T > c) = e^{-\mu(t-c)}$, while for $0 \le t < c$ it equals $1$. Integrate from $0$ to $\infty$. In the table, $n = 42$ channels.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <p>(a) Because $P(T > t \mid T > c) = 1$ on $[0, c)$ and $e^{-\mu(t-c)}$ on $[c, \infty)$, Beat 03 gives</p>
+        $$E[T \mid T > c] = \int_0^c 1\,dt + \int_c^\infty e^{-\mu(t-c)}\,dt = c + \frac{1}{\mu}.$$
+        <p>(b) Total observed channels: $n = 21 + 10 + 5 + 3 + 2 + 0 + 1 = 42$. Weighted midpoint sum:</p>
+        $$\bar t_{>0.2} = \frac{21(0.25)+10(0.35)+5(0.45)+3(0.55)+2(0.65)+1(0.85)}{42} = \frac{14.8}{42} = \frac{37}{105}\text{ ms}.$$
+        <p>Subtracting $c = 0.2 = \frac{21}{105}$ gives $\bar t_{>0.2} - c = \frac{16}{105}\text{ ms}$, so</p>
+        $$\hat\mu = \frac{105}{16} = 6.5625\text{ ms}^{-1}.$$
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s1-4">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s1-4" hidden>Exercise: Sheet 1 Ex. 4 (Truncated ion channel closing times, c=0.2 ms).
+Bins 0.2-0.3 .. 0.8-0.9 ms: counts 21, 10, 5, 3, 2, 0, 1 (total n=42).
+Subparts:
+(a) Derive E[T | T>c] = c + 1/mu for Exp(mu).
+(b) Estimate mu from data -> t_bar = 37/105 ms, t_bar - 0.2 = 16/105 ms, mu_hat = 105/16 = 6.5625 ms^-1.
+Trap: naive 1/t_bar = 2.84 forgets to subtract c=0.2. A4 box: [01.4].</pre>
+  </section>
+
+  <!-- Sheet 6 Ex. 4 -->
+  <section class="exercise" id="ex-s6-4">
+    <p class="ex-label">Sheet 6 · Exercise 4 · A4 [01.5]</p>
+    <h3 class="ex-title">Polluted Lake Chiemsee</h3>
+    <p>A lake holds a constant water volume $V$ in $\text{m}^3$. Rivers carry $r\text{ m}^3$ of water in and out each year, while $s\text{ kg}$ of pollutant enters each year and mixes instantly throughout the lake. At $t = 0$, the pollutant concentration is $c_0$.</p>
+
+    <div class="subpart">
+      <p class="subpart-head">(a) Concentration ODE, explicit solution, and limit</p>
+      <p>Write the ODE for $c(t)$, solve it explicitly, and state $\lim_{t\to\infty} c(t)$.</p>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(b) Time to 10% pollution for Lake Chiemsee</p>
+      <p>Lake Chiemsee has $V = 2.048\text{ km}^3$ and annual discharge $r = 2.365\text{ km}^3/\text{yr}$. Find the time until concentration drops to $10\%$ of $c_0$ in terms of $s$, and evaluate this time when $s = 0$.</p>
+      <div class="num-check" data-item="s6-ex4-time"
+           data-accept="1.99|2|1.994|1.9940"
+           data-ok="Correct: (V/r) ln(10) = (2.048 / 2.365) ln(10) ≈ 1.994 years."
+           data-traps='{"0.87":"That is $V/r \\approx 0.866$ yr — you used $\\log_{10}(10) = 1$ instead of $\\ln(10) \\approx 2.303$.","0.866":"You forgot the $\\ln 10$ factor from solving $e^{-(r/V)t} = 0.1$.","2.66":"You flipped the fraction to $r/V$ instead of $V/r$."}'
+           data-wrong="Solve $e^{-(r/V)t} = 0.1$ using natural log: $t = (V/r)\\ln 10$.">
+        <p class="num-prompt">Commit the washout time in years when $s = 0$:</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="years, e.g. 1.99" aria-label="Washout time in years for s=0">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · Which A4 box?</summary>
+        <p>Use <strong>[01.5]</strong>: $c' = \frac{s}{V} - \frac{r}{V}c$ and washout time $\frac{V}{r}\ln(1/\theta)$ when $s = 0$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · The move</summary>
+        <p>Balance total pollutant mass $M = V c$: $M' = s - r c$. Divide by $V$, shift by the steady state $s/r$, and check that $c(t) = 0.1 c_0$ is only possible when $s/r < 0.1 c_0$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <p>(a) Mass balance gives $(V c)' = s - r c$, so</p>
+        $$c'(t) = \frac{s}{V} - \frac{r}{V}c(t), \qquad c(0) = c_0.$$
+        <p>Setting $y(t) = c(t) - s/r$ gives $y' = -(r/V)y$, hence</p>
+        $$c(t) = \frac{s}{r} + \left(c_0 - \frac{s}{r}\right)e^{-(r/V)t} \xrightarrow[t\to\infty]{} \frac{s}{r}.$$
+        <p>(b) Setting $c(t) = 0.1 c_0$ requires $s/r < 0.1 c_0$; otherwise the lake never gets that clean. Solving for $t$ gives</p>
+        $$t_{10\%}(s) = \frac{V}{r}\ln\!\left(\frac{c_0 - s/r}{0.1 c_0 - s/r}\right).$$
+        <p>When $s = 0$, $c_0$ cancels and</p>
+        $$t_{10\%}(0) = \frac{2.048}{2.365}\ln 10 \approx 1.994\text{ years}.$$
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s6-4">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s6-4" hidden>Exercise: Sheet 6 Ex. 4 (Polluted lake Chiemsee).
+V = 2.048 km^3, r = 2.365 km^3/yr, pollutant input s kg/yr, c(0)=c0.
+Subparts:
+(a) Mass balance ODE c' = s/V - (r/V)c, explicit solution c(t) = s/r + (c0 - s/r)exp(-(r/V)t), limit s/r.
+(b) Time to reach 0.1*c0 as a function of s (needs s/r < 0.1*c0), and numeric value for s=0 -> (V/r)ln(10) ≈ 1.994 yr.
+A4 box: [01.5].</pre>
+  </section>
+
+  <!-- Sheet 8 Ex. 4 -->
+  <section class="exercise" id="ex-s8-4">
+    <p class="ex-label">Sheet 8 · Exercise 4 · A4 [01.6]</p>
+    <h3 class="ex-title">Early Outbreak $R_0$ from R Output</h3>
+    <p>Confirmed cases from 17 to 21 January 2020 were 72, 120, 212, 305, and 444. An R semi-log regression of $\ln I(t)$ against day $t$ produces:</p>
+    <pre>Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept) -3.43778    0.48826  -7.041 0.005887 **
+x            0.45711    0.02563  17.837 0.000384 ***</pre>
+    <p>In the early SIR phase, $S(t)$ is nearly constant, $I' = (\beta S - \alpha)I = \lambda I$, and $R_0 = \beta S / \alpha$.</p>
+
+    <div class="subpart">
+      <p class="subpart-head">(a) Exponential growth rate $\lambda$</p>
+      <p>Read the growth exponent $\lambda$ in $\text{day}^{-1}$ directly from the R table. In R, <code>log</code> is the natural logarithm $\ln$.</p>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(b) Reproduction number $R_0$ for a 5-day infectious period</p>
+      <div class="num-check" data-item="s8-ex4-r0"
+           data-accept="3.29|3.286|3.2855|3.2856"
+           data-ok="Correct: α = 1/5 = 0.2 per day, so R₀ = 1 + 0.45711 / 0.2 ≈ 3.29."
+           data-traps='{"2.29":"You computed $\\lambda/\\alpha \\approx 2.29$ and forgot the $+1$ in $R_0 = 1 + \\lambda/\\alpha$!","2.286":"You forgot the $+1$ in $R_0 = 1 + \\lambda/\\alpha$.","2.2855":"You forgot the $+1$ in $R_0 = 1 + \\lambda/\\alpha$.","1.09":"You multiplied $\\lambda$ by $0.2$ instead of dividing by $\\alpha = 0.2$."}'
+           data-wrong="Convert a 5-day infectious period to $\\alpha = 1/5 = 0.2$, then plug into $R_0 = 1 + \\lambda/\\alpha$.">
+        <p class="num-prompt">Commit your estimate for $R_0$:</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="e.g. 3.29" aria-label="Reproduction number R0">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(c) Outbreak probability from one primary case</p>
+      <p>A single infected person arrives in Starnberg. Compute the probability that this person triggers a larger outbreak.</p>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(d) What does this estimate neglect?</p>
+      <p>List the main modeling and data flaws in this rough calculation.</p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · Which A4 box?</summary>
+        <p>Use <strong>[01.6]</strong>: $R_0 = 1 + \lambda/\alpha$ and outbreak chance $1 - 1/R_0$ when $R_0 > 1$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · The move</summary>
+        <p>Read $\lambda$ from the <code>x</code> row. Mean infectious period $1/\alpha = 5$ days gives $\alpha = 0.2\text{ day}^{-1}$. Then compute $1 + \lambda/\alpha$ and $1 - 1/R_0$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <p>(a) From the <code>x</code> slope in the R output, $\lambda = 0.45711\text{ day}^{-1}$.</p>
+        <p>(b) Mean infectious period $1/\alpha = 5$ days gives $\alpha = 0.2\text{ day}^{-1}$, so</p>
+        $$R_0 = 1 + \frac{\lambda}{\alpha} = 1 + \frac{0.45711}{0.2} \approx 3.29.$$
+        <p>(c) With $R_0 > 1$, the probability of a major outbreak from one case is</p>
+        $$P(\text{outbreak}) = 1 - \frac{1}{R_0} \approx 1 - \frac{1}{3.2856} \approx 0.70.$$
+        <p>(d) The estimate neglects expanding testing and reporting bias, the incubation delay before infectiousness, contact tracing and isolation after detection, differences in contact patterns between cities, and the wide uncertainty of using only 5 days with an infectious period ranging from 2 to 10 days.</p>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s8-4">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s8-4" hidden>Exercise: Sheet 8 Ex. 4 (Early COVID R semi-log output).
+R slope on x: lambda = 0.45711/day. Infectious period = 5 days.
+Subparts:
+(a) Growth exponent lambda = 0.45711 / day.
+(b) alpha = 0.2/day -> R0 = 1 + lambda/alpha = 3.2856 ≈ 3.29.
+(c) Outbreak probability from 1 primary case -> 1 - 1/R0 ≈ 0.70.
+(d) Neglected factors (testing bias, latent period, interventions, heterogeneity, 5-day sample).
+Trap: forgetting +1 gives 2.29. A4 box: [01.6].</pre>
+  </section>
+
+  <!-- ==================== RED-PEN BUG-HUNT ==================== -->
+  <section class="bughunt" data-item="m01-bughunt-trunc">
+    <p class="ex-label">Red-Pen Bug-Hunt · Tap the broken line</p>
+    <h3 class="ex-title">Spot the Truncated-Data Error</h3>
+    <p>An exam script estimates the closing rate $\mu$ from Sheet 1 Ex. 4, where times below $c = 0.2\text{ ms}$ are missing. Tap the first wrong line.</p>
+    <ul class="bh-lines">
+      <li>
+        <button type="button" class="bh-line" data-why="Line 1 is valid: summing the seven bin counts gives 42 channels.">
+          <span class="ln">1</span>
+          <span>Count the observed channels: $n = 21 + 10 + 5 + 3 + 2 + 0 + 1 = 42$.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bh-line" data-why="Line 2 is valid: using bin midpoints 0.25 through 0.85 gives 14.8 / 42 ≈ 0.352 ms.">
+          <span class="ln">2</span>
+          <span>Compute the sample mean of the observed closing times: $\bar t = \frac{14.8}{42} \approx 0.352\text{ ms}$.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bh-line" data-bug data-why="Because times below c = 0.2 ms were dropped, the observed mean estimates $E[T \mid T > c] = c + 1/\mu$, not $1/\mu$. Subtract $c = 0.2$ first: $\hat\mu = 1/(0.352 - 0.2) = 105/16 \approx 6.56\text{ ms}^{-1}$.">
+          <span class="ln">3</span>
+          <span>Because $T \sim \mathrm{Exp}(\mu)$ has $E[T] = 1/\mu$, set $\hat\mu = 1/\bar t \approx 2.84\text{ ms}^{-1}$.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bh-line" data-why="Line 4 only follows if Line 3 were right — look one step earlier.">
+          <span class="ln">4</span>
+          <span>Conclude the channel closes about $2.84$ times per millisecond.</span>
+        </button>
+      </li>
+    </ul>
+    <p class="bh-fb" hidden aria-live="polite"></p>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <div class="ai-copy-bar">
+    <button type="button" class="text-btn" data-lesson-read="m01">Mark done</button>
+    <button type="button" class="text-btn" data-copy-weak="01 · Buckets, Lifetimes &amp; Data">Copy weak spots for AI Examiner</button>
+    <span data-weak-status></span>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Modules">
+    <a href="../index.html"><small>Previous</small>← All Modules</a>
+    <a class="next" href="02-master-equations.html"><small>Next</small>02 · Master Equations →</a>
+  </nav>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Beat 01: Buckets & Arrows (Closed / Open toggle + subtle moving dot) */
+  var b1Btn = document.getElementById("b1-toggle");
+  var b1Read = document.getElementById("b1-readout");
+  var b1In = document.getElementById("b1-inflow");
+  var b1InLine = document.getElementById("b1-in-line");
+  var b1Dot = document.getElementById("b1-dot");
+  var b1Ticks = document.getElementById("b1-ticks");
+  var b1Tot = document.getElementById("b1-total-lbl");
+  var b1Open = false, b1Count = 12, b1T = 0;
+
+  function drawTicks(n) {
+    var html = "";
+    for (var i = 0; i < Math.min(n, 20); i++) {
+      var x = 72 + i * 12;
+      html += '<circle cx="' + x + '" cy="162" r="3" class="' + (i >= 12 ? "sig-fill" : "ink-fill") + '"/>';
+    }
+    b1Ticks.innerHTML = html;
+    b1Tot.textContent = b1Open ? (n + " climbing") : "12 fixed";
+    b1Read.textContent = b1Open
+      ? ("Open · total R + Q + B = " + n + " · column sums = 1, 0, 0")
+      : "Closed · total R + Q + B = 12 · column sums = 0, 0";
+  }
+  b1Btn.addEventListener("click", function () {
+    b1Open = !b1Open;
+    b1Count = 12;
+    b1Btn.textContent = b1Open ? "Open" : "Closed";
+    b1Btn.setAttribute("aria-pressed", String(b1Open));
+    b1In.setAttribute("opacity", b1Open ? "1" : "0.16");
+    b1InLine.setAttribute("class", b1Open ? "sig" : "dash");
+    b1InLine.setAttribute("marker-end", b1Open ? "url(#arr-sig-1)" : "url(#arr-ink-1)");
+    drawTicks(b1Count);
+  });
+  drawTicks(12);
+  (function loopB1() {
+    b1T = (b1T + 0.008) % 1;
+    var x = b1Open ? (14 + b1T * 278) : (100 + b1T * 192);
+    b1Dot.setAttribute("cx", x.toFixed(1));
+    if (b1Open && b1T < 0.008) { b1Count = b1Count >= 18 ? 12 : b1Count + 1; drawTicks(b1Count); }
+    requestAnimationFrame(loopB1);
+  })();
+
+  /* Beat 02: Hazard slices (Constant vs Growing toggle) */
+  var b2Btn = document.getElementById("b2-toggle");
+  var b2Read = document.getElementById("b2-readout");
+  var b2Bars = document.getElementById("b2-bars");
+  var b2Curve = document.getElementById("b2-curve");
+  var b2Dot = document.getElementById("b2-dot");
+  var b2Haz = document.getElementById("b2-haz-path");
+  var b2HazLbl = document.getElementById("b2-haz-lbl");
+  var b2EqLbl = document.getElementById("b2-eq-lbl");
+  var b2Grow = false;
+
+  function drawB2() {
+    var bars = "", dt = 0.3, s = 1;
+    for (var k = 0; k < 10; k++) {
+      var x = 44 + k * 27, h = s * 128, y = 160 - h;
+      bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="27" height="' + h.toFixed(1) + '" class="thin"/>';
+      var tMid = (k + 0.5) * dt;
+      var rate = b2Grow ? tMid : 1;
+      s = Math.max(0, s * (1 - rate * dt));
+    }
+    b2Bars.innerHTML = bars;
+    var pts = [];
+    for (var i = 0; i <= 60; i++) {
+      var t = i * 3 / 60;
+      var val = b2Grow ? Math.exp(-0.5 * t * t) : Math.exp(-t);
+      pts.push((i ? "L" : "M") + (44 + t * 90).toFixed(1) + "," + (160 - val * 128).toFixed(1));
+    }
+    b2Curve.setAttribute("d", pts.join(" "));
+    var tMark = 1.2;
+    var vMark = b2Grow ? Math.exp(-0.5 * tMark * tMark) : Math.exp(-tMark);
+    b2Dot.setAttribute("cx", (44 + tMark * 90).toFixed(1));
+    b2Dot.setAttribute("cy", (160 - vMark * 128).toFixed(1));
+    b2Haz.setAttribute("d", b2Grow ? "M10,36 L86,12" : "M10,24 L86,24");
+    b2HazLbl.textContent = b2Grow ? "μ(t) = μt" : "μ(t) = μ";
+    b2EqLbl.textContent = b2Grow ? "exp(−μt²/2)" : "exp(−μt)";
+    b2Read.textContent = b2Grow
+      ? "Hazard μ(t) = μt · S(t) = exp(−μt²/2) · faster drop as time grows"
+      : "Hazard μ(t) = μ · S(t) = exp(−μt) · same drop fraction each slice";
+  }
+  b2Btn.addEventListener("click", function () {
+    b2Grow = !b2Grow;
+    b2Btn.textContent = b2Grow ? "Growing μt" : "Constant μ";
+    b2Btn.setAttribute("aria-pressed", String(b2Grow));
+    drawB2();
+  });
+  drawB2();
+
+  /* Beat 03: Mean = Area & Truncation (Full / Cut at c toggle) */
+  var b3Btn = document.getElementById("b3-toggle");
+  var b3Read = document.getElementById("b3-readout");
+  var b3Full = document.getElementById("b3-full");
+  var b3Cut = document.getElementById("b3-cut");
+  var b3IsCut = false;
+
+  (function buildB3Paths() {
+    var full = [], shift = [];
+    for (var i = 0; i <= 60; i++) {
+      var t = i * 3.1 / 60, x = 44 + t * 90;
+      var y = 160 - Math.exp(-t) * 128;
+      full.push((i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1));
+    }
+    for (var j = 0; j <= 48; j++) {
+      var u = j * 2.3 / 48, xs = 116 + u * 90;
+      var ys = 160 - Math.exp(-u) * 128;
+      shift.push((j ? "L" : "M") + xs.toFixed(1) + "," + ys.toFixed(1));
+    }
+    var fd = full.join(" "), sd = shift.join(" ");
+    document.getElementById("b3-full-curve").setAttribute("d", fd);
+    document.getElementById("b3-orig-ghost").setAttribute("d", fd);
+    document.getElementById("b3-full-area").setAttribute("d", fd + " L323,160 L44,160 Z");
+    document.getElementById("b3-shift-curve").setAttribute("d", sd);
+    document.getElementById("b3-shift-area").setAttribute("d", sd + " L323,160 L116,160 Z");
+  })();
+  b3Btn.addEventListener("click", function () {
+    b3IsCut = !b3IsCut;
+    b3Btn.textContent = b3IsCut ? "Cut at c" : "Full";
+    b3Btn.setAttribute("aria-pressed", String(b3IsCut));
+    b3Full.setAttribute("display", b3IsCut ? "none" : "");
+    b3Cut.setAttribute("display", b3IsCut ? "" : "none");
+    b3Read.textContent = b3IsCut
+      ? "Cut at c · rectangle c + shifted copy 1/μ = c + 1/μ"
+      : "Full exponential · shaded area = 1/μ";
+  });
+
+  /* Beat 04: Semi-log vs Raw counts toggle */
+  var b4Btn = document.getElementById("b4-toggle");
+  var b4Read = document.getElementById("b4-readout");
+  var b4Log = document.getElementById("b4-log");
+  var b4Raw = document.getElementById("b4-raw");
+  var b4IsRaw = false;
+  b4Btn.addEventListener("click", function () {
+    b4IsRaw = !b4IsRaw;
+    b4Btn.textContent = b4IsRaw ? "Raw counts" : "Log scale";
+    b4Btn.setAttribute("aria-pressed", String(b4IsRaw));
+    b4Log.setAttribute("display", b4IsRaw ? "none" : "");
+    b4Raw.setAttribute("display", b4IsRaw ? "" : "none");
+    b4Read.textContent = b4IsRaw
+      ? "I(t) = C exp(0.457 t) · bends sharply from 72 to 444"
+      : "ln I(t) = −3.44 + 0.457 t · slope λ = 0.457 / day";
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>05 · 1D Maps &amp; Ricker · MA 3601</title>
+  <meta name="description" content="Cobweb staircases, conjugacy squares, the Ricker map, and linear regression from wasp field counts for MA 3601.">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ma3601-theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="../assets/a4-sheet.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-page="05 · 1D Maps &amp; Ricker">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">&larr; MA 3601</a>
+    <nav class="topbar-nav" aria-label="Site">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">&#9680;</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+  <header class="lesson-header">
+    <p class="kicker">Module 05 · Sheets 5.2–5.4</p>
+    <h1>Stepping in Time: 1D Maps &amp; Ricker</h1>
+    <p class="lead">Read equilibrium stability off a single crossing slope, collapse every carrying capacity onto one universal curve, and extract Ricker parameters from annual counts.</p>
+  </header>
+
+  <!-- ==================== BEAT 01 ==================== -->
+  <section class="beat">
+    <div class="beat-head">01 · Cobweb Staircase</div>
+    <p class="beat-say">Climb vertically from a count to the curve to read next year's count, then jump horizontally to the diagonal to feed it back in. A gentle crossing slope pulls the staircase inward; a slope steeper than $-1$ bounces steps outward into a 2-cycle.</p>
+    <div class="beat-canvas">
+      <svg id="cobweb-svg" viewBox="0 0 360 190" role="img" aria-label="Animated Ricker cobweb diagram toggling between stable equilibrium at r = 4 and 2-cycle at r = 9">
+        <line class="thin" x1="52" y1="162" x2="322" y2="162"/>
+        <line class="thin" x1="52" y1="162" x2="52" y2="14"/>
+        <line class="dash" x1="52" y1="162" x2="292" y2="18"/>
+        <text x="296" y="21">y = x</text>
+        <text x="326" y="166">x<tspan dy="3" font-size="8">n</tspan></text>
+        <text x="48" y="18" text-anchor="end">x<tspan dy="3" font-size="8">n+1</tspan></text>
+        <path id="cw-curve" class="ink" d=""/>
+        <line id="cw-tan" class="thin" x1="0" y1="0" x2="0" y2="0"/>
+        <polyline id="cw-web" class="sig" points=""/>
+        <circle id="cw-fp" class="hollow" cx="0" cy="0" r="3.4"/>
+        <text id="cw-fp-lbl" x="0" y="0">x*</text>
+        <circle id="cw-dot" class="sig-fill" cx="0" cy="0" r="3.2"/>
+        <text id="cw-slope-lbl" class="lbl" x="218" y="152"></text>
+      </svg>
+    </div>
+    <div class="beat-controls">
+      <button type="button" id="cobweb-toggle" aria-pressed="false">r = 4 · stable &harr; r = 9 · 2-cycle</button>
+    </div>
+    <p class="beat-readout" id="cw-readout">r = 4 &middot; x* = 1.39 &middot; g'(x*) = &minus;0.39 &middot; pulls inward</p>
+    <div class="beat-eq">
+      $$x_{n+1} = g(x_n), \qquad |g'(x^*)| &lt; 1 \;\text{ stable}, \qquad g'(x^*) &lt; -1 \;\text{ oscillates}$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 02 ==================== -->
+  <section class="beat">
+    <div class="beat-head">02 · Conjugacy = Relative Coordinates</div>
+    <p class="beat-say">A continuous invertible relabeling $F$ turns stepping forward in one map into stepping forward in another. Rescaling by carrying capacity $K$ collapses every Ricker map onto a single curve with $K = 1$.</p>
+    <div class="beat-canvas">
+      <svg viewBox="0 0 360 190" role="img" aria-label="Four-corner commutative square for topological conjugacy F composed with f1 equals f2 composed with F">
+        <defs>
+          <marker id="arr-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" class="ink-fill"/>
+          </marker>
+          <marker id="arr-sig" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" class="sig-fill"/>
+          </marker>
+        </defs>
+        <!-- Four corner boxes -->
+        <rect class="ink" x="58" y="28" width="60" height="32" rx="4"/>
+        <text x="88" y="48" text-anchor="middle">x<tspan dy="3" font-size="8">n</tspan></text>
+        <rect class="ink" x="242" y="28" width="60" height="32" rx="4"/>
+        <text x="272" y="48" text-anchor="middle">x<tspan dy="3" font-size="8">n+1</tspan></text>
+        <rect class="ink" x="58" y="130" width="60" height="32" rx="4"/>
+        <text x="88" y="150" text-anchor="middle">y<tspan dy="3" font-size="8">n</tspan></text>
+        <rect class="ink" x="242" y="130" width="60" height="32" rx="4"/>
+        <text x="272" y="150" text-anchor="middle">y<tspan dy="3" font-size="8">n+1</tspan></text>
+        <!-- Crimson path: right then down = F o f1 -->
+        <line class="sig" x1="122" y1="44" x2="236" y2="44" marker-end="url(#arr-sig)"/>
+        <line class="sig" x1="272" y1="64" x2="272" y2="124" marker-end="url(#arr-sig)"/>
+        <!-- Ink path: down then right = f2 o F -->
+        <line class="ink" x1="88" y1="64" x2="88" y2="124" marker-end="url(#arr-ink)"/>
+        <line class="ink" x1="122" y1="146" x2="236" y2="146" marker-end="url(#arr-ink)"/>
+        <!-- Edge labels -->
+        <text x="180" y="34" text-anchor="middle">f<tspan dy="3" font-size="8">1</tspan><tspan dy="-3">(x) = r x e</tspan><tspan dy="-4" font-size="8">&minus;x/K</tspan></text>
+        <text x="180" y="177" text-anchor="middle">f<tspan dy="3" font-size="8">2</tspan><tspan dy="-3">(y) = r y e</tspan><tspan dy="-4" font-size="8">&minus;y</tspan></text>
+        <text x="80" y="99" text-anchor="end">F(x) = x/K</text>
+        <text x="280" y="99" text-anchor="start">F(x) = x/K</text>
+        <!-- Center anchor -->
+        <text class="lbl" x="180" y="93" text-anchor="middle">same landing corner</text>
+        <text x="180" y="109" text-anchor="middle">F(f<tspan dy="3" font-size="8">1</tspan><tspan dy="-3">(x)) = f</tspan><tspan dy="3" font-size="8">2</tspan><tspan dy="-3">(F(x))</tspan></text>
+        <circle class="sig-fill" cx="272" cy="146" r="3"/>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$F \circ f_1 = f_2 \circ F \quad\text{with homeomorphism } F$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 03 ==================== -->
+  <section class="beat">
+    <div class="beat-head">03 · Why Ricker Beats Logistic</div>
+    <p class="beat-say">The logistic parabola plunges below zero whenever population exceeds carrying capacity, producing impossible negative counts. The Ricker tail decays exponentially and stays strictly positive for every positive count.</p>
+    <div class="beat-canvas">
+      <svg viewBox="0 0 360 190" role="img" aria-label="Side-by-side comparison of logistic map plunging below zero versus Ricker map staying strictly positive">
+        <!-- Left panel: Logistic -->
+        <text x="95" y="16" text-anchor="middle">Logistic: r x(1 &minus; x)</text>
+        <line class="thin" x1="24" y1="114" x2="168" y2="114"/>
+        <line class="thin" x1="24" y1="24" x2="24" y2="172"/>
+        <text x="166" y="108" text-anchor="end">x</text>
+        <text x="18" y="117" text-anchor="end">0</text>
+        <polyline class="ink" points="24.0,114.0 28.7,104.4 33.5,95.9 38.2,88.3 42.9,81.8 47.7,76.3 52.4,71.7 57.1,68.2 61.9,65.7 66.6,64.2 71.3,63.7 76.1,64.2 80.8,65.7 85.5,68.2 90.3,71.7 95.0,76.3 99.7,81.8 104.5,88.3 109.2,95.9 113.9,104.4 118.7,114.0"/>
+        <polyline class="sig" stroke-dasharray="4 3" points="118.7,114.0 123.4,124.6 128.1,136.1 132.9,148.7 137.6,162.3 141.0,172.0"/>
+        <circle class="hollow" cx="118.7" cy="114.0" r="2.8"/>
+        <text x="119" y="105" text-anchor="middle">1</text>
+        <text class="lbl" x="144" y="156">&lt; 0</text>
+        <text class="lbl" x="144" y="169">unphysical</text>
+        <!-- Divider -->
+        <line class="thin" x1="184" y1="18" x2="184" y2="176" stroke-dasharray="2 3"/>
+        <!-- Right panel: Ricker -->
+        <text x="272" y="16" text-anchor="middle">Ricker: r x e<tspan dy="-4" font-size="8">&minus;x/K</tspan></text>
+        <line class="thin" x1="198" y1="114" x2="346" y2="114"/>
+        <line class="thin" x1="198" y1="24" x2="198" y2="172"/>
+        <text x="344" y="108" text-anchor="end">x</text>
+        <text x="193" y="117" text-anchor="end">0</text>
+        <polyline class="ink" points="198.0,114.0 202.1,95.8 206.2,81.0 210.3,69.3 214.5,60.0 218.6,53.0 222.7,47.7 226.8,44.0 230.9,41.7 235.0,40.4 239.1,40.0 243.3,40.3 247.4,41.3 251.5,42.7 255.6,44.5 259.7,46.6 263.8,49.0 267.9,51.5 272.1,54.1 276.2,56.8 280.3,59.5 284.4,62.2 288.5,64.9 292.6,67.6 296.7,70.2 300.9,72.7 305.0,75.1 309.1,77.5 313.2,79.7 317.3,81.9 321.4,83.9 325.5,85.9 329.7,87.7 333.8,89.5 337.9,91.2 342.0,92.7"/>
+        <circle class="ink-fill" cx="239.1" cy="40.0" r="2.6"/>
+        <text x="244" y="34">peak at x = K</text>
+        <text class="lbl" x="282" y="105">&gt; 0 forever</text>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$f(x) = r x e^{-x/K} &gt; 0 \qquad \forall\, x &gt; 0,\; r &gt; 0,\; K &gt; 0$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 04 ==================== -->
+  <section class="beat">
+    <div class="beat-head">04 · Straightening Ricker for Data</div>
+    <p class="beat-say">Divide next year's count by this year's count and take the natural log to bend the Ricker hump into a line. The vertical intercept gives $\ln r$ and the slope gives $-1/K$.</p>
+    <div class="beat-canvas">
+      <svg viewBox="0 0 360 195" role="img" aria-label="Scatter plot of the four transformed New Zealand wasp density pairs with fitted straight line of intercept 1.694 and slope minus 0.1439">
+        <!-- Axes -->
+        <line class="thin" x1="56" y1="18" x2="56" y2="170"/>
+        <line class="thin" x1="56" y1="119.1" x2="342" y2="119.1"/>
+        <text x="342" y="113" text-anchor="end">x<tspan dy="3" font-size="8">n</tspan></text>
+        <text x="62" y="14" text-anchor="start">ln(x<tspan dy="3" font-size="8">n+1</tspan><tspan dy="-3">/x</tspan><tspan dy="3" font-size="8">n</tspan><tspan dy="-3">)</tspan></text>
+        <text x="50" y="122" text-anchor="end">0</text>
+        <!-- Tick marks on x-axis -->
+        <line class="thin" x1="133.8" y1="116" x2="133.8" y2="122"/>
+        <text x="133.8" y="134" text-anchor="middle">5</text>
+        <line class="thin" x1="211.6" y1="116" x2="211.6" y2="122"/>
+        <text x="211.6" y="134" text-anchor="middle">10</text>
+        <line class="thin" x1="289.3" y1="116" x2="289.3" y2="122"/>
+        <text x="289.3" y="134" text-anchor="middle">15</text>
+        <!-- Fitted straight line -->
+        <line class="sig" x1="56.0" y1="30.7" x2="328.2" y2="162.1"/>
+        <!-- Intercept and equilibrium markers -->
+        <circle class="sig-fill" cx="56.0" cy="30.7" r="3.2"/>
+        <text x="64" y="29">ln r = 1.694</text>
+        <circle class="hollow" cx="239.1" cy="119.1" r="3.2"/>
+        <text x="242" y="110">x* = 11.8</text>
+        <!-- Slope callout -->
+        <polyline class="dash" points="118,60.7 166,60.7 166,83.9"/>
+        <text class="lbl" x="171" y="74">slope = &minus;1/K = &minus;0.144</text>
+        <!-- Four wasp data points -->
+        <circle class="ink-fill" cx="183.6" cy="101.0" r="3.2"/>
+        <text x="179" y="95" text-anchor="end">8.2</text>
+        <circle class="ink-fill" cx="219.3" cy="97.8" r="3.2"/>
+        <text x="223" y="92">10.5</text>
+        <circle class="ink-fill" cx="236.4" cy="116.9" r="3.2"/>
+        <text x="234" y="146" text-anchor="middle">11.6</text>
+        <circle class="ink-fill" cx="301.8" cy="153.3" r="3.2"/>
+        <text x="301.8" y="168" text-anchor="middle">15.8</text>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$\ln\!\left(\frac{x_{n+1}}{x_n}\right) = \ln r - \frac{1}{K}\,x_n$$
+    </div>
+  </section>
+
+  <h2>Sheet 5 Worked Exercises</h2>
+
+  <!-- ==================== SHEET 5 EX 2 ==================== -->
+  <article class="exercise" id="ex-s5-2">
+    <p class="ex-label">Sheet 5 · Exercise 2</p>
+    <h3 class="ex-title">Conjugacy, Power Scaling &amp; Affine Shift</h3>
+    <p><strong>(a)</strong> If $(X, f_1)$ and $(Y, f_2)$ are conjugated, and $(Y, f_2)$ and $(Z, f_3)$ are conjugated, show that $(X, f_1)$ and $(Z, f_3)$ are conjugated.</p>
+    <p><strong>(b)</strong> Are $(\mathbb{R}, f_1)$ with $f_1(x) = 2x$ and $(\mathbb{R}, f_2)$ with $f_2(x) = 8x$ conjugated? Try $F(x) = \mathrm{sgn}(x)|x|^a$.</p>
+    <p><strong>(c)</strong> Are $(\mathbb{R}, g_1)$ with $g_1(x) = 2x + 1$ and $(\mathbb{R}, g_2)$ with $g_2(x) = 8x$ conjugated?</p>
+
+    <div class="num-check" data-item="s5-ex2" data-accept="3"
+         data-ok="Exact: $F(2x) = 2^a F(x)$ matches $8 F(x)$ iff $2^a = 8$, so $a = 3$."
+         data-wrong="Match $F(2x) = 8 F(x)$ using $|2x|^a = 2^a |x|^a$."
+         data-traps='{"4":"You divided $8/2 = 4$ instead of solving $2^a = 8$.","2":"$2^2 = 4 \\neq 8$; solve $2^a = 8$.","1/3":"That conjugates $8x$ back to $2x$; here $F \\circ f_1 = f_2 \\circ F$ needs $2^a = 8$.","0.333":"That conjugates $8x$ back to $2x$; here $2^a = 8$ gives $a = 3$."}'>
+      <p class="num-prompt">Commit before opening the steps: what exponent $a$ conjugates $f_1(x) = 2x$ to $f_2(x) = 8x$?</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" autocomplete="off" placeholder="value of a" aria-label="Exponent a">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Open <strong>[05.2] Conjugacy</strong> in the A4 sheet.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Stack two commutative squares for (a). Solve $2^a = 8$ for (b). For (c), move the fixed point $x^* = -1$ of $g_1$ to $0$ using the shift $H(x) = x + 1$, then chain with (a).</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full step-by-step solution</summary>
+        <ol class="steps">
+          <li><span class="sn">a</span><div>Let $F: X \to Y$ satisfy $F \circ f_1 = f_2 \circ F$ and $G: Y \to Z$ satisfy $G \circ f_2 = f_3 \circ G$, both homeomorphisms.<span class="why">Write the two commutative squares side by side</span></div></li>
+          <li><span class="sn">a</span><div>Set $H = G \circ F : X \to Z$. As a composition of homeomorphisms, $H$ is continuous, bijective, with continuous inverse $F^{-1} \circ G^{-1}$.<span class="why">Stacking two squares keeps invertibility and continuity</span></div></li>
+          <li><span class="sn">a</span><div>$(G \circ F) \circ f_1 = G \circ (F \circ f_1) = G \circ (f_2 \circ F) = (G \circ f_2) \circ F = (f_3 \circ G) \circ F = f_3 \circ (G \circ F)$.<span class="why">Slide $f_1$ across both squares to $f_3$</span></div></li>
+          <li><span class="sn">b</span><div>Try $F(x) = \mathrm{sgn}(x)|x|^a$ with $a &gt; 0$. Then $F(f_1(x)) = F(2x) = 2^a \mathrm{sgn}(x)|x|^a = 2^a F(x)$ and $f_2(F(x)) = 8 F(x)$.<span class="why">Compare both corner paths of the square</span></div></li>
+          <li><span class="sn">b</span><div>Equating coefficients gives $2^a = 8 \implies a = 3$, so $F(x) = \mathrm{sgn}(x)|x|^3 = x^3$.<span class="why">Odd power $x^3$ keeps every sign intact</span></div></li>
+          <li><span class="sn">b</span><div>$F(x) = x^3$ is continuous and strictly increasing onto $\mathbb{R}$ with continuous inverse $F^{-1}(y) = y^{1/3}$. Yes, $f_1$ and $f_2$ are conjugated.<span class="why">Verify $F$ is a global homeomorphism</span></div></li>
+          <li><span class="sn">c</span><div>Find the fixed point of $g_1$: $x^* = 2x^* + 1 \implies x^* = -1$. Rewrite $g_1(x) = 2(x + 1) - 1$.<span class="why">Center $g_1$ around its own fixed point</span></div></li>
+          <li><span class="sn">c</span><div>Define the shift $H(x) = x + 1$, a homeomorphism on $\mathbb{R}$. Check: $H(g_1(x)) = (2x + 1) + 1 = 2(x + 1) = f_1(H(x))$.<span class="why">Shift conjugates $g_1$ onto $f_1(x) = 2x$</span></div></li>
+          <li><span class="sn">c</span><div>Since $g_1 \sim f_1$ via $H$ and $f_1 \sim g_2$ via $F(u) = u^3$, part (a) gives $g_1 \sim g_2$ via $(F \circ H)(x) = \mathrm{sgn}(x+1)|x+1|^3 = (x + 1)^3$.<span class="why">Chain shift and cube by transitivity</span></div></li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s5-2">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s5-2" hidden>Sheet 5 Ex. 2 (Conjugacy)
+(a) Prove transitivity of conjugacy for (X,f1) ~ (Y,f2) ~ (Z,f3).
+(b) Are f1(x)=2x and f2(x)=8x conjugated on R?
+(c) Are g1(x)=2x+1 and g2(x)=8x conjugated on R?
+Key: (a) H = G o F; (b) Yes, F(x) = sgn(x)|x|^3 = x^3 with a=3; (c) Yes, shift H(x)=x+1 conjugates g1 to 2x, so (F o H)(x)=(x+1)^3 conjugates g1 to 8x.</pre>
+  </article>
+
+  <!-- ==================== SHEET 5 EX 3 ==================== -->
+  <article class="exercise" id="ex-s5-3">
+    <p class="ex-label">Sheet 5 · Exercise 3</p>
+    <h3 class="ex-title">Ricker Model: Positivity, Rescaling &amp; Bifurcations</h3>
+    <p>Consider the Ricker map $f(x) = r x e^{-x/K}$ with $r, K &gt; 0$.</p>
+    <p><strong>(a)</strong> Why is this model better suited than the logistic map for population sizes?</p>
+    <p><strong>(b)</strong> Show that Ricker maps with two different $K_1, K_2 &gt; 0$ and the same $r$ are conjugated.</p>
+    <p><strong>(c)</strong> Set $K = 1$ and explain why this is allowed. Compute all stationary points.</p>
+    <p><strong>(d)</strong> Find the bifurcations of these stationary points.</p>
+    <p><strong>(e)</strong> Give the biological interpretation of these bifurcations.</p>
+
+    <div class="num-check" data-item="s5-ex3" data-accept="2"
+         data-ok="Exact: $f&#39;(\ln r) = 1 - \ln r = -1$ occurs at $\ln r = 2$, so $r = e^2 \approx 7.39$."
+         data-wrong="Set the crossing slope $f&#39;(\ln r) = 1 - \ln r$ equal to $-1$."
+         data-traps='{"1":"At $\\ln r = 1$ the slope is $1 - 1 = 0$, the flat top of the hump; period-doubling hits at slope $-1$.","0":"At $\\ln r = 0$, $r = 1$ is the transcritical threshold where $f&#39;(0) = +1$.","7.39":"$7.39 \\approx e^2$ is $r$ itself; this box asks for $\\ln r$.","7.389":"$7.389 \\approx e^2$ is $r$ itself; this box asks for $\\ln r$.","e^2":"$e^2$ is $r$ itself; this box asks for $\\ln r$."}'>
+      <p class="num-prompt">Commit before opening the steps: at the period-doubling bifurcation of Ricker, what is $\ln r$?</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" autocomplete="off" placeholder="value of ln r" aria-label="Period-doubling value of ln r">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Open <strong>[05.3]–[05.4] Ricker map</strong> in the A4 sheet.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Use $F(x) = (K_2/K_1)x$ for (b). For (d), differentiate $f(x) = r x e^{-x}$ to get $f'(x) = r e^{-x}(1 - x)$ and check where $|f'(x^*)| = 1$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full step-by-step solution</summary>
+        <ol class="steps">
+          <li><span class="sn">a</span><div>For $x &gt; 0$, $e^{-x/K} &gt; 0$ forces $f(x) &gt; 0$, whereas logistic $r x(1 - x/K)$ becomes negative once $x &gt; K$.<span class="why">Read straight off Beat 03 side-by-side curves</span></div></li>
+          <li><span class="sn">b</span><div>Let $f_1(x) = r x e^{-x/K_1}$, $f_2(y) = r y e^{-y/K_2}$, and define the linear scaling $F(x) = \frac{K_2}{K_1} x$.<span class="why">Positive scaling is a homeomorphism on $\mathbb{R}$</span></div></li>
+          <li><span class="sn">b</span><div>$F(f_1(x)) = \frac{K_2}{K_1} r x e^{-x/K_1} = r \left(\frac{K_2}{K_1} x\right) e^{-\frac{(K_2/K_1)x}{K_2}} = f_2(F(x))$.<span class="why">Matches both sides of Beat 02 square</span></div></li>
+          <li><span class="sn">c</span><div>Setting $K_2 = 1$ conjugates every $K &gt; 0$ to $K = 1$ via $y = x/K$, keeping equilibrium count and stability identical.<span class="why">Relative units remove $K$ without losing dynamics</span></div></li>
+          <li><span class="sn">c</span><div>Solve $x = r x e^{-x} \iff x(1 - r e^{-x}) = 0 \implies x_1^* = 0$ always, and $x_2^* = \ln r$ positive for $r &gt; 1$.<span class="why">Find all intersections with the diagonal $y = x$</span></div></li>
+          <li><span class="sn">d</span><div>Differentiate: $f'(x) = r e^{-x}(1 - x)$. At $x_1^* = 0$: $f'(0) = r$, crossing $+1$ at $r = 1$.<span class="why">Transcritical bifurcation at $r = 1$ exchanges stability</span></div></li>
+          <li><span class="sn">d</span><div>At $x_2^* = \ln r$ for $r &gt; 1$: $f'(\ln r) = r \cdot r^{-1}(1 - \ln r) = 1 - \ln r$.<span class="why">Read crossing slope in Beat 01 cobweb</span></div></li>
+          <li><span class="sn">d</span><div>Stability $|1 - \ln r| &lt; 1 \iff 0 &lt; \ln r &lt; 2 \iff 1 &lt; r &lt; e^2 \approx 7.39$. At $r = e^2$, $f'(x_2^*) = -1$.<span class="why">Period-doubling at $r = e^2$ spawns a 2-cycle</span></div></li>
+          <li><span class="sn">e</span><div>$0 &lt; r &lt; 1$: extinction to $0$. $1 &lt; r &lt; e^2$: convergence to steady density $K\ln r$. $r &gt; e^2$: boom-bust oscillations cascading into chaos.<span class="why">High growth causes crowding overshoot each year</span></div></li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s5-3">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s5-3" hidden>Sheet 5 Ex. 3 (Ricker map f(x) = r x e^{-x/K})
+(a) Why better than logistic?
+(b) Show conjugacy for K1 vs K2.
+(c) Set K=1 (why allowed?) and find stationary points.
+(d) Find bifurcations.
+(e) Biological interpretation.
+Key: (a) f(x)>0 for all x>0; (b) F(x)=(K2/K1)x; (c) x*=0 and x*=ln r (r>1); (d) transcritical at r=1 (f'(0)=r), period-doubling at r=e^2 ~ 7.39 (f'(ln r)=1-ln r=-1); (e) extinction -> stable equilibrium -> oscillations & chaos.</pre>
+  </article>
+
+  <!-- ==================== SHEET 5 EX 4 ==================== -->
+  <article class="exercise" id="ex-s5-4">
+    <p class="ex-label">Sheet 5 · Exercise 4</p>
+    <h3 class="ex-title">New Zealand Wasps: Fitting Ricker to Field Counts</h3>
+    <p>Observed annual wasp densities per hectare over five consecutive years are $10.5,\; 15.8,\; 8.2,\; 11.6,\; 12.1$. Fit the Ricker model $x_{n+1} = r x_n e^{-x_n/K}$.</p>
+    <p><strong>(a)</strong> Transform the Ricker equation into a linear regression in two unknown parameters, one depending only on $r$ and the other only on $K$. Name the response and explanatory variables.</p>
+    <p><strong>(b)</strong> Estimate $r$ and $K$ from the five counts and show how they follow from the fitted coefficients.</p>
+    <p><strong>(c)</strong> Predict the long-term deterministic behavior from your estimates and explain whether real populations must match that prediction.</p>
+
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Step $n$</th><th>$x_n$</th><th>$x_{n+1}$</th><th>$y_n = \ln(x_{n+1}/x_n)$</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>10.5</td><td>15.8</td><td>+0.4086</td></tr>
+          <tr><td>2</td><td>15.8</td><td>8.2</td><td>&minus;0.6559</td></tr>
+          <tr><td>3</td><td>8.2</td><td>11.6</td><td>+0.3469</td></tr>
+          <tr><td>4</td><td>11.6</td><td>12.1</td><td>+0.0422</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="num-check" data-item="s5-ex4" data-accept="5.44|5.4|5.441"
+         data-ok="Exact: $\hat r = e^{1.694} \approx 5.44$, lying inside $(1, e^2) \approx (1, 7.39)$."
+         data-wrong="Undo the logarithm on the fitted intercept $\hat a = \ln \hat r \approx 1.694$."
+         data-traps='{"1.694":"$1.694$ is $\\ln \\hat r$; exponentiate $e^{1.694}$ to recover $\\hat r$.","1.69":"$1.69$ is $\\ln \\hat r$; exponentiate $e^{1.694}$ to recover $\\hat r$.","6.95":"$6.95$ is $\\hat K = -1/\\hat b$; $\\hat r$ comes from $e^{\\hat a}$.","6.949":"$6.95$ is $\\hat K = -1/\\hat b$; $\\hat r$ comes from $e^{\\hat a}$.","11.8":"$11.8$ is the equilibrium $x^* = \\hat K \\ln \\hat r$; $\\hat r$ is $e^{1.694}$."}'>
+      <p class="num-prompt">Commit before opening the steps: from the line in Beat 04 with intercept $1.694$, what is $\hat r$?</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 5.44" aria-label="Estimated r">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Open <strong>[05.4] Ricker bifurcations &amp; fit</strong> in the A4 sheet.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Divide by $x_n$, take $\ln$, compute ordinary least squares on the four pairs $(x_n, y_n)$, then test whether $\hat r$ lies below or above $e^2 \approx 7.39$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full step-by-step solution</summary>
+        <ol class="steps">
+          <li><span class="sn">a</span><div>Divide $x_{n+1} = r x_n e^{-x_n/K}$ by $x_n &gt; 0$ and take $\ln$: $\ln(x_{n+1}/x_n) = \ln r - \frac{1}{K} x_n$.<span class="why">Matches the straightened line in Beat 04</span></div></li>
+          <li><span class="sn">a</span><div>Response variable: $y_n = \ln(x_{n+1}/x_n)$. Explanatory variable: $x_n$. Parameters: intercept $a = \ln r$, slope $b = -1/K$.<span class="why">Separates $r$ into intercept and $K$ into slope</span></div></li>
+          <li><span class="sn">b</span><div>Means of the four pairs: $\bar x = 11.525$, $\bar y = 0.03546$. Centered sums give $\sum(x_n - \bar x)^2 = 30.1475$ and $\sum(x_n - \bar x)(y_n - \bar y) = -4.3384$.<span class="why">Compute ordinary least squares from the table</span></div></li>
+          <li><span class="sn">b</span><div>Slope $\hat b = -4.3384 / 30.1475 \approx -0.1439$. Intercept $\hat a = \bar y - \hat b \bar x \approx 1.6940$.<span class="why">Read slope and intercept off Beat 04 line</span></div></li>
+          <li><span class="sn">b</span><div>Invert both transforms: $\hat r = e^{\hat a} = e^{1.6940} \approx 5.44$ and $\hat K = -1/\hat b = 1/0.1439 \approx 6.95$.<span class="why">Recover original parameters from straight-line fit</span></div></li>
+          <li><span class="sn">c</span><div>Check stability: $1 &lt; \hat r \approx 5.44 &lt; e^2 \approx 7.39$, and crossing slope $g'(x^*) = 1 - \ln \hat r = 1 - 1.694 = -0.694 \in (-1, 0)$.<span class="why">Negative slope inside $(-1, 0)$ means damped oscillations</span></div></li>
+          <li><span class="sn">c</span><div>The deterministic model predicts damped alternating oscillations settling to $x^* = \hat K \ln \hat r \approx 11.8$ wasps per hectare.<span class="why">Hollow zero-crossing dot in Beat 04 plot</span></div></li>
+          <li><span class="sn">c</span><div>Real wasp counts need not flatten to $11.8$: only four pairs were fit, and weather shocks, seasonality, and measurement noise keep exciting fluctuations.<span class="why">Damped map reacts to every environmental kick</span></div></li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s5-4">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s5-4" hidden>Sheet 5 Ex. 4 (New Zealand wasps: 10.5, 15.8, 8.2, 11.6, 12.1)
+(a) Linearize x_{n+1} = r x_n exp(-x_n/K); state response & explanatory variables.
+(b) Estimate r and K from OLS on the 4 pairs.
+(c) Predict long-term deterministic dynamics and comment on real populations.
+Key: (a) y_n = ln(x_{n+1}/x_n) = ln r - (1/K) x_n; (b) a_hat = 1.694, b_hat = -0.1439 => r_hat ~ 5.44, K_hat ~ 6.95; (c) 1 < 5.44 < e^2 ~ 7.39 with g'(x*) = -0.694 in (-1,0) => damped oscillations to x* ~ 11.8; weather/noise/small sample keep real counts fluctuating.</pre>
+  </article>
+
+  <!-- ==================== RED-PEN BUG-HUNT ==================== -->
+  <section class="bughunt" data-item="m05-bughunt">
+    <p class="ex-label">Red-Pen Audit · Spot the broken line</p>
+    <h3 class="ex-title">Is Ricker stable at $r = 10$?</h3>
+    <p>A student tests stability of the positive fixed point of $g(x) = 10 x e^{-x}$. Tap the first broken line.</p>
+    <ol class="bh-lines">
+      <li><button type="button" class="bh-line" data-why="Valid: solving $x^* = 10 x^* e^{-x^*}$ for $x^* > 0$ gives $e^{x^*} = 10$, so $x^* = \ln 10 \approx 2.303$."><span class="ln">1</span><span>The positive fixed point solves $x^* = 10 x^* e^{-x^*}$, giving $x^* = \ln 10 \approx 2.303$.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="Valid: product rule on $10 x e^{-x}$ gives $10 e^{-x} - 10 x e^{-x} = 10 e^{-x}(1 - x)$."><span class="ln">2</span><span>Differentiating the map gives $g'(x) = 10 e^{-x}(1 - x)$.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="Valid: substituting $e^{-\ln 10} = 1/10$ cancels the $10$, leaving $g'(x^*) = 1 - \ln 10 \approx -1.303$."><span class="ln">3</span><span>At the crossing, $g'(x^*) = 10 \cdot \frac{1}{10}(1 - \ln 10) = 1 - \ln 10 \approx -1.303$.</span></button></li>
+      <li><button type="button" class="bh-line" data-bug data-why="that applies the continuous ODE sign test $f'(x^*) < 0$ to a discrete map. A 1D map needs $|g'(x^*)| < 1$; here $g'(x^*) = -1.303 < -1$, so $x^*$ is unstable and bounces outward into oscillations."><span class="ln">4</span><span>Since $g'(x^*) = -1.303 &lt; 0$, the positive fixed point $x^*$ is locally asymptotically stable.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="This conclusion is false, but the error already happened one line earlier on line 4."><span class="ln">5</span><span>Hence every orbit starting near $x^*$ converges to $\ln 10$.</span></button></li>
+    </ol>
+    <p class="bh-fb" hidden aria-live="polite"></p>
+  </section>
+
+  <!-- ==================== FOOTER & NAV ==================== -->
+  <div class="ai-copy-bar">
+    <button type="button" class="text-btn" data-lesson-read="m05" aria-pressed="false">Mark done</button>
+    <button type="button" class="text-btn" data-copy-weak="05 · 1D Maps &amp; Ricker">Copy weak spots for AI</button>
+    <span data-weak-status></span>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Module navigation">
+    <a class="prev" href="04-characteristics-pgf.html">
+      <small>Previous</small>
+      04 · Characteristics &amp; PGF
+    </a>
+    <a class="next" href="06-planar-odes.html">
+      <small>Next</small>
+      06 · 2D Phase Planes &amp; Dulac
+    </a>
+  </nav>
+
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var btn = $("cobweb-toggle"), curve = $("cw-curve"), web = $("cw-web");
+  if (!btn || !curve) return;
+  var MAX = 3.6, timer = null, mode = 0;
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var toX = function (x) { return 52 + (x / MAX) * 240; };
+  var toY = function (y) { return 162 - (y / MAX) * 144; };
+
+  function build(r, x0) {
+    var d = "", i, x, pts = [[toX(x0), toY(0)]], cur = x0;
+    for (i = 0; i <= 72; i++) {
+      x = (i / 72) * MAX;
+      d += (i ? " L" : "M") + toX(x).toFixed(1) + "," + toY(r * x * Math.exp(-x)).toFixed(1);
+    }
+    curve.setAttribute("d", d);
+    var xs = Math.log(r), sl = 1 - xs;
+    $("cw-fp").setAttribute("cx", toX(xs).toFixed(1));
+    $("cw-fp").setAttribute("cy", toY(xs).toFixed(1));
+    $("cw-fp-lbl").setAttribute("x", (toX(xs) + 6).toFixed(1));
+    $("cw-fp-lbl").setAttribute("y", (toY(xs) - 5).toFixed(1));
+    $("cw-tan").setAttribute("x1", toX(xs - 0.35).toFixed(1));
+    $("cw-tan").setAttribute("y1", toY(xs - 0.35 * sl).toFixed(1));
+    $("cw-tan").setAttribute("x2", toX(xs + 0.35).toFixed(1));
+    $("cw-tan").setAttribute("y2", toY(xs + 0.35 * sl).toFixed(1));
+    $("cw-slope-lbl").textContent = "g'(x*) = " + sl.toFixed(2);
+    for (i = 0; i < 11; i++) {
+      var nxt = r * cur * Math.exp(-cur);
+      pts.push([toX(cur), toY(nxt)], [toX(nxt), toY(nxt)]);
+      cur = nxt;
+    }
+    if (timer) clearInterval(timer);
+    var k = reduced ? pts.length : 2;
+    function step() {
+      var s = pts.slice(0, k), last = s[s.length - 1];
+      web.setAttribute("points", s.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "));
+      $("cw-dot").setAttribute("cx", last[0].toFixed(1));
+      $("cw-dot").setAttribute("cy", last[1].toFixed(1));
+      if (k < pts.length) k++; else { clearInterval(timer); timer = null; }
+    }
+    step();
+    if (!reduced) timer = setInterval(step, 240);
+    $("cw-readout").textContent = r === 4
+      ? "r = 4 \u00b7 x* = 1.39 \u00b7 g'(x*) = \u22120.39 \u00b7 pulls inward"
+      : "r = 9 \u00b7 x* = 2.20 \u00b7 g'(x*) = \u22121.20 \u00b7 bounces outward into 2-cycle";
+  }
+
+  btn.addEventListener("click", function () {
+    mode = 1 - mode;
+    btn.setAttribute("aria-pressed", mode ? "true" : "false");
+    build(mode ? 9 : 4, mode ? 1.95 : 0.42);
+  });
+  build(4, 0.42);
+})();
+</script>
+</body>
+</html>

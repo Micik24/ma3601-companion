@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>02 · Master Equations · MA 3601</title>
+  <meta name="description" content="Independent exponential clocks, last-death harmonic scaling, state-chain master equations, stationary distributions, and ion-channel mean ODEs.">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ma3601-theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="../assets/a4-sheet.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-page="02 · Master Equations">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← MA 3601</a>
+    <nav class="topbar-nav" aria-label="Module">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet · Modules 01–08</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+  <header class="lesson-header">
+    <p class="kicker">Module 02 · Sheets 2.1–2.2, 4.1</p>
+    <h1>Populations &amp; Master Equations</h1>
+    <p class="lead">Track random counts across states by summing inflow arrows minus outflow arrows, then check where equilibrium stops moving.</p>
+  </header>
+
+  <!-- ==================== BEAT 01 ==================== -->
+  <section class="beat">
+    <p class="beat-head">01 · N Independent Clocks</p>
+    <p class="beat-say">When $N$ individuals each die independently at rate $\mu$, the number alive $Y_t$ drops rapidly at first and then stalls on the final two survivors. Waiting for the last death $D$ sums the mean waits $1/(N\mu) + \dots + 1/\mu = H_N/\mu$.</p>
+    <div class="beat-canvas">
+      <div class="beat-controls">
+        <button type="button" id="m2-b1-replay">Replay</button>
+      </div>
+      <p class="beat-readout" id="m2-b1-read">N = 20 · alive Y_t = 20 · mean last death H₂₀/μ ≈ 3.60/μ</p>
+      <svg id="svg-clocks" viewBox="0 0 360 195" role="img" aria-label="Twenty independent clocks disappearing alongside a step plot of survivors Y_t">
+        <!-- Left panel: 5x4 dot grid -->
+        <text x="64" y="20" text-anchor="middle" class="lbl">N = 20 clocks</text>
+        <g id="m2-b1-grid"></g>
+
+        <!-- Right panel: Y_t step curve -->
+        <line x1="154" y1="24" x2="154" y2="156" class="thin"/>
+        <line x1="154" y1="156" x2="344" y2="156" class="thin"/>
+        <text x="148" y="34" text-anchor="end">20</text>
+        <text x="148" y="95" text-anchor="end">10</text>
+        <text x="148" y="160" text-anchor="end">0</text>
+        <text x="154" y="172" text-anchor="middle">0</text>
+        <text x="234" y="172" text-anchor="middle">2/μ</text>
+        <text x="314" y="172" text-anchor="middle">4/μ</text>
+        <text x="346" y="160" class="lbl">t</text>
+        <text x="164" y="20" class="lbl">alive Y_t</text>
+
+        <!-- Expected mean curve 20 e^{-t} -->
+        <path id="m2-b1-mean" d="" class="dash"/>
+        <!-- Simulated step path -->
+        <path id="m2-b1-step" d="" class="ink"/>
+        <circle id="m2-b1-dot" cx="154" cy="30" r="4" class="sig-fill"/>
+        <text id="m2-b1-last" x="260" y="146" class="lbl">last 2 take most wait</text>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$Y_t \sim \mathrm{Bin}(N, e^{-\mu t}), \qquad P(D \le t) = (1 - e^{-\mu t})^N, \qquad E[D] = \frac{H_N}{\mu} \sim \frac{\ln N + \gamma_E}{\mu}$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 02 ==================== -->
+  <section class="beat">
+    <p class="beat-head">02 · Inflow Minus Outflow on a Chain</p>
+    <p class="beat-say">Let $p_k(t) = P(X_t = k)$ be the probability sitting on node $k$. Its rate of change $\dot p_k$ adds every arrow landing on $k$ and subtracts every arrow leaving $k$, with a solid wall stopping jumps past $0$.</p>
+    <div class="beat-canvas">
+      <div class="beat-controls">
+        <button type="button" id="m2-b2-toggle" aria-pressed="false">Focus interior k = 2</button>
+      </div>
+      <p class="beat-readout" id="m2-b2-read">Interior node k = 2 · two arrows in, two arrows out</p>
+      <svg id="svg-chain" viewBox="0 0 360 195" role="img" aria-label="State chain 0, 1, 2, 3, 4 with forward and backward transition arrows and boundary wall at 0">
+        <defs>
+          <marker id="arr-ink-2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="currentColor"/>
+          </marker>
+          <marker id="arr-sig-2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="var(--signal)"/>
+          </marker>
+        </defs>
+
+        <!-- Boundary wall at 0 -->
+        <line id="m2-b2-wall" x1="26" y1="54" x2="26" y2="140" class="ink" style="stroke-width:2.6"/>
+        <text x="26" y="156" text-anchor="middle" class="lbl">wall</text>
+
+        <!-- Forward top arcs (rightward) -->
+        <path id="m2-e-01" d="M68,82 Q92,56 114,82" class="thin" marker-end="url(#arr-ink-2)"/>
+        <path id="m2-e-12" d="M136,82 Q160,56 182,82" class="ink" marker-end="url(#arr-ink-2)"/>
+        <path id="m2-e-23" d="M204,82 Q228,56 250,82" class="sig" marker-end="url(#arr-sig-2)"/>
+        <path id="m2-e-34" d="M272,82 Q296,56 318,82" class="thin" marker-end="url(#arr-ink-2)"/>
+
+        <!-- Backward bottom arcs (leftward) -->
+        <path id="m2-e-10" d="M114,112 Q92,138 68,112" class="thin" marker-end="url(#arr-ink-2)"/>
+        <path id="m2-e-21" d="M182,112 Q160,138 136,112" class="sig" marker-end="url(#arr-sig-2)"/>
+        <path id="m2-e-32" d="M250,112 Q228,138 204,112" class="ink" marker-end="url(#arr-ink-2)"/>
+        <path id="m2-e-43" d="M318,112 Q296,138 272,112" class="thin" marker-end="url(#arr-ink-2)"/>
+
+        <!-- Nodes 0..4 -->
+        <circle id="m2-n-0" cx="56" cy="97" r="16" class="hollow"/>
+        <text x="56" y="101" text-anchor="middle" style="font-size:13px">0</text>
+        <circle id="m2-n-1" cx="124" cy="97" r="16" class="hollow"/>
+        <text x="124" y="101" text-anchor="middle" style="font-size:13px">1</text>
+        <circle id="m2-n-2" cx="192" cy="97" r="16" class="hollow" style="stroke:var(--signal);stroke-width:2.2"/>
+        <text x="192" y="101" text-anchor="middle" style="font-size:13px">2</text>
+        <circle id="m2-n-3" cx="260" cy="97" r="16" class="hollow"/>
+        <text x="260" y="101" text-anchor="middle" style="font-size:13px">3</text>
+        <circle id="m2-n-4" cx="328" cy="97" r="16" class="hollow"/>
+        <text x="328" y="101" text-anchor="middle" style="font-size:13px">4</text>
+
+        <!-- Dynamic labels -->
+        <text id="m2-lbl-in1" x="158" y="54" text-anchor="middle">+ in</text>
+        <text id="m2-lbl-in2" x="228" y="148" text-anchor="middle">+ in</text>
+        <text id="m2-lbl-out1" x="228" y="54" text-anchor="middle" fill="var(--signal)">− out</text>
+        <text id="m2-lbl-out2" x="158" y="148" text-anchor="middle" fill="var(--signal)">− out</text>
+        <text x="348" y="101" class="lbl">…</text>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$\dot p_k = \text{inflow to } k - \text{outflow from } k, \qquad \dot p = Q p, \qquad \sum_k Q_{kj} = 0$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 03 ==================== -->
+  <section class="beat">
+    <p class="beat-head">03 · Double Every Rate, Same Equilibrium</p>
+    <p class="beat-say">In an immigration–catastrophe chain, states climb one step at rate $\lambda$ and wipe back to $0$ at rate $\gamma$. Doubling both rates speeds up the jumps, yet the stationary distribution $p^*$ solving $Qp^* = 0$ does not budge.</p>
+    <div class="beat-canvas">
+      <div class="beat-controls">
+        <button type="button" id="m2-b3-toggle" aria-pressed="false">1× speed</button>
+      </div>
+      <p class="beat-readout" id="m2-b3-read">Rates λ, γ · stationary bars fixed by ratio λ/γ = 1.5</p>
+      <svg id="svg-immcat" viewBox="0 0 360 205" role="img" aria-label="Immigration-catastrophe state graph above stationary probability bars">
+        <defs>
+          <marker id="arr-ink-3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="currentColor"/>
+          </marker>
+        </defs>
+
+        <!-- Catastrophe arcs back to 0 -->
+        <path d="M124,78 Q90,104 60,78" class="thin" marker-end="url(#arr-ink-3)"/>
+        <path d="M192,78 Q124,114 58,80" class="thin" marker-end="url(#arr-ink-3)"/>
+        <path d="M260,78 Q158,124 56,80" class="thin" marker-end="url(#arr-ink-3)"/>
+        <path d="M328,78 Q192,132 54,80" class="thin" marker-end="url(#arr-ink-3)"/>
+        <text id="m2-b3-g" x="192" y="106" text-anchor="middle">γ</text>
+
+        <!-- Forward immigration arrows -->
+        <line x1="70" y1="64" x2="106" y2="64" class="ink" marker-end="url(#arr-ink-3)"/>
+        <line x1="138" y1="64" x2="174" y2="64" class="ink" marker-end="url(#arr-ink-3)"/>
+        <line x1="206" y1="64" x2="242" y2="64" class="ink" marker-end="url(#arr-ink-3)"/>
+        <line x1="274" y1="64" x2="310" y2="64" class="ink" marker-end="url(#arr-ink-3)"/>
+        <text id="m2-b3-l1" x="90" y="54" text-anchor="middle">λ</text>
+        <text id="m2-b3-l2" x="158" y="54" text-anchor="middle">λ</text>
+        <text id="m2-b3-l3" x="226" y="54" text-anchor="middle">λ</text>
+        <text id="m2-b3-l4" x="294" y="54" text-anchor="middle">λ</text>
+
+        <!-- Nodes 0..4 -->
+        <circle cx="56" cy="64" r="13" class="hollow"/>
+        <text x="56" y="68" text-anchor="middle">0</text>
+        <circle cx="124" cy="64" r="13" class="hollow"/>
+        <text x="124" y="68" text-anchor="middle">1</text>
+        <circle cx="192" cy="64" r="13" class="hollow"/>
+        <text x="192" y="68" text-anchor="middle">2</text>
+        <circle cx="260" cy="64" r="13" class="hollow"/>
+        <text x="260" y="68" text-anchor="middle">3</text>
+        <circle cx="328" cy="64" r="13" class="hollow"/>
+        <text x="328" y="68" text-anchor="middle">4</text>
+
+        <!-- Moving active walker -->
+        <circle id="m2-b3-dot" cx="56" cy="64" r="4" class="sig-fill"/>
+
+        <!-- Stationary bar chart (p0=0.40, p1=0.24, p2=0.144, p3=0.086, p4=0.052) -->
+        <line x1="34" y1="186" x2="346" y2="186" class="thin"/>
+        <rect x="44" y="138" width="24" height="48" class="dash"/>
+        <rect x="112" y="157" width="24" height="29" class="dash"/>
+        <rect x="180" y="169" width="24" height="17" class="dash"/>
+        <rect x="248" y="176" width="24" height="10" class="dash"/>
+        <rect x="316" y="180" width="24" height="6" class="dash"/>
+        <text x="56" y="198" text-anchor="middle">p₀*</text>
+        <text x="124" y="198" text-anchor="middle">p₁*</text>
+        <text x="192" y="198" text-anchor="middle">p₂*</text>
+        <text x="260" y="198" text-anchor="middle">p₃*</text>
+        <text x="328" y="198" text-anchor="middle">p₄*</text>
+        <text x="344" y="152" text-anchor="end" class="lbl">p* unchanged</text>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$2Q p^* = 0 \iff Q p^* = 0, \qquad p_n^* = \frac{\gamma}{\lambda+\gamma}\left(\frac{\lambda}{\lambda+\gamma}\right)^n$$
+    </div>
+  </section>
+
+  <!-- ==================== WORKED WALKTHROUGH ==================== -->
+  <h2>Worked Walkthrough · Boundary First, Column Sum Zero</h2>
+  <p>Read a tiny two-state channel $0 \leftrightarrow 1$ with opening rate $\nu$ and closing rate $\mu$ straight off Beat 02.</p>
+  <ol class="steps">
+    <li>
+      <span class="sn">1</span>
+      <div>
+        $p_0' = -\nu p_0 + \mu p_1$
+        <span class="why">Node 0 loses to 1 at $\nu$ and gains from 1 at $\mu$.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">2</span>
+      <div>
+        $p_1' = \nu p_0 - \mu p_1$
+        <span class="why">Node 1 gains from 0 at $\nu$ and loses to 0 at $\mu$.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">3</span>
+      <div>
+        $p_0' + p_1' = (-\nu + \nu)p_0 + (\mu - \mu)p_1 = 0$
+        <span class="why">Every column of $Q$ sums to zero, preserving total mass.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">4</span>
+      <div>
+        $0 = -\nu p_0^* + \mu p_1^* \implies p_1^* = \dfrac{\nu}{\mu} p_0^*$
+        <span class="why">At equilibrium, inflow equals outflow across the arrow pair.</span>
+      </div>
+    </li>
+    <li>
+      <span class="sn">5</span>
+      <div>
+        $p_0^* + p_1^* = 1 \implies p_0^* = \dfrac{\mu}{\nu+\mu}, \quad p_1^* = \dfrac{\nu}{\nu+\mu}$
+        <span class="why">Normalize to $1$; only the rate ratio $\nu/\mu$ matters.</span>
+      </div>
+    </li>
+  </ol>
+
+  <!-- ==================== EXERCISES ==================== -->
+  <h2>Sheet Exercises</h2>
+
+  <!-- Sheet 2 Ex. 1 -->
+  <section class="exercise" id="ex-s2-1">
+    <p class="ex-label">Sheet 2 · Exercise 1 · A4 [02.2]</p>
+    <h3 class="ex-title">Time of the Last Death</h3>
+    <p>An ensemble starts with $N$ living individuals at $t = 0$. The number alive at time $t > 0$ is $Y_t \sim \mathrm{Bin}(N, e^{-\mu t})$. Let $D$ be the random time when the last individual dies.</p>
+
+    <div class="subpart">
+      <p class="subpart-head">(a) Distribution function $P(D \le t)$</p>
+      <p>Find the probability that all $N$ individuals are already dead by time $t$.</p>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(b) Expected last-death time $E[D]$ and scaling with $N$</p>
+      <p>Compute $E[D]$ explicitly and state how it scales for large $N$.</p>
+      <div class="num-check" data-item="s2-ex1-ed"
+           data-accept="11/6|1.83|1.833|1.8333"
+           data-ok="Correct: H₃/1 = 1 + 1/2 + 1/3 = 11/6 ≈ 1.833."
+           data-traps='{"3":"That adds $1/\\mu$ three times. While 3 clocks run, the first dies in $1/3$, the second in $1/2$, and the last in $1$.","0.33":"That is $1/(3\\mu)$, the mean of the first death, not the last death.","1/3":"That is the first death time $1/(N\\mu)$. Sum $1/3 + 1/2 + 1 = 11/6$ for the last death.","1.1":"$\\ln 3 \\approx 1.10$ is missing $\\gamma_E$ and is only an asymptotic approximation; compute the exact sum $1 + 1/2 + 1/3$."}'
+           data-wrong="Use $E[D] = H_N/\\mu = (1 + 1/2 + 1/3)/1$.">
+        <p class="num-prompt">Commit exact $E[D]$ for $N = 3$ and $\mu = 1$:</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="e.g. 11/6 or 1.83" aria-label="Expected last death time for N=3, mu=1">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · Which A4 box?</summary>
+        <p>Use <strong>[02.2]</strong> and <strong>[01.3]</strong>: $P(D \le t) = (1 - e^{-\mu t})^N$ and $E[D] = \int_0^\infty P(D > t)\,dt$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · The move</summary>
+        <p>Use $\{D \le t\} = \{Y_t = 0\}$. For $E[D] = \int_0^\infty (1 - (1 - e^{-\mu t})^N)\,dt$, substitute $u = 1 - e^{-\mu t}$ and expand $\frac{1 - u^N}{1 - u} = \sum_{k=0}^{N-1} u^k$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <p>(a) Everyone is dead by time $t$ precisely when $Y_t = 0$:</p>
+        $$P(D \le t) = P(Y_t = 0) = \binom{N}{0}(e^{-\mu t})^0 (1 - e^{-\mu t})^N = (1 - e^{-\mu t})^N.$$
+        <p>(b) Using $E[D] = \int_0^\infty P(D > t)\,dt$ with the substitution $u = 1 - e^{-\mu t}$ so $dt = \frac{du}{\mu(1-u)}$:</p>
+        $$E[D] = \int_0^\infty \bigl(1 - (1 - e^{-\mu t})^N\bigr)\,dt = \frac{1}{\mu}\int_0^1 \frac{1 - u^N}{1 - u}\,du = \frac{1}{\mu}\int_0^1 \sum_{k=0}^{N-1} u^k\,du = \frac{1}{\mu}\sum_{k=1}^N \frac{1}{k} = \frac{H_N}{\mu}.$$
+        <p>For large $N$, $H_N = \ln N + \gamma_E + O(1/N)$, so $E[D] \sim \frac{\ln N + \gamma_E}{\mu}$ grows only logarithmically in $N$.</p>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s2-1">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s2-1" hidden>Exercise: Sheet 2 Ex. 1 (Last death time D of N independent clocks).
+Y_t ~ Bin(N, exp(-mu*t)).
+Subparts:
+(a) P(D <= t) = P(Y_t = 0) = (1 - exp(-mu*t))^N.
+(b) E[D] = H_N / mu via u = 1 - exp(-mu*t) or competing clocks; scales as (ln N + gamma_E)/mu.
+Numeric check: N=3, mu=1 -> 11/6 ≈ 1.833. A4 box: [02.2].</pre>
+  </section>
+
+  <!-- Sheet 2 Ex. 2 -->
+  <section class="exercise" id="ex-s2-2">
+    <p class="ex-label">Sheet 2 · Exercise 2 · A4 [02.3]–[02.4]</p>
+    <h3 class="ex-title">Immigration–Catastrophe Process</h3>
+    <p>Individuals immigrate one by one at constant rate $\lambda > 0$ with no births or natural deaths. At constant rate $\gamma > 0$, independent of population size, a predator arrives and wipes the entire population down to $0$, after which immigration resumes.</p>
+
+    <div class="subpart">
+      <p class="subpart-head">(a) Master equations for $p_n(t) = P(Z_t = n)$</p>
+      <p>Write the ODE for $p_0(t)$ and for $p_n(t)$ with $n \ge 1$.</p>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(b) Stationary distribution $p_n^*$ and mean $E[Z^*]$</p>
+      <p>Solve $p_n' = 0$ to find $p_n^*$. Test your formulas at $\lambda = 6$ and $\gamma = 2$.</p>
+      <div class="num-check" data-item="s2-ex2-p0"
+           data-accept="0.25|1/4"
+           data-ok="Correct: p₀* = γ / (λ + γ) = 2 / 8 = 0.25."
+           data-traps='{"0.75":"You put $\\lambda$ on top instead of $\\gamma$. Use $p_0^* = \\gamma/(\\lambda+\\gamma)$.","3/4":"Swap numerator: $p_0^* = \\gamma/(\\lambda+\\gamma) = 2/8 = 0.25$."}'
+           data-wrong="Set $p_0&#39; = 0$ in $p_0&#39; = \\gamma - (\\lambda+\\gamma)p_0$ with $\\lambda = 6, \\gamma = 2$.">
+        <p class="num-prompt">Commit $p_0^*$ when $\lambda = 6$ and $\gamma = 2$:</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="e.g. 0.25 or 1/4" aria-label="Stationary probability p0">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+      <div class="num-check" data-item="s2-ex2-mean"
+           data-accept="3"
+           data-ok="Correct: E[Z*] = λ/γ = 6/2 = 3."
+           data-traps='{"4":"For a geometric distribution starting at $n = 0$, the mean is $q/(1-q) = \\lambda/\\gamma = 3$, not $1/(1-q) = 4$.","0.33":"You flipped the ratio to $\\gamma/\\lambda$. Mean size grows with $\\lambda$: $E[Z^*] = \\lambda/\\gamma = 3$.","1/3":"Flip the ratio: $E[Z^*] = \\lambda/\\gamma = 3$."}'
+           data-wrong="For $p_n^* = (1-q)q^n$ on $n \\ge 0$ with $q = \\lambda/(\\lambda+\\gamma)$, the mean is $q/(1-q) = \\lambda/\\gamma$.">
+        <p class="num-prompt">Commit the stationary mean $E[Z^*]$ when $\lambda = 6$ and $\gamma = 2$:</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="integer" aria-label="Stationary mean E[Z*]">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(c) Identifiability of $(\lambda, \gamma)$</p>
+      <p>Can you recover both $\lambda$ and $\gamma$ from the stationary distribution alone?</p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · Which A4 box?</summary>
+        <p>Use <strong>[02.3]</strong> and <strong>[02.4]</strong>: separate $n = 0$ from $n \ge 1$, then test rescaling $(\lambda, \gamma) \mapsto (c\lambda, c\gamma)$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · The move</summary>
+        <p>Every state $k \ge 1$ feeds into $0$ at rate $\gamma$, so inflow to $0$ is $\gamma \sum_{k=1}^\infty p_k = \gamma(1 - p_0)$. Solve $p_0^*$ first, then step $p_n^* = \frac{\lambda}{\lambda+\gamma} p_{n-1}^*$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <p>(a) Master equations:</p>
+        $$p_0' = -\lambda p_0 + \gamma\sum_{k=1}^{\infty} p_k = \gamma - (\lambda + \gamma)p_0,$$
+        $$p_n' = \lambda p_{n-1} - (\lambda + \gamma)p_n, \qquad n \ge 1.$$
+        <p>(b) Setting $p_0' = 0$ yields $p_0^* = \frac{\gamma}{\lambda+\gamma}$. Setting $p_n' = 0$ yields $p_n^* = \frac{\lambda}{\lambda+\gamma} p_{n-1}^*$, so by induction</p>
+        $$p_n^* = \frac{\gamma}{\lambda+\gamma}\left(\frac{\lambda}{\lambda+\gamma}\right)^n, \qquad n = 0, 1, 2, \dots$$
+        <p>This is geometric on $\mathbb N_0$ with $q = \frac{\lambda}{\lambda+\gamma}$ and mean $E[Z^*] = \frac{q}{1-q} = \frac{\lambda}{\gamma}$. For $\lambda = 6, \gamma = 2$: $p_0^* = 0.25$ and $E[Z^*] = 3$.</p>
+        <p>(c) No. Writing $\rho = \lambda/\gamma$ gives $p_n^* = \frac{1}{1+\rho}\left(\frac{\rho}{1+\rho}\right)^n$, which depends only on the ratio $\lambda/\gamma$. Scaling both rates by any $c > 0$ leaves $p^*$ unchanged.</p>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s2-2">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s2-2" hidden>Exercise: Sheet 2 Ex. 2 (Immigration-catastrophe process, rates lambda and gamma).
+Subparts:
+(a) Master eqs: p0' = -lambda*p0 + gamma*(1 - p0); pn' = lambda*p_{n-1} - (lambda+gamma)*p_n for n >= 1.
+(b) Stationary solution p_n^* = [gamma/(lambda+gamma)] * [lambda/(lambda+gamma)]^n; mean E[Z^*] = lambda/gamma.
+    Numeric check for lambda=6, gamma=2: p0^* = 0.25, E[Z^*] = 3.
+(c) Identifiability: only the ratio lambda/gamma is identifiable from p^*.
+A4 boxes: [02.3], [02.4].</pre>
+  </section>
+
+  <!-- Sheet 4 Ex. 1 -->
+  <section class="exercise" id="ex-s4-1">
+    <p class="ex-label">Sheet 4 · Exercise 1 · A4 [02.1], [02.3]</p>
+    <h3 class="ex-title">$N$ Independent Ion Channels</h3>
+    <p>Consider $N$ independent ion channels, where $N$ is finite. Each channel switches between open and closed: a closed channel opens at constant rate $\nu$, and an open channel closes at constant rate $\mu$.</p>
+
+    <div class="subpart">
+      <p class="subpart-head">(a) State space and transition rates</p>
+      <p>Describe the state $X_t$ and the jump rates $k \to k+1$ and $k \to k-1$.</p>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(b) Assemble the master equation for $p_k(t) = P(X_t = k)$</p>
+      <div class="tile-check" data-item="s4-ex1-master"
+           data-ok="Exact. Watch those shifted inflow counts: k+1 open channels can close into k, and N−(k−1) closed channels can open into k."
+           data-wrong="Check the shifted index on each inflow term: the jump starts at k+1 or k−1, not at k.">
+        <p class="num-prompt">Assemble $p_k'$ with boundary convention $p_{-1} = p_{N+1} = 0$:</p>
+        <div class="tile-eq">
+          <span>$p_k' = -\bigl((N-k)\nu + \mu k\bigr)p_k +$</span>
+          <button type="button" class="tile-slot" data-group="in" data-want="close-in">___</button>
+          <span>$+$</span>
+          <button type="button" class="tile-slot" data-group="in" data-want="open-in">___</button>
+        </div>
+        <div class="tile-bank">
+          <button type="button" class="tile-chip" data-chip="close-in">$\mu(k+1)p_{k+1}$</button>
+          <button type="button" class="tile-chip" data-chip="open-in">$\nu\bigl(N-(k-1)\bigr)p_{k-1}$</button>
+          <button type="button" class="tile-chip" data-chip="bad-close">$\mu k\,p_{k+1}$</button>
+          <button type="button" class="tile-chip" data-chip="bad-open">$\nu(N-k)p_{k-1}$</button>
+        </div>
+        <div class="tile-actions">
+          <button type="button" class="text-btn" data-tile-check>Check</button>
+          <button type="button" class="text-btn" data-tile-reset>Reset</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="subpart">
+      <p class="subpart-head">(c) ODE for the expected number of open channels $E[X_t]$</p>
+      <p>Derive $\frac{d}{dt}E[X_t]$ from the master equation, then find the steady-state mean for $N = 10$, $\nu = 2$, $\mu = 3$.</p>
+      <div class="num-check" data-item="s4-ex1-mean"
+           data-accept="4"
+           data-ok="Correct: E[X*] = N ν / (ν + μ) = 10 · 2 / 5 = 4 open channels."
+           data-traps='{"6":"That is the steady-state number of closed channels $N\\mu/(\\nu+\\mu)$. Open channels use $\\nu$ on top.","6.67":"You wrote $N\\nu/\\mu$ and dropped $\\nu$ from the denominator. Solve $\\nu(N - m) - \\mu m = 0$.","20/3":"Solve $\\nu(N - m) = \\mu m \\implies m = N\\nu/(\\nu+\\mu) = 4$."}'
+           data-wrong="Set $\\frac{d}{dt}E[X_t] = \\nu(N - E[X_t]) - \\mu E[X_t] = 0$ and solve for $E[X^*]$.">
+        <p class="num-prompt">Commit the steady-state mean $E[X^*]$ for $N = 10$, $\nu = 2$, $\mu = 3$:</p>
+        <div class="num-row">
+          <input type="text" inputmode="decimal" placeholder="integer" aria-label="Steady state mean open channels">
+          <button type="button">Check</button>
+        </div>
+        <p class="num-fb" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · Which A4 box?</summary>
+        <p>Use <strong>[02.1]</strong> for competing channels and <strong>[02.3]</strong> for the master equation, then multiply by $k$ and sum from $0$ to $N$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · The move</summary>
+        <p>In state $k$, $N - k$ closed channels compete to open at rate $(N - k)\nu$, and $k$ open channels compete to close at rate $k\mu$. In $\sum k p_k'$, re-index $j = k + 1$ in the closing sum and $j = k - 1$ in the opening sum so every $k^2$ term cancels.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full solution</summary>
+        <p>(a) State $X_t \in \{0, 1, \dots, N\}$ counts open channels. From state $k$: jump $k \to k + 1$ at rate $(N - k)\nu$, and jump $k \to k - 1$ at rate $k\mu$.</p>
+        <p>(b) With $p_{-1} = p_{N+1} = 0$, the master equation for $k = 0, \dots, N$ is</p>
+        $$p_k' = -\bigl((N-k)\nu + \mu k\bigr)p_k + \mu(k+1)p_{k+1} + \nu\bigl(N - (k-1)\bigr)p_{k-1}.$$
+        <p>(c) Differentiate $E[X_t] = \sum_{k=0}^N k\,p_k(t)$ and shift indices in the two inflow sums:</p>
+        $$\sum_{k=0}^N k\,\mu(k+1)p_{k+1} = \sum_{j=1}^N (j-1)\mu j\,p_j, \qquad \sum_{k=0}^N k\,\nu(N-k+1)p_{k-1} = \sum_{j=0}^{N-1} (j+1)\nu(N-j)p_j.$$
+        <p>Adding the outflow $-\sum_{k=0}^N k\bigl(\nu(N-k) + \mu k\bigr)p_k$ cancels all $k^2$ terms and leaves</p>
+        $$\frac{d}{dt}E[X_t] = \nu\bigl(N - E[X_t]\bigr) - \mu E[X_t].$$
+        <p>Setting the right-hand side to $0$ yields $E[X^*] = N\frac{\nu}{\nu+\mu}$. For $N = 10, \nu = 2, \mu = 3$, $E[X^*] = 4$.</p>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s4-1">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s4-1" hidden>Exercise: Sheet 4 Ex. 1 (N independent ion channels, opening rate nu, closing rate mu).
+Subparts:
+(a) State X_t in {0..N}, jumps k -> k+1 at rate (N-k)*nu and k -> k-1 at rate k*mu.
+(b) Master eq with p_{-1}=p_{N+1}=0: p_k' = -((N-k)*nu + mu*k)*p_k + mu*(k+1)*p_{k+1} + nu*(N-(k-1))*p_{k-1}.
+(c) Mean ODE: d/dt E[X_t] = nu*(N - E[X_t]) - mu*E[X_t]. Steady-state mean for N=10, nu=2, mu=3 is 4.
+A4 boxes: [02.1], [02.3].</pre>
+  </section>
+
+  <!-- ==================== RED-PEN BUG-HUNT ==================== -->
+  <section class="bughunt" data-item="m02-bughunt-boundary">
+    <p class="ex-label">Red-Pen Bug-Hunt · Tap the broken line</p>
+    <h3 class="ex-title">Spot the Master-Equation Error</h3>
+    <p>An exam script sets up the immigration–catastrophe process from Sheet 2 Ex. 2. Tap the first wrong line.</p>
+    <ul class="bh-lines">
+      <li>
+        <button type="button" class="bh-line" data-why="Line 1 is valid: for n ≥ 1, inflow is λ p_{n−1} and outflow is λ p_n plus catastrophe γ p_n.">
+          <span class="ln">1</span>
+          <span>For $n \ge 1$, write $p_n' = \lambda p_{n-1} - (\lambda + \gamma)p_n$.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bh-line" data-bug data-why="Boundary state 0 receives catastrophe inflow from every state $k \ge 1$, so the missing term is $+\gamma \sum_{k=1}^\infty p_k = \gamma(1 - p_0)$. Without it, column sums fail to vanish and $p_0^*$ collapses to $0$.">
+          <span class="ln">2</span>
+          <span>At the boundary $n = 0$, no state lies below $0$, so write $p_0' = -\lambda p_0$.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bh-line" data-why="Line 3 follows cleanly from the interior equation in Line 1.">
+          <span class="ln">3</span>
+          <span>At equilibrium, $p_n^* = \frac{\lambda}{\lambda+\gamma} p_{n-1}^*$ for every $n \ge 1$.</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="bh-line" data-why="Line 4 is true: equilibrium only fixes the ratio λ/γ.">
+          <span class="ln">4</span>
+          <span>Because scaling $(\lambda, \gamma) \mapsto (c\lambda, c\gamma)$ leaves $Q p^* = 0$ unchanged, stationary data fixes only $\lambda/\gamma$.</span>
+        </button>
+      </li>
+    </ul>
+    <p class="bh-fb" hidden aria-live="polite"></p>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <div class="ai-copy-bar">
+    <button type="button" class="text-btn" data-lesson-read="m02">Mark done</button>
+    <button type="button" class="text-btn" data-copy-weak="02 · Master Equations">Copy weak spots for AI Examiner</button>
+    <span data-weak-status></span>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Modules">
+    <a href="01-buckets-lifetimes.html"><small>Previous</small>← 01 · Buckets, Lifetimes &amp; Data</a>
+    <a class="next" href="03-fokker-planck.html"><small>Next</small>03 · Fokker–Planck →</a>
+  </nav>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Beat 01: N=20 independent clocks + step plot + Replay */
+  var gridEl = document.getElementById("m2-b1-grid");
+  var stepEl = document.getElementById("m2-b1-step");
+  var meanEl = document.getElementById("m2-b1-mean");
+  var dotEl = document.getElementById("m2-b1-dot");
+  var readEl = document.getElementById("m2-b1-read");
+  var replayBtn = document.getElementById("m2-b1-replay");
+  var rafId = null;
+
+  (function drawMean() {
+    var d = [];
+    for (var i = 0; i <= 45; i++) {
+      var t = i * 4.5 / 45, x = 154 + t * 40, y = 156 - Math.exp(-t) * 126;
+      d.push((i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1));
+    }
+    meanEl.setAttribute("d", d.join(" "));
+  })();
+
+  function runClocks(seedTimes) {
+    if (rafId) cancelAnimationFrame(rafId);
+    var N = 20, times = seedTimes || [];
+    if (!seedTimes) {
+      for (var i = 0; i < N; i++) times.push(-Math.log(1 - Math.random()));
+    }
+    var sorted = times.slice().sort(function (a, b) { return a - b; });
+    var maxT = Math.max(4.5, sorted[N - 1] + 0.15);
+    var tNow = 0;
+
+    function render(t) {
+      var alive = 0, dots = "";
+      for (var i = 0; i < N; i++) {
+        var cx = 24 + (i % 5) * 20, cy = 44 + Math.floor(i / 5) * 28;
+        var isAlive = times[i] > t;
+        if (isAlive) alive++;
+        var isLast = isAlive && times[i] === sorted[N - 1];
+        dots += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (isAlive ? 5 : 2.5) + '" class="' + (isLast ? "sig-fill" : (isAlive ? "ink-fill" : "thin")) + '"/>';
+      }
+      gridEl.innerHTML = dots;
+      var sx = function (u) { return 154 + Math.min(u, 4.5) * 40; };
+      var sy = function (k) { return 156 - (k / N) * 126; };
+      var d = ["M" + sx(0) + "," + sy(N)], cur = N;
+      for (var j = 0; j < N && sorted[j] <= t; j++) {
+        d.push("L" + sx(sorted[j]).toFixed(1) + "," + sy(cur).toFixed(1));
+        cur--;
+        d.push("L" + sx(sorted[j]).toFixed(1) + "," + sy(cur).toFixed(1));
+      }
+      d.push("L" + sx(t).toFixed(1) + "," + sy(cur).toFixed(1));
+      stepEl.setAttribute("d", d.join(" "));
+      dotEl.setAttribute("cx", sx(t).toFixed(1));
+      dotEl.setAttribute("cy", sy(cur).toFixed(1));
+      readEl.textContent = "N = 20 · alive Y_t = " + alive + " · last death D = " + sorted[N - 1].toFixed(2) + "/μ";
+    }
+    (function tick() {
+      tNow += 0.045;
+      render(tNow);
+      if (tNow < Math.min(maxT, 4.5)) rafId = requestAnimationFrame(tick);
+    })();
+  }
+  replayBtn.addEventListener("click", function () { runClocks(null); });
+  runClocks([0.53,1.72,0.16,2.35,0.29,0.97,0.04,1.28,0.44,0.74,1.12,0.22,3.78,0.38,1.49,0.61,2.95,0.11,0.85,1.98]);
+
+  /* Beat 02: Interior k=2 vs Boundary k=0 toggle */
+  var b2Btn = document.getElementById("m2-b2-toggle");
+  var b2Read = document.getElementById("m2-b2-read");
+  var b2AtZero = false;
+  function setEdge(id, cls, sig) {
+    var el = document.getElementById(id);
+    el.setAttribute("class", cls);
+    el.setAttribute("marker-end", sig ? "url(#arr-sig-2)" : "url(#arr-ink-2)");
+  }
+  b2Btn.addEventListener("click", function () {
+    b2AtZero = !b2AtZero;
+    b2Btn.textContent = b2AtZero ? "Focus boundary k = 0" : "Focus interior k = 2";
+    b2Btn.setAttribute("aria-pressed", String(b2AtZero));
+    document.getElementById("m2-n-2").style.stroke = b2AtZero ? "" : "var(--signal)";
+    document.getElementById("m2-n-2").style.strokeWidth = b2AtZero ? "" : "2.2";
+    document.getElementById("m2-n-0").style.stroke = b2AtZero ? "var(--signal)" : "";
+    document.getElementById("m2-n-0").style.strokeWidth = b2AtZero ? "2.2" : "";
+    document.getElementById("m2-b2-wall").style.stroke = b2AtZero ? "var(--signal)" : "";
+    setEdge("m2-e-01", b2AtZero ? "sig" : "thin", b2AtZero);
+    setEdge("m2-e-10", b2AtZero ? "ink" : "thin", false);
+    setEdge("m2-e-12", b2AtZero ? "thin" : "ink", false);
+    setEdge("m2-e-23", b2AtZero ? "thin" : "sig", !b2AtZero);
+    setEdge("m2-e-21", b2AtZero ? "thin" : "sig", !b2AtZero);
+    setEdge("m2-e-32", b2AtZero ? "thin" : "ink", false);
+    var in1 = document.getElementById("m2-lbl-in1"), in2 = document.getElementById("m2-lbl-in2");
+    var o1 = document.getElementById("m2-lbl-out1"), o2 = document.getElementById("m2-lbl-out2");
+    in1.setAttribute("x", b2AtZero ? "90" : "158"); in1.setAttribute("y", b2AtZero ? "148" : "54");
+    in2.setAttribute("display", b2AtZero ? "none" : "");
+    o1.setAttribute("x", b2AtZero ? "90" : "228"); o1.setAttribute("y", "54");
+    o2.setAttribute("display", b2AtZero ? "none" : "");
+    b2Read.textContent = b2AtZero
+      ? "Boundary node k = 0 · wall stops −1 · one arrow in, one arrow out"
+      : "Interior node k = 2 · two arrows in, two arrows out";
+  });
+
+  /* Beat 03: Immigration-catastrophe 1x / 2x speed toggle */
+  var b3Btn = document.getElementById("m2-b3-toggle");
+  var b3Read = document.getElementById("m2-b3-read");
+  var b3Dot = document.getElementById("m2-b3-dot");
+  var fast = false, state = 0, acc = 0;
+  var xs = [56, 124, 192, 260, 328];
+  b3Btn.addEventListener("click", function () {
+    fast = !fast;
+    b3Btn.textContent = fast ? "2× speed" : "1× speed";
+    b3Btn.setAttribute("aria-pressed", String(fast));
+    var lTxt = fast ? "2λ" : "λ", gTxt = fast ? "2γ" : "γ";
+    ["m2-b3-l1","m2-b3-l2","m2-b3-l3","m2-b3-l4"].forEach(function (id) {
+      document.getElementById(id).textContent = lTxt;
+    });
+    document.getElementById("m2-b3-g").textContent = gTxt;
+    b3Read.textContent = fast
+      ? "Rates 2λ, 2γ · jumps run 2× faster · stationary p* identical"
+      : "Rates λ, γ · stationary bars fixed by ratio λ/γ = 1.5";
+  });
+  (function loopB3() {
+    acc += fast ? 0.04 : 0.02;
+    if (acc >= 1) {
+      acc = 0;
+      state = (state > 0 && (state === 4 || Math.random() < 0.4)) ? 0 : state + 1;
+      b3Dot.setAttribute("cx", xs[state]);
+    }
+    requestAnimationFrame(loopB3);
+  })();
+})();
+</script>
+</body>
+</html>

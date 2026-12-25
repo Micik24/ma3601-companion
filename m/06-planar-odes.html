@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>06 · 2D Phase Planes &amp; Dulac · MA 3601</title>
+  <meta name="description" content="Trace-determinant linear zoo, SIR nullclines, Bendixson-Dulac, Hepatitis C viral decay, and asymptotically autonomous reduction for MA 3601.">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ma3601-theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="../assets/a4-sheet.js"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-page="06 · 2D Phase Planes &amp; Dulac">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">&larr; MA 3601</a>
+    <nav class="topbar-nav" aria-label="Site">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">&#9680;</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+  <header class="lesson-header">
+    <p class="kicker">Module 06 · Sheets 6.1–6.2, 6.5, 7.1–7.2</p>
+    <h1>2D Phase Planes &amp; Ruling Out Loops</h1>
+    <p class="lead">Read every planar linear portrait from trace and determinant, slice nonlinear planes with nullclines, kill periodic orbits via Bendixson–Dulac, and drop decaying dimensions.</p>
+  </header>
+
+  <!-- ==================== BEAT 01 ==================== -->
+  <section class="beat">
+    <div class="beat-head">01 · The Linear Zoo in One Map</div>
+    <p class="beat-say">Trace $\tau$ and determinant $\Delta$ sort every 2D linear equilibrium on one chart. Below the horizontal axis sits a saddle; above it, the parabola $\tau^2 = 4\Delta$ separates straight nodes from spirals.</p>
+    <div class="beat-canvas">
+      <svg viewBox="0 0 360 215" role="img" aria-label="Trace-determinant classification plane showing saddle, stable node, stable spiral, center, unstable spiral, and unstable node with miniature phase portraits">
+        <defs>
+          <marker id="z-arr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4.5" markerHeight="4.5" orient="auto">
+            <path d="M0,1 L5,3 L0,5 Z" class="ink-fill"/>
+          </marker>
+        </defs>
+        <!-- Axes -->
+        <line class="ink" x1="16" y1="146" x2="344" y2="146"/>
+        <line class="ink" x1="180" y1="206" x2="180" y2="12"/>
+        <text x="346" y="149">&tau;</text>
+        <text x="186" y="17">&Delta;</text>
+        <!-- Parabola Delta = tau^2 / 4 -->
+        <path class="dash" d="M 38,32 Q 180,260 322,32"/>
+        <text x="322" y="26" text-anchor="end">&tau;&sup2; = 4&Delta;</text>
+        <!-- Center highlight on positive Delta axis -->
+        <line class="sig" x1="180" y1="24" x2="180" y2="146" opacity="0.35"/>
+        <circle class="ink" cx="180" cy="48" r="7"/>
+        <circle class="ink" cx="180" cy="48" r="13"/>
+        <circle class="sig-fill" cx="180" cy="48" r="2.2"/>
+        <text x="180" y="72" text-anchor="middle">center</text>
+        <!-- Stable spiral (upper-left inside parabola) -->
+        <g transform="translate(122,68)">
+          <path class="ink" d="M 15,-2 C 15,-14 -14,-14 -14,2 C -14,13 10,13 9,1 C 8,-6 -5,-6 -4,1" marker-end="url(#z-arr)"/>
+          <circle class="ink-fill" cx="0" cy="0" r="1.8"/>
+        </g>
+        <text class="lbl" x="122" y="96" text-anchor="middle">stable spiral</text>
+        <!-- Unstable spiral (upper-right inside parabola) -->
+        <g transform="translate(238,68)">
+          <path class="ink" d="M -3,1 C -4,-5 6,-5 6,2 C 6,11 -11,11 -12,-1 C -13,-13 13,-14 15,-1" marker-end="url(#z-arr)"/>
+          <circle class="hollow" cx="0" cy="0" r="2"/>
+        </g>
+        <text class="lbl" x="238" y="96" text-anchor="middle">unstable spiral</text>
+        <!-- Stable node (upper-left below parabola) -->
+        <g transform="translate(64,116)">
+          <line class="ink" x1="-18" y1="0" x2="-4" y2="0" marker-end="url(#z-arr)"/>
+          <line class="ink" x1="18" y1="0" x2="4" y2="0" marker-end="url(#z-arr)"/>
+          <path class="ink" d="M -14,-13 Q -3,-10 -2,-3" marker-end="url(#z-arr)"/>
+          <path class="ink" d="M 14,13 Q 3,10 2,3" marker-end="url(#z-arr)"/>
+          <circle class="ink-fill" cx="0" cy="0" r="2"/>
+        </g>
+        <text class="lbl" x="64" y="139" text-anchor="middle">stable node</text>
+        <!-- Unstable node (upper-right below parabola) -->
+        <g transform="translate(296,116)">
+          <line class="ink" x1="-4" y1="0" x2="-18" y2="0" marker-end="url(#z-arr)"/>
+          <line class="ink" x1="4" y1="0" x2="18" y2="0" marker-end="url(#z-arr)"/>
+          <path class="ink" d="M -2,-3 Q -3,-10 -14,-13" marker-end="url(#z-arr)"/>
+          <path class="ink" d="M 2,3 Q 3,10 14,13" marker-end="url(#z-arr)"/>
+          <circle class="hollow" cx="0" cy="0" r="2"/>
+        </g>
+        <text class="lbl" x="296" y="139" text-anchor="middle">unstable node</text>
+        <!-- Saddle (bottom half Delta < 0) -->
+        <g transform="translate(180,178)">
+          <line class="ink" x1="-22" y1="0" x2="-5" y2="0" marker-end="url(#z-arr)"/>
+          <line class="ink" x1="22" y1="0" x2="5" y2="0" marker-end="url(#z-arr)"/>
+          <line class="ink" x1="0" y1="-4" x2="0" y2="-18" marker-end="url(#z-arr)"/>
+          <line class="ink" x1="0" y1="4" x2="0" y2="18" marker-end="url(#z-arr)"/>
+          <path class="thin" d="M -16,-5 Q -5,-5 -5,-15"/>
+          <path class="thin" d="M 16,5 Q 5,5 5,15"/>
+          <circle class="hollow" cx="0" cy="0" r="2"/>
+        </g>
+        <text class="lbl" x="228" y="182">saddle</text>
+        <text x="228" y="195">&Delta; &lt; 0</text>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$\tau = \mathrm{tr}\,A = \lambda_1 + \lambda_2, \qquad \Delta = \det A = \lambda_1 \lambda_2, \qquad \tau^2 = 4\Delta$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 02 ==================== -->
+  <section class="beat">
+    <div class="beat-head">02 · Nullclines &amp; Four Arrow Zones</div>
+    <p class="beat-say">Sketch the two dashed curves where one velocity component vanishes to split the $(S, I)$ plane into four arrow zones. Every orbit turns horizontally across the vertical line and vertically across the hyperbola, spiraling into $(S^*, I^*)$.</p>
+    <div class="beat-canvas">
+      <svg viewBox="0 0 360 192" role="img" aria-label="SIR demography phase plane with vertical I-nullcline, hyperbolic S-nullcline, four directional arrow zones, and animated spiral into endemic equilibrium">
+        <defs>
+          <marker id="s-arr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0,1 L5,3 L0,5 Z" class="ink-fill"/>
+          </marker>
+        </defs>
+        <!-- Axes -->
+        <line class="thin" x1="46" y1="164" x2="344" y2="164"/>
+        <line class="thin" x1="46" y1="164" x2="46" y2="18"/>
+        <text x="344" y="178" text-anchor="end">S</text>
+        <text x="38" y="22" text-anchor="end">I</text>
+        <!-- Vertical nullcline I' = 0 -->
+        <line class="dash" x1="162" y1="22" x2="162" y2="164"/>
+        <text x="167" y="30">I' = 0</text>
+        <text x="162" y="178" text-anchor="middle">S*</text>
+        <!-- Hyperbolic nullcline S' = 0 -->
+        <polyline class="dash" points="96.5,47.9 103.6,65.1 110.6,78.6 117.7,89.4 124.7,98.2 131.8,105.6 138.8,111.9 145.8,117.3 152.9,122.0 159.9,126.1 167.0,129.8 174.0,133.0 181.1,135.9 188.1,138.5 195.1,140.9 202.2,143.0 209.2,145.0 216.3,146.8 223.3,148.4 230.4,150.0 237.4,151.4 244.4,152.7 251.5,153.9 258.5,155.1 265.6,156.1 272.6,157.1 279.7,158.1 286.7,159.0 293.7,159.8 300.8,160.6 307.8,161.4 314.9,162.1 321.9,162.7 329.0,163.4 336.0,164.0"/>
+        <text x="92" y="42" text-anchor="end">S' = 0</text>
+        <!-- Four zone arrows -->
+        <!-- Top-right: S'<0, I'>0 -->
+        <line class="ink" x1="256" y1="74" x2="241" y2="62" marker-end="url(#s-arr)"/>
+        <!-- Top-left: S'<0, I'<0 -->
+        <line class="ink" x1="126" y1="60" x2="112" y2="73" marker-end="url(#s-arr)"/>
+        <!-- Bottom-left: S'>0, I'<0 -->
+        <line class="ink" x1="88" y1="132" x2="103" y2="144" marker-end="url(#s-arr)"/>
+        <!-- Bottom-right: S'>0, I'>0 -->
+        <line class="ink" x1="236" y1="157" x2="251" y2="147" marker-end="url(#s-arr)"/>
+        <!-- DFE and endemic points -->
+        <circle class="hollow" cx="336" cy="164" r="3"/>
+        <text x="334" y="156" text-anchor="end">(N, 0)</text>
+        <circle class="ink-fill" cx="162" cy="127.2" r="3"/>
+        <text x="176" y="121">(S*, I*)</text>
+        <!-- Animated crimson spiral -->
+        <polyline id="sir-orbit" class="sig" points="301.2,153.1 298.1,149.5 293.9,145.0 288.2,139.3 280.9,132.3 271.8,124.0 260.8,114.4 248.0,104.0 233.8,93.4 218.8,83.2 203.7,74.4 189.1,67.6 175.7,63.3 163.9,61.5 153.8,62.0 145.6,64.4 139.1,68.3 134.1,73.2 130.4,78.6 127.9,84.2 126.3,89.8 125.5,95.2 125.3,100.2 125.6,104.9 126.4,109.2 127.5,113.1 129.0,116.5 130.6,119.6 132.4,122.4 134.4,124.8 136.4,126.9 138.6,128.8 140.7,130.4 142.9,131.8 145.1,132.9 147.3,134.0 149.5,134.8 151.6,135.5 153.6,136.1 155.6,136.5 157.5,136.8 159.3,137.0 161.0,137.1 162.6,137.2 164.1,137.1 165.4,136.9 166.7,136.7 167.8,136.4 168.8,136.1 169.7,135.6 170.4,135.2 171.0,134.7 171.4,134.1 171.8,133.5 172.0,132.9 172.1,132.2 172.0,131.6 171.9,130.9 171.6,130.2 171.3,129.5 170.9,128.9 170.4,128.2 169.8,127.6 169.2,127.1 168.6,126.5 167.9,126.0 167.2,125.6 166.5,125.2 165.8,124.9 165.1,124.6 164.4,124.4 163.7,124.2 163.1,124.1 162.5,124.0 162.0,124.0 161.5,124.0 161.0,124.1 160.6,124.2 160.3,124.3 160.0,124.4 159.7,124.6 159.5,124.8 159.4,125.0 159.3,125.2 159.2,125.4 159.2,125.7 159.2,125.9"/>
+        <circle id="sir-dot" class="sig-fill" cx="301.2" cy="153.1" r="3.4"/>
+      </svg>
+    </div>
+    <div class="beat-controls">
+      <button type="button" id="sir-replay">Replay</button>
+    </div>
+    <div class="beat-eq">
+      $$S' = -\beta SI + \mu(N - S) = 0, \qquad I' = I\big(\beta S - (\alpha + \mu)\big) = 0$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 03 ==================== -->
+  <section class="beat">
+    <div class="beat-head">03 · Why Bendixson–Dulac Kills Closed Loops</div>
+    <p class="beat-say">A closed orbit has zero net flow across its boundary. If a smooth multiplier $g$ makes the weighted divergence strictly negative everywhere inside, flow must leak inward and no closed loop can exist.</p>
+    <div class="beat-canvas">
+      <svg viewBox="0 0 360 190" role="img" aria-label="Closed curve C with inward flux arrows showing negative divergence contradicts a periodic orbit, alongside the four standard Dulac multipliers">
+        <defs>
+          <marker id="d-sig" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M0,1 L6,3.5 L0,6 Z" class="sig-fill"/>
+          </marker>
+          <marker id="d-ink" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M0,1 L6,3.5 L0,6 Z" class="ink-fill"/>
+          </marker>
+        </defs>
+        <!-- Closed loop C -->
+        <ellipse class="ink" cx="112" cy="96" rx="74" ry="54"/>
+        <text x="112" y="34" text-anchor="middle">closed orbit C?</text>
+        <!-- Tangent arrow on loop -->
+        <path class="ink" d="M 102,42 L 122,42" marker-end="url(#d-ink)"/>
+        <!-- Six inward crimson flux arrows -->
+        <line class="sig" x1="56" y1="54" x2="72" y2="66" marker-end="url(#d-sig)"/>
+        <line class="sig" x1="168" y1="54" x2="152" y2="66" marker-end="url(#d-sig)"/>
+        <line class="sig" x1="30" y1="96" x2="50" y2="96" marker-end="url(#d-sig)"/>
+        <line class="sig" x1="194" y1="96" x2="174" y2="96" marker-end="url(#d-sig)"/>
+        <line class="sig" x1="56" y1="138" x2="72" y2="126" marker-end="url(#d-sig)"/>
+        <line class="sig" x1="168" y1="138" x2="152" y2="126" marker-end="url(#d-sig)"/>
+        <!-- Interior text -->
+        <text x="112" y="92" text-anchor="middle">div(gF) &lt; 0</text>
+        <text class="lbl" x="112" y="109" text-anchor="middle">inward flux &ne; 0</text>
+        <!-- Standard multipliers card -->
+        <rect class="thin" x="226" y="32" width="118" height="126" rx="4"/>
+        <text class="lbl" x="285" y="51" text-anchor="middle">Try these 4 first</text>
+        <line class="thin" x1="238" y1="60" x2="332" y2="60"/>
+        <text x="248" y="81">1.  g = 1</text>
+        <text x="248" y="103">2.  g = 1 / x</text>
+        <text x="248" y="125">3.  g = 1 / y</text>
+        <text x="248" y="147">4.  g = 1 / (xy)</text>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$\iint_D \nabla \cdot (gF)\,dx\,dy = \oint_C gF \cdot \mathbf{n}\,ds &lt; 0 \implies \text{no closed orbit in } D$$
+    </div>
+  </section>
+
+  <!-- ==================== BEAT 04 ==================== -->
+  <section class="beat">
+    <div class="beat-head">04 · Dropping a Decaying Dimension</div>
+    <p class="beat-say">When a decoupled coordinate $w$ decays exponentially to zero, every 3D trajectory flattens onto the $w = 0$ floor. Setting $w = 0$ leaves a planar system with the exact same $\omega$-limit set.</p>
+    <div class="beat-canvas">
+      <svg viewBox="0 0 360 190" role="img" aria-label="Three-dimensional trajectory flattening onto the w = 0 floor as w(t) = w0 exp(-t) decays to zero">
+        <defs>
+          <marker id="f-sig" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+            <path d="M0,1 L6,3.5 L0,6 Z" class="sig-fill"/>
+          </marker>
+        </defs>
+        <!-- 3D wireframe box floor w = 0 -->
+        <polygon class="thin" points="94,116 294,116 250,168 50,168"/>
+        <!-- Vertical w-axis and back box edges -->
+        <line class="ink" x1="94" y1="116" x2="94" y2="20"/>
+        <line class="thin" x1="294" y1="116" x2="294" y2="26"/>
+        <line class="thin" x1="94" y1="26" x2="294" y2="26"/>
+        <line class="ink" x1="94" y1="116" x2="298" y2="116"/>
+        <line class="ink" x1="94" y1="116" x2="46" y2="172"/>
+        <text x="86" y="24" text-anchor="end">w</text>
+        <text x="304" y="120">x</text>
+        <text x="40" y="176" text-anchor="end">y</text>
+        <text class="lbl" x="234" y="160">floor: w = 0</text>
+        <!-- Shadow path on floor -->
+        <path class="dash" d="M 118,142 Q 168,154 202,138 Q 222,128 214,134"/>
+        <!-- Vertical drop lines showing exponential decay -->
+        <line class="thin" x1="118" y1="42" x2="118" y2="142" stroke-dasharray="2 2"/>
+        <line class="thin" x1="152" y1="98" x2="152" y2="148" stroke-dasharray="2 2"/>
+        <line class="thin" x1="184" y1="130" x2="184" y2="145" stroke-dasharray="2 2"/>
+        <!-- 3D crimson orbit flattening onto floor -->
+        <path class="sig" d="M 118,42 C 132,76 150,116 178,134 C 196,144 214,138 214,134" marker-end="url(#f-sig)"/>
+        <circle class="sig-fill" cx="118" cy="42" r="3"/>
+        <circle class="ink-fill" cx="214" cy="134" r="3"/>
+        <text x="126" y="42">w(0) = w<tspan dy="3" font-size="8">0</tspan></text>
+        <text x="202" y="64">w(t) = w<tspan dy="3" font-size="8">0</tspan><tspan dy="-3"> e</tspan><tspan dy="-4" font-size="8">&minus;t</tspan><tspan dy="4"> &rarr; 0</tspan></text>
+      </svg>
+    </div>
+    <div class="beat-eq">
+      $$w' = -w \implies w(t) = w_0 e^{-t} \to 0 \implies \text{substitute } w = 0$$
+    </div>
+  </section>
+
+  <h2>Sheets 6 &amp; 7 Worked Exercises</h2>
+
+  <!-- ==================== SHEET 6 EX 1 ==================== -->
+  <article class="exercise" id="ex-s6-1">
+    <p class="ex-label">Sheet 6 · Exercise 1</p>
+    <h3 class="ex-title">Linear Zoo: Solutions, Types &amp; Stability</h3>
+    <p>Consider $\dot x = A x$. Find the explicit solution, classify the trivial equilibrium on the linear zoo map, and determine its stability for:</p>
+    <p><strong>(a)</strong> $A = \begin{pmatrix}-1 &amp; 0\\ 0 &amp; -2\end{pmatrix},\; x(0) = \begin{pmatrix}1\\1\end{pmatrix}$ &nbsp; <strong>(b)</strong> $A = \begin{pmatrix}2 &amp; -1\\ 1 &amp; 2\end{pmatrix},\; x(0) = \begin{pmatrix}4\\0\end{pmatrix}$ &nbsp; <strong>(c)</strong> $A = \begin{pmatrix}1 &amp; 5\\ 0 &amp; -2\end{pmatrix},\; x(0) = \begin{pmatrix}1\\3\end{pmatrix}$.</p>
+
+    <div class="num-check" data-item="s6-ex1" data-accept="unstable spiral|spiral|unstable focus|focus"
+         data-ok="Exact: $\tau = 4 &gt; 0$, $\Delta = 5 &gt; 0$, and $\tau^2 - 4\Delta = -4 &lt; 0$ place matrix (b) in the unstable spiral zone."
+         data-wrong="Compute $\tau = \mathrm{tr}\,A$, $\Delta = \det A$, and $\tau^2 - 4\Delta$, then read Beat 01."
+         data-traps='{"stable spiral":"Check the trace sign: $\\tau = 2 + 2 = +4 > 0$, so orbits spiral outward.","center":"A center needs $\\tau = 0$; here $\\tau = +4 > 0$.","unstable node":"Check the parabola: $\\tau^2 = 16 < 4\\Delta = 20$, giving complex eigenvalues $2 \\pm i$.","node":"Check the parabola: $\\tau^2 = 16 < 4\\Delta = 20$, giving complex eigenvalues $2 \\pm i$.","saddle":"A saddle needs $\\Delta < 0$; here $\\Delta = 2\\cdot 2 - (-1)\\cdot 1 = +5 > 0$."}'>
+      <p class="num-prompt">Commit before opening the steps: what is the linear zoo type of matrix (b)?</p>
+      <div class="num-row">
+        <input type="text" autocomplete="off" placeholder="e.g. saddle" aria-label="Linear zoo type for matrix b">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Open <strong>[06.1] Linear zoo</strong> in the A4 sheet.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Read $\tau = \mathrm{tr}\,A$, $\Delta = \det A$, and $\tau^2 - 4\Delta$ first, then write $x(t)$ from eigenvectors or from $e^{\alpha t}(\cos\omega t, \sin\omega t)$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full step-by-step solution</summary>
+        <ol class="steps">
+          <li><span class="sn">a</span><div>$\tau = -3 &lt; 0$, $\Delta = 2 &gt; 0$, $\tau^2 - 4\Delta = 1 &gt; 0$. Eigenvalues $\lambda_1 = -1, \lambda_2 = -2$.<span class="why">Upper-left below parabola in Beat 01: stable node</span></div></li>
+          <li><span class="sn">a</span><div>Decoupled equations $\dot x_1 = -x_1$, $\dot x_2 = -2x_2$ with $x(0) = (1, 1)^T$ give $x(t) = (e^{-t}, e^{-2t})^T$.<span class="why">Both entries decay to zero; asymptotically stable</span></div></li>
+          <li><span class="sn">b</span><div>$\tau = 4 &gt; 0$, $\Delta = 5 &gt; 0$, $\tau^2 - 4\Delta = -4 &lt; 0$. Eigenvalues $\lambda = 2 \pm i$.<span class="why">Upper-right inside parabola in Beat 01: unstable spiral</span></div></li>
+          <li><span class="sn">b</span><div>Rotation matrix $\begin{pmatrix}0 &amp; -1\\ 1 &amp; 0\end{pmatrix}$ commutes with $2I$, so $e^{At} = e^{2t}\begin{pmatrix}\cos t &amp; -\sin t\\ \sin t &amp; \cos t\end{pmatrix}$.<span class="why">Split scaling $2I$ from counterclockwise rotation</span></div></li>
+          <li><span class="sn">b</span><div>Applying $e^{At}$ to $(4, 0)^T$ yields $x(t) = 4e^{2t}(\cos t, \sin t)^T$.<span class="why">Radius grows as $4e^{2t}$; equilibrium is unstable</span></div></li>
+          <li><span class="sn">c</span><div>Upper triangular matrix gives $\lambda_1 = 1$, $\lambda_2 = -2$, so $\Delta = -2 &lt; 0$.<span class="why">Bottom half of Beat 01: unstable saddle</span></div></li>
+          <li><span class="sn">c</span><div>Eigenvectors: $(A - I)v_1 = 0 \implies v_1 = (1, 0)^T$; $(A + 2I)v_2 = 0 \implies v_2 = (-5, 3)^T$.<span class="why">Find straight invariant axes of the saddle</span></div></li>
+          <li><span class="sn">c</span><div>Match $c_1(1, 0)^T + c_2(-5, 3)^T = (1, 3)^T \implies c_2 = 1,\; c_1 = 6$, so $x(t) = (6e^t - 5e^{-2t},\; 3e^{-2t})^T$.<span class="why">Combine unstable and stable eigenmodes cleanly</span></div></li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s6-1">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s6-1" hidden>Sheet 6 Ex. 1 (Linear zoo x' = Ax)
+(a) A = diag(-1,-2), x(0)=(1,1)^T
+(b) A = [[2,-1],[1,2]], x(0)=(4,0)^T
+(c) A = [[1,5],[0,-2]], x(0)=(1,3)^T
+Key: (a) stable node, x(t)=(e^{-t}, e^{-2t})^T; (b) unstable spiral, lambda=2+-i, x(t)=4e^{2t}(cos t, sin t)^T; (c) saddle, lambda=1,-2, x(t)=(6e^t - 5e^{-2t}, 3e^{-2t})^T.</pre>
+  </article>
+
+  <!-- ==================== SHEET 6 EX 2 ==================== -->
+  <article class="exercise" id="ex-s6-2">
+    <p class="ex-label">Sheet 6 · Exercise 2</p>
+    <h3 class="ex-title">Mutual Repression: Dulac &amp; Bounded Box</h3>
+    <p>Consider $u, v \ge 0$ and $a, b &gt; 0$ with</p>
+    $$\dot u = -u + \frac{a}{1 + v^b}, \qquad \dot v = -v + \frac{a}{1 + u^b}.$$
+    <p><strong>(a)</strong> Can this system exhibit periodic solutions?</p>
+    <p><strong>(b)</strong> Show that solutions stay bounded. What can you conclude from parts (a) and (b) together?</p>
+
+    <div class="num-check" data-item="s6-ex2" data-accept="-2"
+         data-ok="Exact: $\partial_u \dot u + \partial_v \dot v = -1 + (-1) = -2 &lt; 0$ everywhere on the first quadrant."
+         data-wrong="Differentiate $\dot u$ with respect to $u$ and $\dot v$ with respect to $v$, then add."
+         data-traps='{"2":"Check the minus signs in $-u$ and $-v$: each partial derivative is $-1$.","-1":"Add both partial derivatives: $\\partial_u(-u) + \\partial_v(-v) = -1 - 1 = -2$.","0":"The cross fractions vanish under $\\partial_u$ and $\\partial_v$, leaving $-1 - 1 = -2$."}'>
+      <p class="num-prompt">Commit before opening the steps: what is the divergence $\partial_u \dot u + \partial_v \dot v$ with $g = 1$?</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" autocomplete="off" placeholder="divergence value" aria-label="Divergence value">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Open <strong>[06.3] Bendixson–Dulac</strong> and <strong>[06.4] Poincaré–Bendixson</strong> in the A4 sheet.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Try the first standard multiplier $g = 1$ for (a). For (b), bound $0 \le \frac{a}{1 + v^b} \le a$ on $u, v \ge 0$ to trap orbits inside $[0, a]^2$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full step-by-step solution</summary>
+        <ol class="steps">
+          <li><span class="sn">a</span><div>Choose $g(u, v) = 1$ on the simply connected quadrant $u, v \ge 0$.<span class="why">Start with multiplier 1 from Beat 03 card</span></div></li>
+          <li><span class="sn">a</span><div>$\partial_u\!\left(-u + \frac{a}{1+v^b}\right) + \partial_v\!\left(-v + \frac{a}{1+u^b}\right) = -1 + (-1) = -2 &lt; 0$.<span class="why">Strictly negative divergence everywhere kills closed loops</span></div></li>
+          <li><span class="sn">a</span><div>By Bendixson–Dulac, no periodic orbits exist in the positive quadrant.<span class="why">Inward flux contradicts any closed trajectory</span></div></li>
+          <li><span class="sn">b</span><div>On $u = 0$, $\dot u = \frac{a}{1+v^b} &gt; 0$; on $v = 0$, $\dot v = \frac{a}{1+u^b} &gt; 0$.<span class="why">Flow points inward across both coordinate axes</span></div></li>
+          <li><span class="sn">b</span><div>Since $u, v \ge 0$, $\frac{a}{1+v^b} \le a$, so $\dot u \le -u + a &lt; 0$ for all $u &gt; a$, and $\dot v \le -v + a &lt; 0$ for all $v &gt; a$.<span class="why">Outer boundaries of $[0, a]^2$ push trajectories inward</span></div></li>
+          <li><span class="sn">b</span><div>Hence $[0, a]^2$ is positively invariant and every trajectory stays inside a bounded box $[0, \max(u_0, a)] \times [0, \max(v_0, a)]$.<span class="why">Every forward orbit remains trapped in compact space</span></div></li>
+          <li><span class="sn">b</span><div>Bounded forward orbits plus zero periodic orbits and isolated equilibria imply via Poincaré–Bendixson that every orbit converges to a stationary point.<span class="why">No loops left, so orbits must settle at rest</span></div></li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s6-2">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s6-2" hidden>Sheet 6 Ex. 2 (Toggle switch: u' = -u + a/(1+v^b), v' = -v + a/(1+u^b), u,v>=0, a,b>0)
+(a) Can it show periodic orbits?
+(b) Prove boundedness and combine with (a).
+Key: (a) Dulac g=1 gives div = -2 < 0 everywhere => no periodic orbits; (b) 0 <= a/(1+v^b) <= a => u' <= -u + a < 0 for u > a and same for v => [0,a]^2 positively invariant & bounded => by Poincare-Bendixson every orbit approaches an equilibrium.</pre>
+  </article>
+
+  <!-- ==================== SHEET 6 EX 5 ==================== -->
+  <article class="exercise" id="ex-s6-5">
+    <p class="ex-label">Sheet 6 · Exercise 5</p>
+    <h3 class="ex-title">Hepatitis C &amp; Interferon Treatment</h3>
+    <p>Target cells $T$ become infected cells $I$ at rate $\beta V T$ upon meeting virions $V$. Infected cells die at rate $\delta I$ and produce new virions at rate $p I$; free virions clear at rate $c V$.</p>
+    <p><strong>(a)</strong> Write the ODE system for $I$ and $V$. <strong>(b)</strong> Assume $T$ is constant and compute the eigenvalues. <strong>(c)</strong> Find $T^*$ giving a non-trivial Lyapunov stable steady state with $I, V &gt; 0$. <strong>(d)</strong> Find the eigenvectors at $T = T^*$. <strong>(e)</strong> Replace $p I$ by $(1 - \varepsilon) p I$ with small $\varepsilon &gt; 0$ at $T = T^*$; how do eigenvalues and eigenvectors change? <strong>(f)</strong> Explain why viral load $V(t)$ shows a biphasic decay.</p>
+
+    <div class="num-check" data-item="s6-ex5" data-accept="0"
+         data-ok="Exact: a non-trivial steady state of a linear system exists iff $\det A = 0$, giving $T^* = \frac{\delta c}{\beta p}$."
+         data-wrong="A homogeneous linear system $Ax = 0$ has nonzero solutions iff $\det A$ takes one exact number."
+         data-traps='{"1":"A nonzero kernel requires a zero eigenvalue, which means $\\det A = 0$, not $1$."}'>
+      <p class="num-prompt">Commit before opening the steps: for a persistent non-trivial equilibrium at $T = T^*$, what must $\det A$ equal?</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" autocomplete="off" placeholder="det A" aria-label="Determinant of A at T star">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Open <strong>[06.1] Linear zoo</strong> in the A4 sheet.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Write $A = \begin{pmatrix}-\delta &amp; \beta T\\ p &amp; -c\end{pmatrix}$. Set $\Delta = \delta c - \beta p T = 0$ for (c), then plug in $(1 - \varepsilon)p$ and track $\Delta_\varepsilon = \varepsilon \delta c &gt; 0$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full step-by-step solution</summary>
+        <ol class="steps">
+          <li><span class="sn">a</span><div>$\dot I = \beta V T - \delta I$, $\dot V = p I - c V$.<span class="why">Read inflow minus outflow for both compartments</span></div></li>
+          <li><span class="sn">b</span><div>For constant $T$, $A = \begin{pmatrix}-\delta &amp; \beta T\\ p &amp; -c\end{pmatrix}$ has $\tau = -(\delta + c) &lt; 0$ and $\Delta = \delta c - \beta p T$.<span class="why">Compute trace and determinant directly</span></div></li>
+          <li><span class="sn">b</span><div>$\lambda_{1,2} = \frac{-(\delta + c) \pm \sqrt{(\delta - c)^2 + 4\beta p T}}{2}$. Both eigenvalues are real.<span class="why">Discriminant stays strictly positive for all $T &gt; 0$</span></div></li>
+          <li><span class="sn">c</span><div>Non-trivial steady states with $I, V &gt; 0$ require $\det A = 0 \implies \delta c - \beta p T^* = 0 \implies T^* = \frac{\delta c}{\beta p}$.<span class="why">Zero determinant gives $\lambda_1 = 0, \lambda_2 = -(\delta+c) &lt; 0$</span></div></li>
+          <li><span class="sn">d</span><div>At $T = T^*$: $\lambda_1 = 0$ has eigenvector $v_1 = (c, p)^T$; $\lambda_2 = -(\delta + c)$ has eigenvector $v_2 = (\delta, -p)^T$.<span class="why">Line $\mathrm{span}(v_1)$ is a Lyapunov stable continuum</span></div></li>
+          <li><span class="sn">e</span><div>With $(1 - \varepsilon)p$ at $T = T^*$: $\tau = -(\delta + c) &lt; 0$ stays fixed while $\Delta_\varepsilon = \delta c - (1 - \varepsilon)\delta c = \varepsilon \delta c &gt; 0$.<span class="why">Positive $\Delta_\varepsilon$ moves system into stable node zone</span></div></li>
+          <li><span class="sn">e</span><div>Both eigenvalues turn strictly negative: $\lambda_1 &lt; 0$ near $-\varepsilon \frac{\delta c}{\delta + c}$ and $\lambda_2 &lt; 0$ near $-(\delta + c)$. Eigenvectors tilt slightly so orbits collapse onto the slow direction and decay to $(0, 0)$.<span class="why">Drug breaks persistence and drives virus toward zero</span></div></li>
+          <li><span class="sn">f</span><div>$V(t) = c_1 e^{\lambda_1 t} + c_2 e^{\lambda_2 t}$. When $c \gg \delta$, $\lambda_2 \approx -c$ clears free virions rapidly while $\lambda_1 \approx -\varepsilon \delta$ drains infected cells slowly.<span class="why">Two separated negative eigenvalues produce two log-slopes</span></div></li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s6-5">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s6-5" hidden>Sheet 6 Ex. 5 (Hepatitis C linear model)
+(a) Write ODE for I, V from rates beta*V*T, delta*I, p*I, c*V.
+(b) Constant T: find eigenvalues.
+(c) Find T* for non-trivial Lyapunov stable steady state.
+(d) Find eigenvectors at T*.
+(e) Replace p by (1-eps)p at T=T*: change in eigenvalues/eigenvectors.
+(f) Explain biphasic viral decay.
+Key: A=[[-delta, beta*T],[p,-c]]; T*=delta*c/(beta*p) from det=0; v1=(c,p)^T for 0, v2=(delta,-p)^T for -(delta+c); drug gives det=eps*delta*c > 0, tr=-(delta+c)<0 => stable node with fast clearance ~c and slow infected-cell decay ~eps*delta.</pre>
+  </article>
+
+  <!-- ==================== SHEET 7 EX 2 (PAST EXAM) ==================== -->
+  <article class="exercise" id="ex-s7-2">
+    <p class="ex-label">Sheet 7 · Exercise 2 · Past Exam Task</p>
+    <h3 class="ex-title">SIR with Demography: Full Global Stability</h3>
+    <p>Constant total population $N = S + I + R$ with positive $\alpha, \beta, \mu$:</p>
+    $$S' = -\beta S I + \mu N - \mu S, \qquad I' = \beta S I - (\alpha + \mu) I, \qquad R' = \alpha I - \mu R.$$
+    <p><strong>(a)</strong> Interpret $\beta S I$, $\mu S$, $\mu N$, and $\alpha I$. Drop $R$ from here on.</p>
+    <p><strong>(b)</strong> Compute all stationary points of $(S, I)$.</p>
+    <p><strong>(c)</strong> Exclude periodic orbits in $\mathbb{R}_+^2$.</p>
+    <p><strong>(d)</strong> Analyze local stability of every non-negative equilibrium.</p>
+    <p><strong>(e)</strong> Determine the $\omega$-limit set for any start $S(0), I(0) &gt; 0$.</p>
+
+    <div class="num-check" data-item="s7-ex2-r0" data-accept="2"
+         data-ok="Exact: $R_0 = \frac{\beta N}{\alpha + \mu} = \frac{1 \cdot 10}{3 + 2} = 2 &gt; 1$."
+         data-wrong="Use $R_0 = \frac{\beta N}{\alpha + \mu}$."
+         data-traps='{"0.5":"You flipped the fraction: $R_0 = \\beta N / (\\alpha + \\mu) = 10 / 5 = 2$.","3.33":"Include natural death $\\mu$ in the exit rate $\\alpha + \\mu$, not just $\\alpha$.","10/3":"Include natural death $\\mu$ in the exit rate $\\alpha + \\mu$."}'>
+      <p class="num-prompt">Commit check 1: for $\beta = 1,\; N = 10,\; \alpha = 3,\; \mu = 2$, what is $R_0$?</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" autocomplete="off" placeholder="R_0" aria-label="Basic reproduction number R0">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="num-check" data-item="s7-ex2-sstar" data-accept="5"
+         data-ok="Exact: $S^* = \frac{\alpha + \mu}{\beta} = \frac{3 + 2}{1} = 5$."
+         data-wrong="Read the vertical nullcline $S^* = \frac{\alpha + \mu}{\beta}$ from Beat 02."
+         data-traps='{"2":"$2$ is $R_0$; solve $\\beta S^* = \\alpha + \\mu$ to get $S^* = 5$.","3":"Include $\\mu$ in the infectious exit rate: $S^* = (\\alpha + \\mu)/\\beta = 5$."}'>
+      <p class="num-prompt">Commit check 2: with the same parameters, what is the endemic equilibrium $S^*$?</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" autocomplete="off" placeholder="S*" aria-label="Endemic susceptible equilibrium S star">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Open <strong>[06.2]–[06.4]</strong> in the A4 sheet.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Factor $I' = I(\beta S - \alpha - \mu) = 0$ so you never lose $(N, 0)$. For Dulac, divide by $I$ using $g(S, I) = 1/I$. For boundedness, check $(S + I)'$ along $S + I = N$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full step-by-step solution</summary>
+        <ol class="steps">
+          <li><span class="sn">a</span><div>$\beta S I$: infection rate. $\mu S$: natural death of susceptibles. $\mu N$: birth inflow balancing total death $\mu(S+I+R)$. $\alpha I$: recovery rate.<span class="why">Matches constant total population $N = S + I + R$</span></div></li>
+          <li><span class="sn">b</span><div>$I' = I\big(\beta S - (\alpha + \mu)\big) = 0$ gives two branches: $I = 0$ or $S^* = \frac{\alpha + \mu}{\beta}$.<span class="why">Factor first; never divide out $I = 0$</span></div></li>
+          <li><span class="sn">b</span><div>Branch 1: $I = 0$ in $S' = \mu(N - S) = 0$ gives the disease-free equilibrium $(N, 0)$.<span class="why">Hollow dot on the $S$-axis in Beat 02</span></div></li>
+          <li><span class="sn">b</span><div>Branch 2: $S^* = \frac{\alpha + \mu}{\beta}$ in $S' = 0$ yields $I^* = \frac{\mu}{\alpha + \mu}(N - S^*) = \frac{\mu}{\beta}(R_0 - 1)$, where $R_0 = \frac{\beta N}{\alpha + \mu}$. Positive iff $R_0 &gt; 1$.<span class="why">Nullcline crossing $(S^*, I^*)$ in Beat 02</span></div></li>
+          <li><span class="sn">c</span><div>Take Dulac weight $g(S, I) = \frac{1}{I}$ on simply connected $\mathbb{R}_+^2$: $\partial_S\!\left(-\beta S + \frac{\mu(N-S)}{I}\right) + \partial_I\!\left(\beta S - (\alpha + \mu)\right) = -\beta - \frac{\mu}{I} &lt; 0$.<span class="why">Weight $1/I$ cancels $+\beta S$ and makes divergence negative</span></div></li>
+          <li><span class="sn">c</span><div>By Bendixson–Dulac, no periodic orbits exist in $\mathbb{R}_+^2$.<span class="why">Applies Beat 03 flux argument directly</span></div></li>
+          <li><span class="sn">d</span><div>Jacobian: $J(S, I) = \begin{pmatrix}-\beta I - \mu &amp; -\beta S\\ \beta I &amp; \beta S - (\alpha + \mu)\end{pmatrix}$.<span class="why">Compute general Jacobian once for both points</span></div></li>
+          <li><span class="sn">d</span><div>At $(N, 0)$: $J(N, 0) = \begin{pmatrix}-\mu &amp; -\beta N\\ 0 &amp; \beta N - (\alpha + \mu)\end{pmatrix}$, eigenvalues $-\mu &lt; 0$ and $(\alpha + \mu)(R_0 - 1)$. Stable node if $R_0 &lt; 1$; saddle if $R_0 &gt; 1$.<span class="why">Upper triangular matrix shows eigenvalues on diagonal</span></div></li>
+          <li><span class="sn">d</span><div>At $(S^*, I^*)$ for $R_0 &gt; 1$: $\beta S^* = \alpha + \mu$ zeros the bottom-right entry, giving $\tau = -\beta I^* - \mu &lt; 0$ and $\Delta = \beta(\alpha + \mu) I^* &gt; 0$.<span class="why">Upper-left of Beat 01: asymptotically stable</span></div></li>
+          <li><span class="sn">e</span><div>Check the triangle $S \ge 0, I \ge 0, S + I \le N$: on $S = 0$, $S' = \mu N &gt; 0$; on $I = 0$, $I' = 0$; on $S + I = N$, $(S+I)' = -\alpha I \le 0$.<span class="why">Positive trajectories remain bounded in the triangle</span></div></li>
+          <li><span class="sn">e</span><div>With no closed orbits, Poincaré–Bendixson gives $\omega(S_0, I_0) = \{(N, 0)\}$ if $R_0 \le 1$, and $\omega(S_0, I_0) = \{(S^*, I^*)\}$ if $R_0 &gt; 1$.<span class="why">For $R_0 &gt; 1$, saddle stable manifold lies on $I = 0$</span></div></li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s7-2">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s7-2" hidden>Sheet 7 Ex. 2 (Past Exam: SIR with demography)
+S' = -beta*S*I + mu*N - mu*S, I' = beta*S*I - (alpha+mu)*I
+(a) Interpret beta*S*I, mu*S, mu*N, alpha*I.
+(b) Find stationary points.
+(c) Exclude periodic orbits in R_+^2.
+(d) Local stability of non-negative equilibria.
+(e) Determine omega-limit set for S(0), I(0) > 0.
+Key: R0 = beta*N/(alpha+mu); DFE (N,0) and endemic S*=(alpha+mu)/beta, I*=(mu/beta)(R0-1) for R0>1; Dulac g=1/I gives div = -beta - mu/I < 0; DFE stable iff R0<1, endemic has tr=-beta*I*-mu<0, det=beta*(alpha+mu)*I*>0 (stable iff R0>1); invariant triangle S+I<=N + Poincare-Bendixson => omega = {(N,0)} if R0<=1, {(S*,I*)} if R0>1.</pre>
+  </article>
+
+  <!-- ==================== SHEET 7 EX 1 ==================== -->
+  <article class="exercise" id="ex-s7-1">
+    <p class="ex-label">Sheet 7 · Exercise 1</p>
+    <h3 class="ex-title">Asymptotically Autonomous Reduction &amp; Bifurcation</h3>
+    <p>Consider the 3D system with parameter $\alpha \in \mathbb{R}$:</p>
+    $$\dot x = -\alpha x - z^2 + 2xy + x^2, \qquad \dot y = x - y, \qquad \dot z = \alpha x + z^2 - 2x(1 + y) - z - x^2.$$
+    <p><strong>(a)</strong> Use asymptotically autonomous systems to reduce to a 2D ODE in $(x, y)$ with the same $\omega$-limit set.</p>
+    <p><strong>(b)</strong> Compute all stationary states of the reduced system.</p>
+    <p><strong>(c)</strong> Determine types and stability of all stationary states for every $\alpha \in \mathbb{R}$.</p>
+    <p><strong>(d)</strong> Sketch the bifurcation diagram in the $(\alpha, x)$ plane for $\alpha \ge 0$.</p>
+
+    <div class="num-check" data-item="s7-ex1" data-accept="0"
+         data-ok="Exact: the two branches $x^* = 0$ and $x^* = \alpha/2$ cross and swap stability at $\alpha = 0$."
+         data-wrong="Find where the two equilibria $(0, 0)$ and $(\alpha/2, \alpha/2)$ collide and produce a zero eigenvalue."
+         data-traps='{"1":"At $\\alpha = 1$, $(0,0)$ has repeated eigenvalue $-1$, not a zero eigenvalue.","-0.25":"At $\\alpha = -1/4$ the nonzero point merely changes from node to spiral without losing stability.","-1/4":"At $\\alpha = -1/4$ the nonzero point merely changes from node to spiral without losing stability."}'>
+      <p class="num-prompt">Commit before opening the steps: at which value of $\alpha$ does the transcritical bifurcation occur?</p>
+      <div class="num-row">
+        <input type="text" inputmode="decimal" autocomplete="off" placeholder="value of alpha" aria-label="Bifurcation value of alpha">
+        <button type="button">Check</button>
+      </div>
+      <p class="num-fb" hidden aria-live="polite"></p>
+    </div>
+
+    <div class="ladder">
+      <details class="disclosure">
+        <summary>Hint 1 · A4 box</summary>
+        <p>Open <strong>[06.5] Asymptotically autonomous</strong> and <strong>[06.1] Linear zoo</strong> in the A4 sheet.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Hint 2 · Key move</summary>
+        <p>Add $\dot x + \dot z$ to isolate $w = x + z$, drop $w \to 0$ to set $z = -x$, then evaluate $J(0, 0)$ and $J(\alpha/2, \alpha/2)$.</p>
+      </details>
+      <details class="disclosure">
+        <summary>Full step-by-step solution</summary>
+        <ol class="steps">
+          <li><span class="sn">a</span><div>Sheet 7 prints $-2x(1 + y)$ in $\dot z$, which has a coefficient typo; with the intended $-x(1 + 2y)$, adding $\dot x + \dot z$ cancels all quadratic terms and yields $(x + z)' = -(x + z)$.<span class="why">Isolate the decoupled variable $w = x + z$</span></div></li>
+          <li><span class="sn">a</span><div>Solving $\dot w = -w$ gives $w(t) = w(0)e^{-t} \to 0$, so $z(t) \to -x(t)$ as $t \to \infty$.<span class="why">Trajectory flattens onto $w = 0$ floor in Beat 04</span></div></li>
+          <li><span class="sn">a</span><div>Substitute $z = -x$ into $\dot x$: $\dot x = -\alpha x - x^2 + 2xy + x^2 = -\alpha x + 2xy$, paired with $\dot y = x - y$.<span class="why">Reduced planar ODE keeps the exact $\omega$-limit set</span></div></li>
+          <li><span class="sn">b</span><div>$\dot y = 0 \implies y = x$. Plug into $\dot x = x(-\alpha + 2x) = 0$ to get $E_0 = (0, 0)$ and $E_1 = (\alpha/2, \alpha/2)$.<span class="why">Factor out $x$ to keep both branches</span></div></li>
+          <li><span class="sn">c</span><div>General Jacobian: $J(x, y) = \begin{pmatrix}-\alpha + 2y &amp; 2x\\ 1 &amp; -1\end{pmatrix}$.<span class="why">Differentiate both planar components once</span></div></li>
+          <li><span class="sn">c</span><div>At $E_0 = (0, 0)$: $J(0, 0) = \begin{pmatrix}-\alpha &amp; 0\\ 1 &amp; -1\end{pmatrix}$ has eigenvalues $-\alpha$ and $-1$. Stable node for $\alpha &gt; 0$; saddle for $\alpha &lt; 0$.<span class="why">Lower triangular matrix displays eigenvalues on diagonal</span></div></li>
+          <li><span class="sn">c</span><div>At $E_1 = (\alpha/2, \alpha/2)$: $J(\alpha/2, \alpha/2) = \begin{pmatrix}0 &amp; \alpha\\ 1 &amp; -1\end{pmatrix}$ has $\tau = -1$ and $\Delta = -\alpha$. Saddle for $\alpha &gt; 0$; stable node for $-1/4 &lt; \alpha &lt; 0$; stable spiral for $\alpha &lt; -1/4$.<span class="why">Read sign of $\Delta = -\alpha$ and $\tau^2 - 4\Delta = 1 + 4\alpha$</span></div></li>
+          <li><span class="sn">d</span><div>At $\alpha = 0$, the two lines $x^* = 0$ and $x^* = \alpha/2$ cross in a transcritical bifurcation. For $\alpha \ge 0$, draw $x^* = 0$ solid and $x^* = \alpha/2$ dashed.<span class="why">Solid branch is stable; dashed branch is saddle</span></div></li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="ex-actions">
+      <button type="button" class="text-btn" data-copy-target="key-s7-1">Copy for AI Examiner</button>
+    </div>
+    <pre id="key-s7-1" hidden>Sheet 7 Ex. 1 (Asymptotically autonomous reduction)
+x' = -alpha*x - z^2 + 2xy + x^2, y' = x - y, z' = alpha*x + z^2 - x(1+2y) - z - x^2 (sheet prints typo -2x(1+y)).
+(a) Reduce to 2D system via w = x + z.
+(b) Find equilibria.
+(c) Classify stability for all alpha in R.
+(d) Sketch (alpha, x) bifurcation diagram for alpha >= 0.
+Key: w' = -w => z -> -x => x' = -alpha*x + 2xy, y' = x - y; equilibria (0,0) and (alpha/2, alpha/2); transcritical bifurcation at alpha=0; for alpha>0, (0,0) stable node and (alpha/2,alpha/2) saddle.</pre>
+  </article>
+
+  <!-- ==================== RED-PEN BUG-HUNT ==================== -->
+  <section class="bughunt" data-item="m06-bughunt">
+    <p class="ex-label">Red-Pen Audit · Spot the broken line</p>
+    <h3 class="ex-title">Ruling out loops in the demography SIR model</h3>
+    <p>A student proves no periodic orbits exist in $\mathbb{R}_+^2$ for $S' = -\beta S I + \mu(N - S)$, $I' = \beta S I - (\alpha + \mu) I$. Tap the first broken line.</p>
+    <ol class="bh-lines">
+      <li><button type="button" class="bh-line" data-why="Valid: factoring preserves both the disease-free branch $I = 0$ and the endemic threshold $S^* = (\alpha + \mu)/\beta$."><span class="ln">1</span><span>Factor $I' = I\big(\beta S - (\alpha + \mu)\big) = 0$ to obtain both $(N, 0)$ and $(S^*, I^*)$.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="Valid algebra: $\partial_S(-\beta SI + \mu N - \mu S) = -\beta I - \mu$ and $\partial_I(\beta SI - (\alpha+\mu)I) = \beta S - (\alpha + \mu)$."><span class="ln">2</span><span>Test Dulac weight $g(S, I) = 1$: $\partial_S S' + \partial_I I' = -\beta I - \mu + \beta S - (\alpha + \mu)$.</span></button></li>
+      <li><button type="button" class="bh-line" data-bug data-why="the positive term $+\beta S$ flips the sign positive whenever $S$ is large and $I$ is small. Weight $g = 1$ fails here; use $g(S, I) = 1/I$ to kill $+\beta S$ and get $-\beta - \mu/I &lt; 0$ everywhere on $\mathbb{R}_+^2$."><span class="ln">3</span><span>Because $-\beta I - \mu - (\alpha + \mu) &lt; 0$, the divergence stays strictly negative on $\mathbb{R}_+^2$, excluding periodic orbits.</span></button></li>
+      <li><button type="button" class="bh-line" data-why="The Bendixson–Dulac conclusion already broke one line earlier on line 3."><span class="ln">4</span><span>Combining boundedness with no closed loops, every orbit converges to an equilibrium.</span></button></li>
+    </ol>
+    <p class="bh-fb" hidden aria-live="polite"></p>
+  </section>
+
+  <!-- ==================== FOOTER & NAV ==================== -->
+  <div class="ai-copy-bar">
+    <button type="button" class="text-btn" data-lesson-read="m06" aria-pressed="false">Mark done</button>
+    <button type="button" class="text-btn" data-copy-weak="06 · 2D Phase Planes &amp; Dulac">Copy weak spots for AI</button>
+    <span data-weak-status></span>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Module navigation">
+    <a class="prev" href="05-discrete-maps.html">
+      <small>Previous</small>
+      05 · 1D Maps &amp; Ricker
+    </a>
+    <a class="next" href="07-coalescent-genetics.html">
+      <small>Next</small>
+      07 · Coalescent &amp; DNA
+    </a>
+  </nav>
+
+</main>
+
+<script>
+(function () {
+  var line = document.getElementById("sir-orbit");
+  var dot = document.getElementById("sir-dot");
+  var btn = document.getElementById("sir-replay");
+  if (!line || !dot) return;
+  var len = line.getTotalLength(), raf = null, hold = null, start = 0, dur = 4000;
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function setProgress(u) {
+    var d = u * len;
+    line.style.strokeDasharray = len;
+    line.style.strokeDashoffset = (len - d).toFixed(1);
+    var p = line.getPointAtLength(d);
+    dot.setAttribute("cx", p.x.toFixed(1));
+    dot.setAttribute("cy", p.y.toFixed(1));
+  }
+  function run() {
+    if (raf) cancelAnimationFrame(raf);
+    if (hold) clearTimeout(hold);
+    if (reduced) { setProgress(1); return; }
+    start = performance.now();
+    function frame(now) {
+      var u = Math.min(1, (now - start) / dur);
+      setProgress(1 - Math.pow(1 - u, 1.5));
+      if (u < 1) raf = requestAnimationFrame(frame);
+      else { raf = null; hold = setTimeout(run, 1800); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  if (btn) btn.addEventListener("click", run);
+  run();
+})();
+</script>
+</body>
+</html>
