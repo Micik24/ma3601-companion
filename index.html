@@ -1,18 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>MA 3601 · Visual Exam Playbook</title>
-  <meta name="description" content="Stark black-and-white visual playbook, verified sheet exercises, and A4 cheat sheet for TUM MA 3601.">
+  <title>MA 3601 · Course Notes &amp; Exam Roadmap</title>
+  <meta name="description" content="Reformed lecture notes for TUM MA 3601 in Müller's exact chapter order, with exam scope tags, inline sheet exercises, and the Master A4 cheat sheet.">
   <meta name="theme-color" content="#ffffff">
   <script>
     (function () {
       try {
-        var t = localStorage.getItem("ma3601-theme");
-        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", t);
-      } catch (e) {}
+        var t = localStorage.getItem("ma3601-theme-pref");
+        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
     })();
   </script>
   <link rel="stylesheet" href="assets/style.css">
@@ -24,7 +25,7 @@
   <div class="topbar-inner">
     <a class="brand" href="index.html">MA 3601</a>
     <nav class="topbar-nav" aria-label="Site">
-      <a href="cheat-sheet.html">A4 Sheet</a>
+      <a href="cheat-sheet.html">A4 Cheat Sheet</a>
       <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
     </nav>
   </div>
@@ -33,159 +34,154 @@
 <main class="page">
 
   <header class="lesson-header">
-    <p class="kicker">TUM · Winter 2026/27 · Sheets 1–8 Complete</p>
-    <h1>Mathematical Models in Biology&nbsp;1</h1>
-    <p class="lead">Pictures first, symbols second. Read strictly from 01 to 08, keep the <a href="cheat-sheet.html">A4 sheet</a> open, and test cold in AI Examiner mode.</p>
+    <p class="kicker">TUM · Winter 2026/27 · Prof. Johannes Müller</p>
+    <h1>Mathematical Models in Biology 1</h1>
+    <p class="lead">The lecture script reformed in Müller's exact chapter order: proofs and detours removed, steps filled in, low-text visuals inline, and each exercise placed where you have the tools to solve it. Keep the <a href="cheat-sheet.html">A4 Cheat Sheet</a> open as your hard-rules list.</p>
   </header>
 
-  <p class="tier-label">Core 01–06 · Pass-Lock Order</p>
-  <ul class="mod-grid">
-
+  <p class="section-label">Start here · Chapter 1 (Ch. 1.4 &amp; Ch. 2.1–2.2)</p>
+  <ul class="lesson-list">
     <li>
-      <a class="mod-card" href="m/01-buckets-lifetimes.html">
-        <span class="mod-thumb" aria-hidden="true">
-          <svg viewBox="0 0 70 44"><rect x="4" y="13" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="27" y="13" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="50" y="13" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="20" y1="22" x2="26" y2="22" stroke="currentColor" stroke-width="1.3"/><line x1="43" y1="22" x2="49" y2="22" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="22" r="2.2" fill="var(--signal)"/></svg>
-        </span>
-        <span>
-          <div class="mod-num">01 · Sheets 1, 6.4, 8.4</div>
-          <div class="mod-title">Buckets, Lifetimes &amp; Data Plug-Ins</div>
-          <div class="mod-sub">Compartments, hazard curves, truncation, lake washout, early R<sub>0</sub></div>
-        </span>
-        <span class="read-dot" data-read-dot="m01">✓</span>
+      <a class="lesson-card" href="lessons/1-1-story-to-ode.html">
+        <div>
+          <div class="lesson-meta">Lesson 1.1 · Script Ch. 1.4 · Core</div>
+          <div class="lesson-title">From a Story to an ODE</div>
+          <div class="lesson-sub">Compartments, events, stoichiometric matrix N, rate vector v, closed vs. open systems · <strong>Sheet 1 Ex. 1</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="1-1">✓</span>
       </a>
     </li>
-
     <li>
-      <a class="mod-card" href="m/02-master-equations.html">
-        <span class="mod-thumb" aria-hidden="true">
-          <svg viewBox="0 0 70 44"><circle cx="13" cy="22" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="35" cy="22" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="57" cy="22" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="19" y1="20" x2="28" y2="20" stroke="currentColor" stroke-width="1.2"/><line x1="41" y1="20" x2="50" y2="20" stroke="currentColor" stroke-width="1.2"/><path d="M55 28 Q35 40 15 28" fill="none" stroke="var(--signal)" stroke-width="1.2"/></svg>
-        </span>
-        <span>
-          <div class="mod-num">02 · Sheets 2.1–2.2, 4.1</div>
-          <div class="mod-title">Populations &amp; Master Equations</div>
-          <div class="mod-sub">State chains, inflow minus outflow, last death, stationary equilibrium</div>
-        </span>
-        <span class="read-dot" data-read-dot="m02">✓</span>
+      <a class="lesson-card" href="lessons/1-2-lifetimes-and-hazards.html">
+        <div>
+          <div class="lesson-meta">Lesson 1.2 · Script Ch. 2.1–2.2.3 · Core</div>
+          <div class="lesson-title">Random Lifetimes, Hazards &amp; Rate Estimation</div>
+          <div class="lesson-sub">Survival function S(t), hazard rate μ(t), mean as area, moment estimator, truncated data · <strong>Sheet 1 Ex. 2–4</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="1-2">✓</span>
       </a>
     </li>
-
     <li>
-      <a class="mod-card" href="m/03-fokker-planck.html">
-        <span class="mod-thumb" aria-hidden="true">
-          <svg viewBox="0 0 70 44"><line x1="6" y1="36" x2="64" y2="36" stroke="currentColor" stroke-width="1"/><path d="M8 36 Q20 36 24 12 Q28 36 40 36" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/><path d="M22 36 Q38 35 46 18 Q54 35 66 36" fill="none" stroke="var(--signal)" stroke-width="1.5"/></svg>
-        </span>
-        <span>
-          <div class="mod-num">03 · Sheets 3.3, 4.2–4.3</div>
-          <div class="mod-title">Drift &amp; Spread (Fokker–Planck)</div>
-          <div class="mod-sub">From jumps to SDE &amp; PDE, mean ODE by parts, Allee threshold</div>
-        </span>
-        <span class="read-dot" data-read-dot="m03">✓</span>
+      <a class="lesson-card" href="lessons/1-3-many-individuals-master-eq.html">
+        <div>
+          <div class="lesson-meta">Lesson 1.3 · Script Ch. 2.2.4–2.2.6 · Core</div>
+          <div class="lesson-title">Many Individuals &amp; Master Equations</div>
+          <div class="lesson-sub">Binomial death process, last death time, transition graphs, generator Q, stationary distribution, competing clocks · <strong>Sheet 2 Ex. 1–2</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="1-3">✓</span>
       </a>
     </li>
-
-    <li>
-      <a class="mod-card" href="m/04-characteristics-pgf.html">
-        <span class="mod-thumb" aria-hidden="true">
-          <svg viewBox="0 0 70 44"><line x1="10" y1="38" x2="62" y2="38" stroke="currentColor" stroke-width="1"/><line x1="10" y1="38" x2="10" y2="6" stroke="currentColor" stroke-width="1"/><path d="M24 38 Q26 20 18 7" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M34 38 L34 7" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/><path d="M44 38 Q48 20 58 7" fill="none" stroke="var(--signal)" stroke-width="1.6"/><circle cx="52" cy="16" r="2.5" fill="var(--signal)"/></svg>
-        </span>
-        <span>
-          <div class="mod-num">04 · Sheets 5.1 (exam), 4.4, 8.2</div>
-          <div class="mod-title">Riding Curves: Characteristics &amp; PGF</div>
-          <div class="mod-sub">Transport PDEs, chemotaxis, generating functions, 48h cold test</div>
-        </span>
-        <span class="read-dot" data-read-dot="m04">✓</span>
-      </a>
-    </li>
-
-    <li>
-      <a class="mod-card" href="m/05-discrete-maps.html">
-        <span class="mod-thumb" aria-hidden="true">
-          <svg viewBox="0 0 70 44"><line x1="10" y1="38" x2="60" y2="38" stroke="currentColor" stroke-width="1"/><line x1="10" y1="38" x2="60" y2="8" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/><path d="M10 38 Q30 4 60 36" fill="none" stroke="currentColor" stroke-width="1.4"/><polyline points="18,38 18,22 36,22 36,15 47,15 47,20" fill="none" stroke="var(--signal)" stroke-width="1.3"/></svg>
-        </span>
-        <span>
-          <div class="mod-num">05 · Sheets 5.2–5.4</div>
-          <div class="mod-title">Stepping in Time: Maps &amp; Ricker</div>
-          <div class="mod-sub">Cobwebs, |g'(x*)| &lt; 1, conjugacy, Ricker regression from data</div>
-        </span>
-        <span class="read-dot" data-read-dot="m05">✓</span>
-      </a>
-    </li>
-
-    <li>
-      <a class="mod-card" href="m/06-planar-odes.html">
-        <span class="mod-thumb" aria-hidden="true">
-          <svg viewBox="0 0 70 44"><line x1="10" y1="38" x2="62" y2="38" stroke="currentColor" stroke-width="1"/><line x1="10" y1="38" x2="10" y2="6" stroke="currentColor" stroke-width="1"/><line x1="34" y1="8" x2="34" y2="38" stroke="currentColor" stroke-width="1.1" stroke-dasharray="3 2"/><path d="M16 8 Q28 28 60 36" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="3 2"/><path d="M54 14 Q42 10 30 22 Q26 30 34 26" fill="none" stroke="var(--signal)" stroke-width="1.5"/><circle cx="34" cy="26" r="2.3" fill="var(--signal)"/></svg>
-        </span>
-        <span>
-          <div class="mod-num">06 · Sheets 6.1–6.2, 6.5, 7.1–7.2 (exam)</div>
-          <div class="mod-title">2D Phase Planes &amp; Ruling Out Loops</div>
-          <div class="mod-sub">Linear zoo, Jacobian, nullclines, Bendixson–Dulac, SIR exam task</div>
-        </span>
-        <span class="read-dot" data-read-dot="m06">✓</span>
-      </a>
-    </li>
-
   </ul>
 
-  <p class="tier-label">Secondary 07–08 · Extra Cushion</p>
-  <ul class="mod-grid">
+  <p class="section-label">Locked Course Map · Müller's Exact Chapter Order</p>
+  <p class="small muted">Everything below stays locked to the script's dependency order. New chapters are written one block ahead of your progress so you spend time solving, not rebuilding.</p>
 
-    <li>
-      <a class="mod-card" href="m/07-coalescent-genetics.html">
-        <span class="mod-thumb" aria-hidden="true">
-          <svg viewBox="0 0 70 44"><polyline points="14,38 14,24 28,24 28,38" fill="none" stroke="currentColor" stroke-width="1.3"/><polyline points="42,38 42,18 56,18 56,38" fill="none" stroke="currentColor" stroke-width="1.3"/><polyline points="21,24 21,10 49,10 49,18" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="35" cy="10" r="2.5" fill="var(--signal)"/></svg>
-        </span>
-        <span>
-          <div class="mod-num">07 · Sheets 2.3–2.4, 3.1–3.2</div>
-          <div class="mod-title">Looking Backwards: Coalescent &amp; DNA</div>
-          <div class="mod-sub">Wright–Fisher, harmonic bottleneck, IBD graph, Watterson &amp; pairwise &theta;</div>
-        </span>
-        <span class="read-dot" data-read-dot="m07">✓</span>
-      </a>
+  <ul class="syllabus-list">
+    <li class="syllabus-row is-skip">
+      <span class="tag is-skip">SKIP</span>
+      <div>
+        <div class="syl-title">Ch. 1.1–1.3 · Opening vignettes (pp. 3–6)</div>
+        <div class="syl-note">Introductory biology stories with no exam exercises.</div>
+      </div>
     </li>
 
-    <li>
-      <a class="mod-card" href="m/08-bifurcations-outbreaks.html">
-        <span class="mod-thumb" aria-hidden="true">
-          <svg viewBox="0 0 70 44"><line x1="8" y1="36" x2="62" y2="36" stroke="currentColor" stroke-width="1.4"/><path d="M40 36 C24 30 22 20 58 10" fill="none" stroke="var(--signal)" stroke-width="1.6"/><circle cx="40" cy="36" r="2.3" fill="currentColor"/></svg>
-        </span>
-        <span>
-          <div class="mod-num">08 · Sheets 7.3, 8.1, 8.3</div>
-          <div class="mod-title">Tipping Points &amp; Early Outbreaks</div>
-          <div class="mod-sub">Consistency equations, backward bifurcation, retentostat, extinction 1/R<sub>0</sub></div>
-        </span>
-        <span class="read-dot" data-read-dot="m08">✓</span>
-      </a>
+    <li class="syllabus-row">
+      <span class="tag is-core">CORE</span>
+      <div>
+        <div class="syl-title">Ch. 1.4 &amp; Ch. 2.1–2.2 · Compartments, Lifetimes &amp; Master Equations (pp. 6–30)</div>
+        <div class="syl-sheets">Live above as Lessons 1.1–1.3 · Sheet 1 Ex. 1–4, Sheet 2 Ex. 1–2 (+ Sheet 4 Ex. 1 review)</div>
+        <div class="syl-note">Skip Lie–Trotter proof and Banach–Tarski / measure-space reminder.</div>
+      </div>
     </li>
 
+    <li class="syllabus-row">
+      <span class="tag">OPTIONAL</span>
+      <div>
+        <div class="syl-title">Ch. 2.3 · Population Genetics: Moran, Wright–Fisher &amp; Coalescent (pp. 31–47)</div>
+        <div class="syl-sheets">Sheet 2 Ex. 3–4, Sheet 3 Ex. 1–2</div>
+        <div class="syl-note">Good extra cushion if time permits; safe to defer on the first pass.</div>
+      </div>
+    </li>
+
+    <li class="syllabus-row">
+      <span class="tag is-core">CORE</span>
+      <div>
+        <div class="syl-title">Ch. 2.4–2.6 · Diffusion Approximation, Fokker–Planck &amp; Mean ODEs (pp. 48–59)</div>
+        <div class="syl-sheets">Next up after Ch. 1 · Sheet 3 Ex. 3, Sheet 4 Ex. 2–3</div>
+        <div class="syl-note">Merges duplicate 2.4/2.5 sections in the script; skips rigorous Kramers–Moyal proofs.</div>
+      </div>
+    </li>
+
+    <li class="syllabus-row">
+      <span class="tag is-core">CORE</span>
+      <div>
+        <div class="syl-title">Ch. 2.7–2.9 · Transport PDEs &amp; Method of Characteristics (pp. 60–72)</div>
+        <div class="syl-sheets">Next up after Ch. 1 · Sheet 4 Ex. 4, <strong>Sheet 5 Ex. 1 (past exam)</strong></div>
+        <div class="syl-note">Merges duplicate 2.7–2.8/2.9 sections in the script.</div>
+      </div>
+    </li>
+
+    <li class="syllabus-row">
+      <span class="tag is-core">CORE</span>
+      <div>
+        <div class="syl-title">Ch. 3.1–3.5 · Discrete Maps, Cobwebs, Conjugacy &amp; Ricker (pp. 74–93)</div>
+        <div class="syl-sheets">Sheet 5 Ex. 2–4</div>
+        <div class="syl-note">Keep 1-line Li–Yorke statement and ω-limit set definition; skip Ch. 3.3 proof.</div>
+      </div>
+    </li>
+
+    <li class="syllabus-row">
+      <span class="tag is-core">CORE</span>
+      <div>
+        <div class="syl-title">Ch. 4.1–4.5 · 2D Planar ODEs, Nullclines, Bendixson–Dulac &amp; Reduction (pp. 94–108)</div>
+        <div class="syl-sheets">Sheet 6 Ex. 1–5, Sheet 7 Ex. 1, <strong>Sheet 7 Ex. 2 (past exam)</strong></div>
+        <div class="syl-note">Keep Hartman–Grobman and Poincaré–Bendixson as tools; skip proofs.</div>
+      </div>
+    </li>
+
+    <li class="syllabus-row">
+      <span class="tag is-core">CORE</span>
+      <div>
+        <div class="syl-title">Ch. 4.6 · Chemostat &amp; Bifurcations (pp. 109–123)</div>
+        <div class="syl-sheets">Sheet 7 Ex. 3a, c, d &amp; Ex. 4 · Optional: Sheet 8 Ex. 1 (consistency eq)</div>
+        <div class="syl-note">Skip multi-species chemostat proofs and Sheet 7 Ex. 3b subsolution trick.</div>
+      </div>
+    </li>
+
+    <li class="syllabus-row">
+      <span class="tag is-core">CORE</span>
+      <div>
+        <div class="syl-title">Ch. 5.1–5.4 · Birth–Death, PGF PDEs &amp; Early Outbreak R<sub>0</sub> (pp. 124–133)</div>
+        <div class="syl-sheets">Sheet 8 Ex. 2, Ex. 3a, Ex. 4</div>
+        <div class="syl-note">Skip Sheet 8 Ex. 3b ghost-coupling proof.</div>
+      </div>
+    </li>
+
+    <li class="syllabus-row">
+      <span class="tag">WAIT</span>
+      <div>
+        <div class="syl-title">Ch. 5.5–7 · OU Process, Critical Slowing Down &amp; Predator–Prey (pp. 134–183)</div>
+        <div class="syl-sheets">Sheets 9–12 (added once uploaded)</div>
+        <div class="syl-note">Skip quasi-steady-state edge cases and food-web essays unless put on a sheet.</div>
+      </div>
+    </li>
   </ul>
 
   <footer class="toc-footer">
-    <p><strong>How to use this:</strong> Read 01 &rarr; 08 in order. Every page starts with pictures and ends with real Sheet exercises. Copy any exercise into chat for <strong>AI Examiner</strong> mode, and do one 20-min blank-page problem per week.</p>
+    <p><strong>How to work through a lesson:</strong> Read calmly with the <a href="cheat-sheet.html">A4 Cheat Sheet</a> one tap away. When you hit an exercise tagged <strong>Head or Chat</strong>, commit to an actual answer before opening the solution. When you hit one tagged <strong>Paper or Blackboard</strong>, either work it on scrap paper for 6–8 minutes or copy its Blackboard key into chat and dictate the steps line by line.</p>
 
     <details class="disclosure">
-      <summary>AI Examiner prompt (voice or silent 1-line typing)</summary>
-      <p>Paste once as the first message of a chat, then paste any exercise key from a module page. <a href="examiner-prompt.md">Plain text</a>.</p>
-      <p><button class="text-btn" type="button" data-copy-target="examiner-prompt">Copy prompt</button></p>
-      <pre id="examiner-prompt" class="wrap">Be my strict examiner and blackboard for TUM MA 3601 (Mathematical Models in Biology 1, late-Feb written exam, one double-sided handwritten A4 cheat sheet allowed). I'm a 5th-semester math student aiming to pass efficiently. I'll either talk by voice or thumb-type short plain-text lines (e.g. S' = S - 3, x0 = 3 + (x-3)e^-t).
+      <summary>AI Blackboard prompt (voice or short 1-line typing)</summary>
+      <p>Paste once at the start of a chat, then paste any exercise's Blackboard key.</p>
+      <p><button class="text-btn" type="button" data-copy-target="examiner-prompt">Copy Blackboard prompt</button></p>
+      <pre id="examiner-prompt" class="wrap">Be my strict blackboard for TUM MA 3601 (Mathematical Models in Biology 1, written exam with one double-sided handwritten A4 cheat sheet). I am a 5th-semester math student and I will either talk by voice or type short plain-text lines.
 
-Rules
-1. ONE sub-part at a time. Never show the whole solution or jump ahead.
-2. Start every session (unless I say "skip warm-up") with 2 quick cold sub-parts from older pipelines so I practice picking the right A4 box without knowing the topic in advance.
-3. I commit the actual math line (in rough plain text or voice). You act as my literal blackboard:
-   - If my move is right, write the clean resulting line onto the board and ask for the next sub-part.
-   - If my move is valid but a dead end, show what my move actually produces (don't silently fix it) and ask for my next move.
-   - If my move has a sign/index/assumption bug, flag the exact bug without giving the answer away yet.
-4. Hint ladder ONLY when I type `h` (or say "hint"):
-   - Hint 1: name the A4 box ID only (e.g. [04.3]).
-   - Hint 2: state the exact algebraic/modeling move, not the result.
-   - Hint 3: reveal only this sub-part and move to the next.
-5. Keep replies short, plain text for phone readability (no wide tables, no meta-commentary, no fluff). At the end of a problem, list the 1–2 lines/traps I missed so I know what to sharpen on my A4 sheet.
-
-Reply first with just: "Board clear — paste an exercise key or tell me which pipeline to drill."</pre>
+Rules:
+1. One sub-part at a time. Never show the full solution ahead of me.
+2. I tell you the math move. If it is right, write the clean resulting line onto the board and ask for the next step. If it is a valid dead end, show what it actually produces without silently fixing it. If there is a sign/index/assumption bug, point to the exact bug without giving away the answer yet.
+3. Give a hint only when I ask for one: first name the A4 box, next name the move, and only reveal the sub-part if I ask a third time.
+4. Keep replies short and readable on a phone.</pre>
     </details>
-
-    <p style="margin-top:1.2em"><small><strong>Safe to skip for passing:</strong> measure-theoretic convergence proofs, Li–Yorke chaos proof, quasi-steady-state edge cases, ghost coupling proof (8.3b), retentostat subsolution proof (7.3b), biology essays. Upcoming Sheets 9–12 (OU, slowing down, Lotka–Volterra) will slot in as 09–10.</small></p>
   </footer>
 
 </main>

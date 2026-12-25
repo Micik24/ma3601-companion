@@ -3,208 +3,249 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>From a Story to an ODE · MA 3601</title>
-<meta name="description" content="MA 3601 Lesson 1.1: turning a verbal story into compartments, events, a stoichiometric matrix N, a rate vector v and the ODE x' = N v(x).">
+<title>1.1 From a Story to an ODE · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 1.1 (Script Ch. 1.4): compartments, events, stoichiometric matrix N, rate vector v, closed vs. open systems, and Sheet 1 Exercise 1.">
+<meta name="theme-color" content="#ffffff">
 <script>
 (function () {
-  var t = null;
-  try { t = localStorage.getItem("ma3601-theme"); } catch (e) {}
-  if (t !== "light" && t !== "dark") {
-    t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
   }
-  document.documentElement.setAttribute("data-theme", t);
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
 <script defer src="../assets/app.js"></script>
 </head>
 <body>
 
-<header class="topbar"><div class="topbar-inner"><a class="brand" href="../index.html">← Contents</a><nav class="topbar-nav"><a href="../cheat-sheet.html">Cheat sheet</a><button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">◐</button></nav></div></header>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
 
 <main class="page">
 
 <header class="lesson-header">
-  <p class="kicker">Chapter 1 · Lesson 1 of 3</p>
+  <p class="kicker">Chapter 1 · Lesson 1.1 · Script Ch. 1.4 (pp. 6–14)</p>
   <h1>From a Story to an ODE</h1>
-  <p class="lead">Every model in this course starts the same way: count the buckets, list what can happen, and let the bookkeeping write the equations for you.</p>
+  <p class="lead">How to turn a plain verbal description of a population into compartments, a stoichiometric matrix, a rate vector, and a system of differential equations — and how to tell whether the total population is conserved.</p>
 </header>
 
-<h2>Buckets first, equations later</h2>
-
-<p>Suppose you want to predict how a flu wave moves through a city, or how fast the queue in front of a shop clears. Nobody starts by staring at a differential equation. You start with two plain questions:</p>
-
-<ol>
-  <li><strong>What do I need to know right now?</strong> That gives you the <em>buckets</em> (compartments) and how full each one is: the <em>state</em>.</li>
-  <li><strong>What can happen?</strong> That gives you the <em>events</em> that move individuals from one bucket to another.</li>
-</ol>
-
-<p>Answer those two honestly and the ODE almost writes itself.</p>
-
-<h2>The SIR story</h2>
-
-<p>Split a closed population into susceptible, infected and recovered people. The state at time $t$ is</p>
-
-$$\vec x(t) = \big(S(t),\, I(t),\, R(t)\big)^T .$$
-
-<p>These are real numbers, even though people come in whole units. That small crack gets repaired in Lesson 1.3.</p>
-
-<p>Two things can happen:</p>
-
-<ul>
-  <li><strong>Infection.</strong> A susceptible meets an infected and catches it. The number of S–I contacts per unit time grows with the number of infecteds <em>and</em> with the number of susceptibles, so infections happen at rate $\beta S I$.</li>
-  <li><strong>Recovery.</strong> Each infected recovers on their own, so the more infecteds, the more recoveries: rate $\alpha I$.</li>
-</ul>
-
-<p>What does "rate" mean here? It is change per unit time. Over a short window $\Delta t$,</p>
-
-<div class="math-scroll">
-$$S(t+\Delta t) - S(t) = -\beta S(t) I(t)\,\Delta t + O(\Delta t^2),$$
+<div class="skip-note">
+  <strong>Skipped from the script:</strong> Sections 1.1–1.3 (pp. 3–6) are short introductory biology vignettes with no exercises attached. Section 1.4 also includes a two-page proof of the Lie–Trotter formula and a greyed-out least-squares paragraph — safe to skip for the exam. Everything exam-relevant from Chapter 1 is kept below.
 </div>
 
-<p>so dividing by $\Delta t$ and letting $\Delta t \to 0$ gives $S' = -\beta S I$. A rate is simply the slope.</p>
+<h2>1. Compartments first, equations second</h2>
 
-<p>Each event, taken alone, gives its own little ODE. In a tiny window $\Delta t$ two independent processes barely notice each other, so their contributions just add up:</p>
+<p>Many problems in this course start as a short story in words: people catching a flu, bacteria consuming nutrients in a tank, or customers moving through a shop. Rather than guessing a differential equation straight from the paragraph, we always break the translation into two separate steps. First, we decide which groups of individuals we need to count at any given time $t$; these groups are called <strong>compartments</strong> (you can picture them as labeled buckets), and the vector holding their counts is called the <strong>state</strong> of the system. Second, we list every distinct <strong>event</strong> (or <strong>process</strong>) that can move individuals into, out of, or between those compartments.</p>
+
+<p>Let us walk through the standard example from the lecture: a simple epidemic in a population of people. Suppose every person is in one of three compartments — <strong>S</strong>usceptible (healthy and able to catch the disease), <strong>I</strong>nfected (currently sick and contagious), or <strong>R</strong>ecovered (healthy again and permanently immune). We collect their sizes at time $t$ into a column vector, the state vector</p>
 
 <div class="math-scroll">
-$$S' = -\beta S I, \qquad I' = \beta S I - \alpha I, \qquad R' = \alpha I .$$
+$$\vec x(t) = \begin{pmatrix} S(t) \\ I(t) \\ R(t) \end{pmatrix}.$$
+</div>
+
+<p>Strictly speaking, people come in whole numbers, whereas in an ordinary differential equation (ODE) we treat $S(t)$, $I(t)$, and $R(t)$ as smooth real numbers. When the population is large, that continuous approximation works very well; in Lesson 1.3 we will return to small populations where individuals have to be counted one by one.</p>
+
+<h2>2. Turning events into rates</h2>
+
+<p>Now that the state vector $\vec x = (S, I, R)^T$ is fixed, we ask what can happen to change those counts. In this basic SIR model there are only two events:</p>
+
+<ul>
+  <li><strong>Infection ($S \to I$).</strong> A susceptible person meets an infected person and catches the disease. If we assume the population mixes uniformly, the number of meetings between susceptibles and infecteds per unit time is proportional to the number of susceptibles <em>and</em> proportional to the number of infecteds. We therefore write the infection rate as $\beta S I$, where $\beta \gt 0$ is a constant combining contact frequency and transmission probability.</li>
+  <li><strong>Recovery ($I \to R$).</strong> Each infected person recovers on their own without needing to meet anyone else. If each individual recovers at per-capita rate $\alpha \gt 0$, then $I$ infected individuals together produce recoveries at total rate $\alpha I$.</li>
+</ul>
+
+<p>It helps to be completely clear about what the word <em>rate</em> means in an ODE. Saying that infections happen at rate $\beta S I$ means that over a very short time window $[t, t+\Delta t]$, the expected number of infections is $\beta S(t) I(t)\,\Delta t$ up to smaller $O(\Delta t^2)$ terms. If infection were the only event happening, then $S$ would lose that amount and $I$ would gain it:</p>
+
+<div class="math-scroll">
+$$S(t + \Delta t) - S(t) = -\beta S(t)I(t)\,\Delta t + O(\Delta t^2) \quad\Longrightarrow\quad \frac{S(t+\Delta t)-S(t)}{\Delta t} \xrightarrow{\Delta t \to 0} S'(t) = -\beta S I.$$
+</div>
+
+<p>The same short-window calculation for recovery alone gives $I' = -\alpha I$ and $R' = +\alpha I$. Now how do we combine the two events when both are running at the same time? Over a tiny slice $\Delta t$, two independent processes barely interfere with each other (the chance that both affect the same person inside the same tiny $\Delta t$ is $O(\Delta t^2)$, which vanishes when we divide by $\Delta t$ and send $\Delta t \to 0$). In the script this is justified formally by the Lie–Trotter formula, which says that alternating two flows on tiny steps converges to the flow of their sum. The practical rule for us is simple: <strong>when sub-processes act independently, we just add their right-hand sides.</strong> (The only caveat is when two actions are genuinely tied together — for instance, plants that only disperse seeds during reproduction — in which case they form one combined event rather than two separate ones.)</p>
+
+<p>Adding the infection and recovery contributions gives the Kermack–McKendrick SIR equations:</p>
+
+<div class="math-scroll">
+$$S' = -\beta S I, \qquad I' = \beta S I - \alpha I, \qquad R' = \alpha I.$$
 </div>
 
 <div class="check" data-check>
-  <p class="check-q">Both $S$ and $I$ double. The infection rate $\beta S I$ becomes…</p>
+  <p class="check-q">Quick check: if both $S$ and $I$ double at the same time, what happens to the infection rate $\beta S I$?</p>
   <div class="check-opts">
-    <button type="button" data-answer="wrong" data-feedback="Not quite. βSI is a product: doubling both factors gives 2 · 2 = 4 times as many contacts.">twice as large</button>
-    <button type="button" data-answer="correct" data-feedback="Right. Twice as many susceptibles, each meeting twice as many infecteds: four times the contacts.">four times as large</button>
+    <button type="button" data-answer="wrong" data-feedback="Not quite. Because βSI multiplies S and I together, doubling both gives (2S)(2I) = 4SI, four times as many contacts per unit time.">It doubles</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Twice as many susceptibles each meet twice as many infecteds, so the product βSI becomes four times as large.">It becomes four times as large</button>
   </div>
   <p class="check-fb" hidden></p>
 </div>
 
-<h2>The bookkeeping trick: $\mathbf N$ and $\vec v$</h2>
+<h2>3. Separating "what changes" from "how fast": $\mathbf N$ and $\vec v$</h2>
 
-<p>Look at the SIR equations again and separate two questions that are tangled together in them.</p>
+<p>Look back at the three SIR equations above. Notice that two different pieces of information are mixed together in every term: <em>which compartments change when one event happens</em>, and <em>how often that event happens</em>. The course introduces a compact matrix notation borrowed from chemistry that keeps those two pieces cleanly apart.</p>
 
-<p><em>What does one event do to the state?</em> One infection moves a single person from $S$ to $I$; one recovery moves a single person from $I$ to $R$:</p>
-
-<div class="math-scroll">
-$$\Delta\vec X_1 = \begin{pmatrix}-1\\ 1\\ 0\end{pmatrix}, \qquad \Delta\vec X_2 = \begin{pmatrix}0\\ -1\\ 1\end{pmatrix}.$$
-</div>
-
-<p><em>How often does each event fire?</em> That is its propensity:</p>
-
-$$g_1(\vec x) = \beta S I, \qquad g_2(\vec x) = \alpha I .$$
-
-<p>The rate of change of the state is "jump times how often", summed over events: ${\vec x}' = \sum_i g_i(\vec x)\,\Delta\vec X_i$. Stack the jumps as columns of a matrix and the propensities into a vector, and that sum is a single matrix–vector product:</p>
+<p>Start with the first piece — <strong>what one single firing of an event does to the state vector $\vec x = (S, I, R)^T$</strong>. When one single infection takes place, $S$ goes down by $1$, $I$ goes up by $1$, and $R$ does not change. We record that net change as a column vector $\Delta\vec X_1$, called the <strong>stoichiometric vector</strong> (or jump vector) of event 1. Similarly, one single recovery leaves $S$ untouched, reduces $I$ by $1$, and raises $R$ by $1$, giving a second stoichiometric vector $\Delta\vec X_2$:</p>
 
 <div class="math-scroll">
-$$\mathbf N = \big(\Delta\vec X_1,\ \Delta\vec X_2\big) = \begin{pmatrix}-1 &amp; 0\\ 1 &amp; -1\\ 0 &amp; 1\end{pmatrix}, \qquad \vec v(\vec x) = \begin{pmatrix}\beta S I\\ \alpha I\end{pmatrix}, \qquad {\vec x}' = \mathbf N\,\vec v(\vec x).$$
+$$\Delta\vec X_1 = \begin{pmatrix} -1 \\ 1 \\ 0 \end{pmatrix} \;\text{(one infection)}, \qquad \Delta\vec X_2 = \begin{pmatrix} 0 \\ -1 \\ 1 \end{pmatrix} \;\text{(one recovery)}.$$
 </div>
 
-<p>Read row two out loud: $I' = 1\cdot\beta SI + (-1)\cdot\alpha I$. Exactly the SIR equation.</p>
+<p>Next comes the second piece — <strong>how frequently each event fires per unit time</strong>. That speed function is called the <strong>propensity function</strong> (or simply the event rate) $g_i(\vec x)$. For infection, the propensity is $g_1(\vec x) = \beta S I$; for recovery, the propensity is $g_2(\vec x) = \alpha I$. Notice that each propensity depends on the current state $\vec x$, whereas the stoichiometric vectors $\Delta\vec X_1, \Delta\vec X_2$ are pure constant columns of integers.</p>
 
-<p>The $\Delta\vec X_i$ are called <strong>stoichiometric vectors</strong>, $\mathbf N$ the <strong>stoichiometric matrix</strong>, the $g_i$ <strong>propensities</strong> and $\vec v$ the <strong>rate vector</strong>; the words come from chemistry, where reactions are written exactly this way.</p>
+<p>To get the total rate of change $\vec x'$, we multiply each event's jump vector $\Delta\vec X_i$ by its propensity $g_i(\vec x)$ and sum over all events: $\vec x' = g_1(\vec x)\,\Delta\vec X_1 + g_2(\vec x)\,\Delta\vec X_2$. Now stack the stoichiometric vectors side by side as the columns of a matrix $\mathbf N$ (the <strong>stoichiometric matrix</strong> — one row per compartment, one column per event), and stack the propensities into a column vector $\vec v(\vec x)$ (the <strong>rate vector</strong>, also called the propensity vector). Then the sum becomes one clean matrix–vector product:</p>
 
-<p>Why bother? Because $\mathbf N$ says <em>who moves where</em> and $\vec v$ says <em>how fast</em>, and you can change one without touching the other. Better still, the very same pairs $(\Delta\vec X_i, g_i)$ become the random jumps of the stochastic model in Lesson 1.3.</p>
+<div class="math-scroll">
+$$\mathbf N = \big(\Delta\vec X_1,\; \Delta\vec X_2\big) = \begin{pmatrix} -1 &amp; 0 \\ 1 &amp; -1 \\ 0 &amp; 1 \end{pmatrix}, \qquad \vec v(\vec x) = \begin{pmatrix} g_1(\vec x) \\ g_2(\vec x) \end{pmatrix} = \begin{pmatrix} \beta S I \\ \alpha I \end{pmatrix}, \qquad \vec x' = \mathbf N\,\vec v(\vec x).$$
+</div>
+
+<p>Let us multiply $\mathbf N\,\vec v(\vec x)$ out row by row just to verify that nothing magical happened. Row 1 gives $(-1)(\beta SI) + (0)(\alpha I) = -\beta SI = S'$. Row 2 gives $(1)(\beta SI) + (-1)(\alpha I) = \beta SI - \alpha I = I'$. Row 3 gives $(0)(\beta SI) + (1)(\alpha I) = \alpha I = R'$. We recover the exact SIR system.</p>
+
+<p>Why does the course bother writing $\vec x' = \mathbf N\,\vec v(\vec x)$ instead of writing the ODEs directly? There are two practical payoffs. First, $\mathbf N$ captures the <em>wiring</em> of the model (who moves where) while the rate vector $\vec v(\vec x)$ captures the <em>speed laws</em>, so you can test conservation laws directly on $\mathbf N$ without even looking at $\vec v$. Second, once we move to random populations in Lesson 1.3, the exact same pairs of jump vector $\Delta\vec X_i$ and propensity $g_i(\vec x)$ define the stochastic Markov chain.</p>
 
 <div class="key-idea">
-  <p>State → events → for each event a jump $\Delta\vec X_i$ and a propensity $g_i(\vec x)$ → ${\vec x}' = \mathbf N\,\vec v(\vec x)$.</p>
+  <p><strong>Standard recipe (A4 box [01.1]):</strong> choose the state vector $\vec x$ (the compartments) $\to$ list each event's jump vector $\Delta\vec X_i$ and propensity $g_i(\vec x)$ $\to$ assemble the stoichiometric matrix $\mathbf N = (\Delta\vec X_1, \dots, \Delta\vec X_k)$ and rate vector $\vec v(\vec x) = (g_1, \dots, g_k)^T$ $\to$ write $\vec x' = \mathbf N\,\vec v(\vec x)$.</p>
 </div>
 
-<h2>Closed or open?</h2>
+<h2>4. Closed vs. open systems</h2>
 
-<p>Here is a three-bucket story you will meet in the exercise below: kids <em>running</em> to a shop ($R$), <em>queuing</em> inside ($Q$), and walking out having <em>bought</em> a game ($B$). Watch the total.</p>
+<p>One of the first structural questions you will be asked about any compartment model is whether the total number of individuals stays constant over time. To check this neatly using linear algebra, let $e = (1, 1, \dots, 1)^T$ be the column vector of all ones (having the same length as the state vector $\vec x$). Taking the dot product $e^T \vec x$ simply adds all compartment counts together — for SIR, $e^T\vec x = S + I + R$. Now differentiate that total with respect to time and substitute $\vec x' = \mathbf N\,\vec v(\vec x)$:</p>
+
+<div class="math-scroll">
+$$\frac{d}{dt}\big(e^T \vec x\big) = e^T \vec x' = e^T \mathbf N\,\vec v(\vec x).$$
+</div>
+
+<p>What is the row vector $e^T \mathbf N$? Multiplying any matrix on the left by $(1, 1, \dots, 1)$ simply adds up the entries of each column. So the $j$-th entry of $e^T \mathbf N$ is the sum of the entries in column $j$ — that is, the net number of individuals created or destroyed by one firing of event $j$. If every column of the stoichiometric matrix $\mathbf N$ sums to zero, then $e^T \mathbf N = 0^T$, which forces $\frac{d}{dt}(e^T\vec x) = 0$ no matter what the rate vector $\vec v(\vec x)$ looks like. In that case every event merely moves an individual from one bucket to another, nobody enters from outside or leaves forever, and we call the system <strong>closed</strong>.</p>
+
+<p>If at least one column of $\mathbf N$ has a nonzero sum — for example, a birth or arrival event with jump vector $(1, 0, 0)^T$ (column sum $+1$), or a death event with jump vector $(0, -1, 0)^T$ (column sum $-1$) — then $e^T \mathbf N \ne 0^T$, individuals can enter or leave the total population, and the system is <strong>open</strong>.</p>
+
+<p>Watch this in action on the three-compartment chain you are about to model in Sheet 1 Exercise 1: kids moving from bucket $R$ (running to a shop) to $Q$ (queuing inside) to $B$ (already bought the game).</p>
 
 <figure class="ink-figure" id="fig-shop">
-  <svg viewBox="0 0 340 200" width="100%" role="img" aria-label="Three boxes R, Q and B connected by arrows. Dots move from R to Q to B. An optional arrival arrow feeds new dots into R.">
-    <g fill="none" stroke="currentColor" stroke-width="1.25">
-      <rect x="8" y="44" width="80" height="80" rx="6"/>
-      <rect x="130" y="44" width="80" height="80" rx="6"/>
-      <rect x="252" y="44" width="80" height="80" rx="6"/>
-      <line x1="92" y1="84" x2="121" y2="84"/>
-      <line x1="214" y1="84" x2="243" y2="84"/>
+  <svg viewBox="0 0 340 192" width="100%" role="img" aria-label="Three boxes R, Q and B connected by arrows with rates alpha R and beta Q. Dots move from R to Q to B. An optional arrival arrow feeds new dots into R.">
+    <g fill="none" stroke="currentColor" stroke-width="1.3">
+      <rect x="8" y="42" width="80" height="80" rx="5"/>
+      <rect x="130" y="42" width="80" height="80" rx="5"/>
+      <rect x="252" y="42" width="80" height="80" rx="5"/>
+      <line x1="92" y1="82" x2="121" y2="82"/>
+      <line x1="214" y1="82" x2="243" y2="82"/>
     </g>
     <g fill="currentColor">
-      <polygon points="127,84 119,80 119,88"/>
-      <polygon points="249,84 241,80 241,88"/>
+      <polygon points="127,82 119,78 119,86"/>
+      <polygon points="249,82 241,78 241,86"/>
     </g>
-    <g fill="currentColor" font-size="11" text-anchor="middle" opacity="0.75">
-      <text x="110" y="74">αR</text>
-      <text x="231" y="74">βQ</text>
+    <g fill="currentColor" font-size="11" text-anchor="middle" opacity="0.72">
+      <text x="109" y="72">αR</text>
+      <text x="231" y="72">βQ</text>
     </g>
-    <g data-arrivals opacity="0.12" style="transition: opacity .4s ease">
-      <line x1="48" y1="4" x2="48" y2="34" stroke="currentColor" stroke-width="1.25" stroke-dasharray="3 3"/>
-      <polygon points="48,40 44,32 52,32" fill="currentColor"/>
-      <text x="58" y="22" font-size="11" fill="currentColor">new arrivals</text>
+    <g data-arrivals opacity="0.12" style="transition: opacity .35s ease">
+      <line x1="48" y1="6" x2="48" y2="33" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 3"/>
+      <polygon points="48,39 44,31 52,31" fill="currentColor"/>
+      <text x="58" y="22" font-size="11" fill="currentColor">+</text>
     </g>
     <g data-dots></g>
     <g fill="currentColor" text-anchor="middle">
-      <text x="48" y="142" font-size="10.5" opacity="0.7">R · running</text>
-      <text x="170" y="142" font-size="10.5" opacity="0.7">Q · queuing</text>
-      <text x="292" y="142" font-size="10.5" opacity="0.7">B · bought</text>
-      <text x="48" y="161" font-size="15" font-weight="600" data-count="0">24</text>
-      <text x="170" y="161" font-size="15" font-weight="600" data-count="1">0</text>
-      <text x="292" y="161" font-size="15" font-weight="600" data-count="2">0</text>
-      <text x="170" y="188" font-size="12.5" data-total>R + Q + B = 24</text>
+      <text x="48" y="139" font-size="12" opacity="0.72">R</text>
+      <text x="170" y="139" font-size="12" opacity="0.72">Q</text>
+      <text x="292" y="139" font-size="12" opacity="0.72">B</text>
+      <text x="48" y="158" font-size="14.5" font-weight="600" data-count="0">24</text>
+      <text x="170" y="158" font-size="14.5" font-weight="600" data-count="1">0</text>
+      <text x="292" y="158" font-size="14.5" font-weight="600" data-count="2">0</text>
+      <text x="170" y="183" font-size="12" opacity="0.82" data-total>R + Q + B = 24</text>
     </g>
   </svg>
   <div class="ink-controls" role="group" aria-label="System type">
     <button type="button" data-mode="closed" aria-pressed="true">Closed</button>
-    <button type="button" data-mode="open" aria-pressed="false">Open (new arrivals)</button>
+    <button type="button" data-mode="open" aria-pressed="false">Open (+ arrivals)</button>
     <button type="button" data-reset>Reset</button>
   </div>
-  <figcaption>Each dot is one kid. In <strong>Closed</strong> mode dots only move between buckets, so $R+Q+B$ never changes. Switch on new arrivals and the total starts to climb.</figcaption>
+  <figcaption>In <strong>Closed</strong> mode, dots only hop along $R \to Q \to B$: every arrow removes $1$ from one box and adds $1$ to the next, so $e^T\mathbf N = (0,0)$ and $R+Q+B$ stays fixed. Turn on arrivals from outside and a new column $(1,0,0)^T$ enters $\mathbf N$, making the system <strong>Open</strong>.</figcaption>
 </figure>
 
-<p>The total population is $e^T\vec x$ with $e = (1,\dots,1)^T$. Differentiate:</p>
-
-$$\frac{d}{dt}\big(e^T\vec x\big) = e^T\mathbf N\,\vec v(\vec x).$$
-
-<p>The row vector $e^T\mathbf N$ is just the list of column sums of $\mathbf N$. If every column sums to $0$, meaning every event only <em>moves</em> someone and nobody is created or destroyed, then $e^T\mathbf N = 0$ and the total is constant, <em>whatever the rate functions are</em>. That is a <strong>closed</strong> system. A column with a nonzero sum is an event that adds or removes individuals: the system is <strong>open</strong>.</p>
-
-<p>For SIR, both columns of $\mathbf N$ sum to zero, so $S+I+R$ is conserved.</p>
+<p>Notice one subtle generalization worth keeping in the back of your mind: sometimes a <em>weighted</em> sum $w^T\vec x$ is conserved even if the plain sum $e^T\vec x$ is not (for instance, total mass or total enzyme+complex count in chemistry). The exact same calculation gives $\frac{d}{dt}(w^T\vec x) = w^T\mathbf N\,\vec v(\vec x)$, so $w^T\vec x$ is conserved whenever $w^T\mathbf N = 0^T$.</p>
 
 <div class="check" data-check>
-  <p class="check-q">Add births to SIR: a new susceptible appears, $\Delta\vec X_3 = (1,0,0)^T$. Open or closed?</p>
+  <p class="check-q">Quick check: suppose we add births to the SIR model, where a new susceptible enters the population with stoichiometric vector $\Delta\vec X_3 = (1, 0, 0)^T$. Is the system open or closed?</p>
   <div class="check-opts">
-    <button type="button" data-answer="correct" data-feedback="Open. The new column sums to 1, so the total grows by one with every birth.">Open</button>
-    <button type="button" data-answer="wrong" data-feedback="Look at the column sum: 1 + 0 + 0 = 1, not 0. Each birth adds a person, so the system is open.">Closed</button>
+    <button type="button" data-answer="correct" data-feedback="Open. The new column sums to 1 + 0 + 0 = 1 ≠ 0, so eᵀN = (0, 0, 1) ≠ 0ᵀ and the total population S + I + R grows whenever births fire.">Open</button>
+    <button type="button" data-answer="wrong" data-feedback="Check the column sums via eᵀN: the third column sums to 1 + 0 + 0 = 1, not 0. Because births create new individuals, the total is not conserved — the system is open.">Closed</button>
   </div>
   <p class="check-fb" hidden></p>
 </div>
 
-<div class="exercise" id="ex-s1-1">
-  <p class="ex-label">Sheet 1 · Exercise 1</p>
+<section class="exercise" id="ex-s1-1">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 1 · Exercise 1 · A4 [01.1]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
   <h3 class="ex-title">The computer game shop</h3>
-  <p>A shop sells the latest computer game. It is old-fashioned: not available online, only in this one shop. Some kids are running to the shop, some are queuing inside, and some have already bought the game.</p>
-  <p>Come up with an ODE model. What is the state of the system? What are the processes? Which are the stoichiometric vectors and the propensity functions? What are the stoichiometric matrix and the rate vector, and what does the ODE look like? Is the system closed or open?</p>
+  <p class="ex-cue">Say or think through the state, the two jump vectors, the propensities, the ODEs, and the closed/open check before opening the solution.</p>
+  <p>A shop sells the latest computer game — old-fashioned, not available online, only at this one shop. There are kids running to the shop, kids queued up in the shop, and kids who have already bought the game. Come up with an ODE model.</p>
+  <p>What is the state of the system? What are the processes? Which are the stoichiometric vectors and the propensity functions? What are the stoichiometric matrix and the rate vector? How does the ODE look? Do you describe a closed or an open system?</p>
+
   <details class="disclosure">
     <summary>Hint</summary>
-    <p>Three kinds of kids, so three buckets. Every kid makes the same trip in the same order: how many different events is that, and what is each event's speed naturally proportional to?</p>
+    <p>You have three groups of kids, so pick three compartments $(R, Q, B)^T$. Every kid takes two sequential steps ($R \to Q$, then $Q \to B$). For each step, write down (1) its jump vector $\Delta\vec X_i$ (the change in $(R,Q,B)$ when one kid makes that step) and (2) its propensity $g_i(\vec x)$ (proportional to the number of kids currently available to make that step). Finally, sum each column of $\mathbf N$ to test $e^T\mathbf N = 0^T$.</p>
   </details>
+
   <details class="disclosure">
-    <summary>Solution</summary>
-    <p><strong>State.</strong> $\vec x = (R, Q, B)^T$: kids running, queuing, and done.</p>
-    <p><strong>Processes.</strong> (1) A running kid reaches the shop and joins the queue. Each runner arrives independently at rate $\alpha$, so $g_1 = \alpha R$. (2) A queuing kid buys the game, each at rate $\beta$, so $g_2 = \beta Q$.</p>
+    <summary>Full solution</summary>
+    <p><strong>State (compartments).</strong> Let $R(t)$ be the number of kids running to the shop, $Q(t)$ the number queued up inside, and $B(t)$ the number who have already bought the game. The state vector is $\vec x(t) = (R(t), Q(t), B(t))^T$.</p>
+    <p><strong>Processes, stoichiometric vectors (jumps), and propensities (rates).</strong> There are two events:</p>
+    <ol>
+      <li><em>Joining the queue ($R \to Q$):</em> one runner arrives at the shop, so $R$ drops by $1$ and $Q$ rises by $1$. The stoichiometric vector is $\Delta\vec X_1 = (-1, 1, 0)^T$. Assuming each runner arrives independently at per-capita rate $\alpha \gt 0$, the propensity function is $g_1(\vec x) = \alpha R$.</li>
+      <li><em>Buying the game ($Q \to B$):</em> one queued kid buys the game and leaves the queue, so $Q$ drops by $1$ and $B$ rises by $1$. The stoichiometric vector is $\Delta\vec X_2 = (0, -1, 1)^T$. Assuming each queued kid is served at rate $\beta \gt 0$, the propensity function is $g_2(\vec x) = \beta Q$. (Note: if a single cashier serves at a fixed maximum speed regardless of queue length, $g_2$ could instead be a constant $\beta$ while $Q \gt 0$; linear rate $\beta Q$ is the standard simplest choice.)</li>
+    </ol>
+    <p><strong>Stoichiometric matrix $\mathbf N$ and rate vector $\vec v(\vec x)$.</strong> Stack the two jump vectors as columns of $\mathbf N$ and the two propensities into $\vec v$:</p>
     <div class="math-scroll">
-    $$\Delta\vec X_1 = \begin{pmatrix}-1\\ 1\\ 0\end{pmatrix},\quad \Delta\vec X_2 = \begin{pmatrix}0\\ -1\\ 1\end{pmatrix},\quad \mathbf N = \begin{pmatrix}-1 &amp; 0\\ 1 &amp; -1\\ 0 &amp; 1\end{pmatrix},\quad \vec v(\vec x) = \begin{pmatrix}\alpha R\\ \beta Q\end{pmatrix}.$$
+    $$\mathbf N = \begin{pmatrix} -1 &amp; 0 \\ 1 &amp; -1 \\ 0 &amp; 1 \end{pmatrix}, \qquad \vec v(\vec x) = \begin{pmatrix} \alpha R \\ \beta Q \end{pmatrix}.$$
     </div>
-    <p><strong>ODE.</strong> ${\vec x}' = \mathbf N\vec v(\vec x)$, that is</p>
+    <p><strong>ODE system.</strong> Multiply out $\vec x' = \mathbf N\,\vec v(\vec x)$ row by row:</p>
     <div class="math-scroll">
-    $$R' = -\alpha R, \qquad Q' = \alpha R - \beta Q, \qquad B' = \beta Q .$$
+    $$R' = -\alpha R, \qquad Q' = \alpha R - \beta Q, \qquad B' = \beta Q.$$
     </div>
-    <p><strong>Closed.</strong> $e^T\mathbf N = (0, 0)$, so $R + Q + B$ stays constant: kids only move along the chain. If new kids could start running from outside, that event would have column $(1,0,0)^T$ and the system would become open.</p>
+    <p><strong>Closed or open?</strong> Multiply on the left by $e^T = (1, 1, 1)$ to check the column sums of $\mathbf N$:</p>
+    <div class="math-scroll">
+    $$e^T \mathbf N = \begin{pmatrix} 1 &amp; 1 &amp; 1 \end{pmatrix}\begin{pmatrix} -1 &amp; 0 \\ 1 &amp; -1 \\ 0 &amp; 1 \end{pmatrix} = \begin{pmatrix} 0 &amp; 0 \end{pmatrix} = 0^T.$$
+    </div>
+    <p>Hence $(R + Q + B)' = e^T\mathbf N\,\vec v(\vec x) = 0$: the total number of kids is conserved, so the system is <strong>closed</strong>. (If new kids could start running from outside at some rate $\gamma$, that third event would add a column $(1, 0, 0)^T$ whose sum is $1 \ne 0$, turning it into an open system.)</p>
   </details>
-</div>
 
-<h2>Next: one individual at a time</h2>
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s1-1">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s1-1" hidden>Exercise: Sheet 1 Ex. 1 (Computer game shop, A4 [01.1]).
+Sub-parts to walk me through one at a time:
+(a) Define the state vector x = (R, Q, B)^T and the two processes (R -> Q and Q -> B).
+(b) Give the stoichiometric vectors Delta X_1 = (-1,1,0)^T, Delta X_2 = (0,-1,1)^T and propensities g_1 = alpha*R, g_2 = beta*Q.
+(c) Assemble N and v(x), multiply out x' = N v(x), and test whether the system is closed via e^T N = 0^T (plus what extra column would make it open).</pre>
+</section>
 
-<p>In every model above we wrote "leaves at rate $\alpha$" for a whole crowd. But what does a constant per-capita rate actually mean for <em>one single</em> runner, channel or patient? That is Lesson 1.2.</p>
+<h2>5. Looking ahead</h2>
+
+<p>In every ODE above we wrote phrases like "leaves at per-capita rate $\alpha$" for a whole crowd of individuals. In Lesson 1.2 we zoom all the way in to <em>one single</em> individual — a single ion channel or a single football player — and ask what a rate really means when the exit time is random.</p>
 
 <div class="ai-copy-bar">
-  <button type="button" class="text-btn" data-lesson-read="1-1">Mark as read</button>
-  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson context for AI</button>
+  <button type="button" class="text-btn" data-lesson-read="1-1">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
 </div>
 
 <nav class="lesson-nav" aria-label="Lesson navigation">
@@ -212,17 +253,13 @@ $$\frac{d}{dt}\big(e^T\vec x\big) = e^T\mathbf N\,\vec v(\vec x).$$
   <a class="next" href="1-2-lifetimes-and-hazards.html"><small>Next</small>1.2 Random Lifetimes &amp; Hazards →</a>
 </nav>
 
-<pre id="lesson-ai-context" hidden>MA 3601 (TUM, Mathematical Models in Biology 1) - Lesson 1.1: From a story to an ODE
-1. Recipe: define the state (compartments), list the events, then write the ODE.
-2. SIR: x = (S, I, R)^T; infection at rate beta*S*I (contacts scale with S and I), recovery at rate alpha*I.
-3. A rate is change per unit time: S(t+dt) - S(t) = -beta*S*I*dt + O(dt^2), so S' = -beta*S*I.
-4. Independent sub-processes: their right-hand sides simply add.
-5. Each event i has a stoichiometric vector Delta X_i (change of state) and a propensity g_i(x) (how often it fires).
-6. N = (Delta X_1, ..., Delta X_k), v(x) = (g_1(x), ..., g_k(x))^T, ODE: x' = N v(x). N = who moves where, v = how fast.
-7. SIR: N = [[-1, 0], [1, -1], [0, 1]], v = (beta*S*I, alpha*I)^T.
-8. Closed vs open: d/dt (e^T x) = e^T N v(x); if every column of N sums to 0 the total is conserved for any rates (closed).
-9. Sheet 1 Ex 1 (game shop): x = (R, Q, B); Delta X_1 = (-1, 1, 0), g_1 = alpha*R; Delta X_2 = (0, -1, 1), g_2 = beta*Q; R' = -alpha R, Q' = alpha R - beta Q, B' = beta Q; closed (e^T N = 0).
-10. Next lesson: what a constant per-capita rate means for one individual (hazard rates, exponential lifetimes).</pre>
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 1.1: From a Story to an ODE (Script Ch. 1.4).
+- State vector x(t) holds compartment counts; events move individuals between compartments.
+- Independent sub-processes add their right-hand sides (Lie-Trotter principle; proof skipped).
+- Each event i has a stoichiometric vector Delta X_i (net change of x from one event) and propensity function g_i(x) (rate at which it fires).
+- Stoichiometric matrix N = (Delta X_1, ..., Delta X_k); rate vector v(x) = (g_1, ..., g_k)^T; ODE: x' = N v(x).
+- Conservation: (e^T x)' = e^T N v(x), where e = (1,...,1)^T. Closed iff e^T N = 0^T (every column sums to 0).
+- Sheet 1 Ex 1 (game shop): x = (R, Q, B)^T, N = [[-1,0],[1,-1],[0,1]], v = (alpha R, beta Q)^T, R' = -alpha R, Q' = alpha R - beta Q, B' = beta Q, closed.</pre>
 
 </main>
 
@@ -239,11 +276,11 @@ $$\frac{d}{dt}\big(e^T\vec x\big) = e^T\mathbf N\,\vec v(\vec x).$$
   var resetBtn = fig.querySelector("[data-reset]");
   var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  var BOX_X = [8, 130, 252], TOP = 44, COLS = 7, SLOTS = 49, START = 24, CAP = 46;
-  var RATE = [0.4, 0.28];      /* per kid per second: R -> Q, Q -> B */
-  var LAMBDA = 1.1;            /* arrivals per second in open mode */
-  var MID = [{ x: 110, y: 84 }, { x: 231, y: 84 }];
-  var FLIGHT = 0.9;            /* seconds a dot spends travelling */
+  var BOX_X = [8, 130, 252], TOP = 42, COLS = 7, SLOTS = 49, START = 24, CAP = 46;
+  var RATE = [0.4, 0.28];
+  var LAMBDA = 1.1;
+  var MID = [{ x: 109, y: 82 }, { x: 231, y: 82 }];
+  var FLIGHT = 0.9;
 
   var open = false, dots = [], occ = [], counts = [0, 0, 0];
   var running = false, visible = true, last = 0, restartAt = 0;
@@ -290,7 +327,7 @@ $$\frac{d}{dt}\big(e^T\vec x\big) = e^T\mathbf N\,\vec v(\vec x).$$
   function total() { return counts[0] + counts[1] + counts[2]; }
   function updateText() {
     for (var i = 0; i < 3; i++) countEls[i].textContent = String(counts[i]);
-    totalEl.textContent = "R + Q + B = " + total() + (open ? "  (arrivals on)" : "  (constant)");
+    totalEl.textContent = "R + Q + B = " + total();
   }
   function reset() {
     while (layer.firstChild) layer.removeChild(layer.firstChild);

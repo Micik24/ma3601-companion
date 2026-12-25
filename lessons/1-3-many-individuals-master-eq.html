@@ -2,33 +2,30 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Many Individuals &amp; Master Equations · MA 3601</title>
-<meta name="description" content="From N random lifetimes to master equations, transition graphs and stationary distributions.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1.3 Many Individuals &amp; Master Equations · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 1.3 (Script Ch. 2.2.4–2.2.6): N independent lifetimes, master equations from transition graphs, generator Q, stationary distributions, competing clocks, and Sheet 2 Exercises 1–2.">
+<meta name="theme-color" content="#ffffff">
 <script>
 (function () {
-  var t = null;
-  try { t = localStorage.getItem("ma3601-theme"); } catch (e) { t = null; }
-  if (t !== "light" && t !== "dark") {
-    try { t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
-    catch (e) { t = "light"; }
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
   }
-  document.documentElement.setAttribute("data-theme", t);
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
 <script defer src="../assets/app.js"></script>
 <style>
-  /* Lesson-local figure internals. Ink only: currentColor + opacity. */
   .l13-fig svg { display: block; width: 100%; height: auto; color: inherit; overflow: visible; }
-  .l13-fig text { fill: currentColor; font-size: 11px; font-family: inherit; }
-  .l13-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-top: .6rem; }
-  .l13-controls .l13-sep { opacity: .3; }
-  .l13-controls button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-  .l13-readout { font-variant-numeric: tabular-nums; font-size: .85rem; opacity: .75; margin: .4rem 0 0; min-height: 1.3em; }
+  .l13-fig text { fill: currentColor; font-size: 11px; font-family: var(--font); }
+  .l13-sep { opacity: .35; margin: 0 2px; }
   .l13-dot-ring { fill: none; stroke: currentColor; stroke-opacity: .22; stroke-width: 1; }
   .l13-dot { fill: currentColor; transition: opacity .35s ease, transform .35s ease; transform-box: fill-box; transform-origin: center; }
   .l13-dot.is-dead { opacity: 0; transform: scale(.3); }
@@ -37,12 +34,12 @@
   .l13-step { stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linejoin: round; }
   .l13-cursor { stroke: currentColor; stroke-opacity: .3; stroke-width: 1; }
   .l13-node { fill: none; stroke: currentColor; stroke-width: 1.2; transition: stroke-width .15s ease; }
-  .l13-node.is-here { stroke-width: 2.6; }
+  .l13-node.is-here { stroke-width: 2.5; }
   .l13-edge { stroke: currentColor; stroke-width: 1.2; fill: none; opacity: .6; transition: opacity .2s ease; }
   .l13-reset { stroke: currentColor; stroke-width: 1; fill: none; opacity: .25; transition: opacity .2s ease; }
   .l13-edge.is-hot, .l13-reset.is-hot { opacity: 1; stroke-width: 2; }
   .l13-marker { fill: currentColor; transition: transform .16s ease-out; }
-  .l13-bar { fill: currentColor; opacity: .7; }
+  .l13-bar { fill: currentColor; opacity: .68; }
   .l13-theory { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 3 2; }
   .l13-faint { opacity: .55; }
   @media (prefers-reduced-motion: reduce) {
@@ -51,50 +48,79 @@
 </style>
 </head>
 <body>
-<header class="topbar"><div class="topbar-inner"><a class="brand" href="../index.html">← Contents</a><nav class="topbar-nav"><a href="../cheat-sheet.html">Cheat sheet</a><button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">◐</button></nav></div></header>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
 
 <main class="page">
 
-<div class="lesson-header">
-  <p class="kicker">Chapter 1 · Lesson 3 of 3</p>
+<header class="lesson-header">
+  <p class="kicker">Chapter 1 · Lesson 1.3 · Script Ch. 2.2.4–2.2.6 (pp. 23–31)</p>
   <h1>Many Individuals &amp; Master Equations</h1>
-  <p class="lead">One random lifetime is a coin that eventually flips. A population is many coins flipping at once — and keeping track of them leads straight to the master equation, the workhorse of this course.</p>
+  <p class="lead">Scaling up from one individual to a finite population: why continuous-time chains jump one step at a time, how to read a master equation straight off a transition graph, how stationary distributions work, and why equilibrium only sees rate ratios.</p>
+</header>
+
+<div class="skip-note">
+  <strong>Skipped from the script:</strong> Remark 2.2 (p. 27, differentiating the binomial formula by hand to verify the death master equation) and the formal distinction between generator $A$ and infinitesimal generator $Q$ in Remark 2.3 are nice checks but safe to skip. Everything needed for Sheet 2 Exercises 1–2 and all later master-equation problems is covered below.
 </div>
 
-<h2>From one channel to $N$ channels</h2>
+<h2>1. From one individual to $N$ independent individuals</h2>
 
-<p>In the last lesson a single ion channel stayed open for an $\mathrm{Exp}(\mu)$ time, so $P(\text{still open at } t) = e^{-\mu t}$. A real membrane carries many channels. Put $N$ of them side by side, all open at $t = 0$, each closing independently, and let $Y_t$ be the number still open at time $t$.</p>
+<p>In Lesson 1.2 we tracked one single individual whose lifetime $T$ followed an exponential distribution $\mathrm{Exp}(\mu)$, meaning its probability of still being alive at time $t$ was $S(t) = e^{-\mu t}$. Now suppose we start at $t = 0$ with a cohort of $N$ identical, independent individuals (for example, $N$ open ion channels in a membrane, or $N$ infected people waiting to recover). Give each individual $j \in \{1, \dots, N\}$ an indicator variable $X_j(t)$ equal to $1$ if individual $j$ is still alive at time $t$ and $0$ if it has already died, and let $Y_t = \sum_{j=1}^N X_j(t)$ count how many are still alive at time $t$.</p>
 
-<p>Each channel is a coin that shows "open" with probability $e^{-\mu t}$, and the coins are independent. So, with no work at all,</p>
+<p>Because each individual is still alive independently with probability $e^{-\mu t}$, the total count $Y_t$ is simply the number of successes in $N$ independent coin flips with success probability $e^{-\mu t}$ — in other words, a binomial random variable:</p>
 
-<div class="math-scroll">$$Y_t \sim \mathrm{Bin}\big(N,\, e^{-\mu t}\big), \qquad E[Y_t] = N e^{-\mu t}.$$</div>
+<div class="math-scroll">
+$$Y_t \sim \mathrm{Bin}\big(N,\, e^{-\mu t}\big), \qquad E[Y_t] = N e^{-\mu t}, \qquad \mathrm{Var}(Y_t) = N e^{-\mu t}\big(1 - e^{-\mu t}\big).$$
+</div>
 
-<p>The mean solves $y' = -\mu y$, $y(0) = N$: the deterministic decay ODE from Lesson 1.1. The ODE describes the average; the randomness lives around it.</p>
+<p>Look at the mean $y(t) = E[Y_t] = N e^{-\mu t}$: it satisfies $y'(t) = -\mu y(t)$ with $y(0) = N$, which is the exact deterministic decay ODE from Lesson 1.1! The ODE tracks the average behavior of the cohort, while $Y_t$ fluctuates randomly around that average.</p>
 
-<h2>Why only one thing happens at a time</h2>
+<h2>2. Why only one event happens at a time</h2>
 
-<p>The binomial came for free because the channels never interact. In most models they do, and then we can't write $P(Y_t = i)$ down directly. Instead we ask a local question: <em>what can happen in a short window $[t, t+\Delta t]$?</em></p>
+<p>We got the binomial distribution for free only because the $N$ individuals never interacted. As soon as individuals interact (such as infection rate $\beta SI$, or a predator wiping out a group), we can no longer write down $P(Y_t = i)$ directly. Instead we go back to the local $\Delta t$ method from Lesson 1.2 and ask: <em>if $k$ individuals are alive at time $t$, what can happen during the tiny window $[t, t+\Delta t]$?</em></p>
 
-<p>Say $k$ individuals are alive. By memorylessness, each one dies in the window with probability $\mu\Delta t + o(\Delta t)$, independently of the others. So</p>
+<p>By memorylessness of the exponential lifetime, each of the $k$ living individuals dies in $[t, t+\Delta t]$ with probability $\mu\Delta t + O(\Delta t^2)$, independently of the others, and survives with probability $1 - \mu\Delta t + O(\Delta t^2)$. Let us compute the three possible outcomes explicitly:</p>
 
 <ul>
-  <li>exactly one dies: $k\mu\Delta t + o(\Delta t)$,</li>
-  <li>two or more die: at most $\binom{k}{2}(\mu\Delta t)^2 = O(\Delta t^2)$,</li>
-  <li>nobody dies: $1 - k\mu\Delta t + o(\Delta t)$.</li>
+  <li><strong>Nobody dies ($k \to k$):</strong> all $k$ individuals survive, so we multiply $(1 - \mu\Delta t + O(\Delta t^2))$ by itself $k$ times. Expanding via the binomial theorem gives $1 - k\mu\Delta t + O(\Delta t^2)$.</li>
+  <li><strong>Exactly one dies ($k \to k-1$):</strong> there are $k$ choices for which individual dies (each with probability $\mu\Delta t + O(\Delta t^2)$), while the other $k-1$ survive (probability $(1 - \mu\Delta t)^{k-1} = 1 + O(\Delta t)$). Multiplying gives $k\mu\Delta t + O(\Delta t^2)$.</li>
+  <li><strong>Two or more die ($k \to k-\ell$ with $\ell \ge 2$):</strong> we multiply at least two factors of $\mu\Delta t$, which produces $O(\Delta t^\ell) = O(\Delta t^2)$.</li>
 </ul>
 
-<p>Double events are second order. Once we divide by $\Delta t$ and let $\Delta t \to 0$ they vanish. In continuous time the population moves in single steps $k \to k-1$, at rate $k\mu$.</p>
+<p>When we later divide by $\Delta t$ and send $\Delta t \to 0$, every $O(\Delta t^2)$ term vanishes completely. In continuous time, simultaneous deaths have zero first-order probability: the population size $Y_t$ moves strictly in single steps $k \to k-1$ at total rate $k\mu$.</p>
 
-<p>Now track $p_i(t) = P(Y_t = i)$. To be in state $i$ at time $t + \Delta t$, you were either in $i+1$ and one died, or already in $i$ and nobody died:</p>
+<p>Now let $p_i(t) = P(Y_t = i)$ be the probability that exactly $i$ individuals are alive at time $t$ (for $i = 0, 1, \dots, N$). To land in state $i$ at time $t + \Delta t$, either the system was in state $i+1$ at time $t$ and one individual died (probability $(i+1)\mu\Delta t$), or it was already in state $i$ and nobody died (probability $1 - i\mu\Delta t$), up to $O(\Delta t^2)$ terms from two or more deaths:</p>
 
-<div class="math-scroll">$$p_i(t+\Delta t) = (i+1)\mu\Delta t\; p_{i+1}(t) + \big(1 - i\mu\Delta t\big)\, p_i(t) + o(\Delta t).$$</div>
+<div class="math-scroll">
+$$p_i(t+\Delta t) = (i+1)\mu\Delta t\,p_{i+1}(t) + \big(1 - i\mu\Delta t\big)\,p_i(t) + O(\Delta t^2).$$
+</div>
 
-<p>Subtract $p_i(t)$, divide by $\Delta t$, let $\Delta t \to 0$:</p>
+<p>Subtract $p_i(t)$ from both sides, divide by $\Delta t$, and let $\Delta t \to 0$. We obtain the <strong>master equation</strong> for the pure death process:</p>
 
 <div class="key-idea">
-  <div class="math-scroll">$$p_i'(t) = (i+1)\mu\, p_{i+1}(t) \;-\; i\mu\, p_i(t), \qquad i = 0, \dots, N,$$</div>
-  <p>with $p_{N+1} \equiv 0$. This is the <strong>master equation</strong>: probability flowing in from $i+1$, minus probability flowing out of $i$.</p>
+  <div class="math-scroll">
+  $$p_i'(t) = (i+1)\mu\,p_{i+1}(t) \;-\; i\mu\,p_i(t), \qquad i = 0, 1, \dots, N \quad (\text{with } p_{N+1} \equiv 0).$$
+  </div>
+  <p><strong>A4 box [02.2].</strong> Read the two terms carefully: $(i+1)\mu\,p_{i+1}$ is probability flowing <em>into</em> state $i$ from state $i+1$ above, and $-i\mu\,p_i$ is probability flowing <em>out of</em> state $i$ to state $i-1$ below. Notice the boundary convention $p_{N+1} \equiv 0$, because there is no state above $N$ to enter from (so $p_N' = -N\mu p_N$).</p>
 </div>
+
+<p>Watch a cohort of $N$ individuals die out in real time below. Notice why the total wait $D$ until the very last individual dies grows so slowly with $N$: when $k$ individuals are alive, the next death fires at total rate $k\mu$, so a large crowd thins out almost instantly, and nearly all the waiting happens while the last two or three stubborn dots hold on.</p>
 
 <figure class="ink-figure l13-fig" id="fig-death">
   <svg viewBox="0 0 340 252" role="img" aria-label="A grid of dots disappearing at random exponential times, with a step plot of the number still alive.">
@@ -121,81 +147,114 @@
     <button type="button" data-n="50" aria-pressed="false">50</button>
   </div>
   <p class="ink-readout" data-readout aria-live="polite"></p>
-  <figcaption>Each dot gets its own $\mathrm{Exp}(\mu)$ lifetime; time is in units of $1/\mu$. Dashed curve: $Ne^{-\mu t}$. The crowd thins in a blink — with $k$ alive, the next death comes at rate $k\mu$ — and then the last two or three stubborn dots take most of the wait.</figcaption>
+  <figcaption>Each dot has an independent $\mathrm{Exp}(\mu)$ lifetime (time measured in units of $1/\mu$). The dashed curve is the deterministic mean $Ne^{-\mu t}$, and the vertical dashed line marks $E[D] = H_N/\mu$, the expected time of the last death.</figcaption>
 </figure>
 
 <div class="check" data-check>
-  <p class="check-q">Multiply the starting population by 100, from $N = 10$ to $N = 1000$. Roughly how much longer until the very last individual dies?</p>
+  <p class="check-q">Quick check: if you increase the starting cohort by a factor of $100$, from $N = 10$ to $N = 1000$, roughly how much longer does it take on average until the last individual dies?</p>
   <div class="check-opts">
-    <button type="button" data-answer="wrong" data-feedback="Way less than 100×. The extra 990 individuals all die during the fast early phase when k is huge; only the slow tail at the end dominates, so the mean grows like $\ln N$ (from ~2.9/μ to ~7.5/μ, only ~2.5×).">~100× longer</button>
-    <button type="button" data-answer="wrong" data-feedback="Still too high. With k alive the next death takes only 1/(kμ), so the first 990 vanish almost immediately. The mean grows like $\ln N$, from ~2.9/μ to ~7.5/μ — only ~2.5×.">~10× longer</button>
-    <button type="button" data-answer="correct" data-feedback="Right — only about 2.5×. The 990 extra individuals vanish during the frantic early phase; the slow last few survivors are the same either way, so the mean goes from ~2.9/μ to ~7.5/μ ($\ln N$ scaling).">Only ~2.5× longer</button>
+    <button type="button" data-answer="wrong" data-feedback="Much less than 100×. With k alive the next death occurs at rate kμ, so the extra 990 individuals disappear very fast. E[D] grows only logarithmically (like ln N / μ), going from ~2.9/μ to ~7.5/μ — about 2.5× longer.">About 100× longer</button>
+    <button type="button" data-answer="wrong" data-feedback="Still too high. Because the first 990 deaths happen rapidly at high rates kμ, E[D] = H_N/μ scales like ln N, going from ~2.9/μ to ~7.5/μ — only about 2.5× longer.">About 10× longer</button>
+    <button type="button" data-answer="correct" data-feedback="Right — only about 2.5× longer. The extra 990 vanish during the fast early drop, while the slow wait for the last few survivors dominates, giving logarithmic scaling E[D] ≈ (ln N + 0.577)/μ.">Only about 2.5× longer</button>
   </div>
   <p class="check-fb" hidden></p>
 </div>
 
 <section class="exercise" id="s2e1">
-  <p class="ex-label">Sheet 2 · Exercise 1</p>
+  <div class="ex-head">
+    <p class="ex-label">Sheet 2 · Exercise 1 · A4 [02.2]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
   <h3 class="ex-title">When does the last individual die?</h3>
-  <p>$N$ individuals are alive at $t = 0$, and $Y_t \sim \mathrm{Bin}(N, e^{-\mu t})$ of them are alive at time $t$. Let $D$ be the time at which the last one dies.</p>
-  <p>(a) Find $P(D \le t)$. &nbsp;(b) Find $E[D]$. How does it scale with $N$?</p>
+  <p class="ex-cue">Work through the $u$-substitution integral on scrap paper (5–6 min) or dictate the steps line-by-line in Blackboard chat before opening the solution.</p>
+  <p>Consider an ensemble of $N$ individuals, all alive at $t = 0$. The random variable $Y_t \sim \mathrm{Bin}(N, e^{-\mu t})$ gives the number still alive at time $t \gt 0$. Let $D$ be the random time at which the very last individual dies.</p>
+  <p>(a) Find the probability that all individuals are dead by time $t$, i.e., $P(D \le t)$.</p>
+  <p>(b) Compute the expected extinction time $E[D]$. How does $E[D]$ scale with $N$?</p>
 
   <details class="disclosure">
     <summary>Hint</summary>
-    <p>"Everyone is dead by time $t$" is the same event as $\{Y_t = 0\}$.</p>
-    <p>For a nonnegative random variable, $E[D] = \int_0^\infty P(D > t)\,dt$. The integrand will contain $(1 - e^{-\mu t})^N$, so try $u = 1 - e^{-\mu t}$ — and remember what $\frac{1 - u^N}{1-u}$ is as a polynomial.</p>
+    <p>For (a), translate $\{D \le t\}$ into a statement about $Y_t$ (all dead by time $t$ means $Y_t = 0$). For (b), apply the area formula from Lesson 1.2, $E[D] = \int_0^\infty P(D \gt t)\,dt = \int_0^\infty (1 - P(D \le t))\,dt$, substitute $u = 1 - e^{-\mu t}$, and expand the geometric sum $\frac{1 - u^N}{1 - u} = 1 + u + \dots + u^{N-1}$.</p>
   </details>
 
   <details class="disclosure">
-    <summary>Solution</summary>
-    <p><strong>(a)</strong> $\{D \le t\} = \{Y_t = 0\}$, and each individual is dead by $t$ independently with probability $1 - e^{-\mu t}$:</p>
-    <div class="math-scroll">$$P(D \le t) = P(Y_t = 0) = \big(1 - e^{-\mu t}\big)^N.$$</div>
-    <p><strong>(b)</strong> Since $D \ge 0$,</p>
-    <div class="math-scroll">$$E[D] = \int_0^\infty P(D > t)\,dt = \int_0^\infty \Big(1 - \big(1 - e^{-\mu t}\big)^N\Big)\,dt.$$</div>
-    <p>Substitute $u = 1 - e^{-\mu t}$. Then $du = \mu e^{-\mu t}\,dt = \mu(1-u)\,dt$, and $t: 0 \to \infty$ becomes $u: 0 \to 1$:</p>
-    <div class="math-scroll">$$E[D] = \frac{1}{\mu}\int_0^1 \frac{1 - u^N}{1 - u}\,du = \frac{1}{\mu}\int_0^1 \big(1 + u + \dots + u^{N-1}\big)\,du = \frac{1}{\mu}\sum_{k=1}^N \frac{1}{k} = \frac{H_N}{\mu}.$$</div>
-    <p><strong>Sanity check.</strong> With $k$ alive, the next death is the first of $k$ exponential clocks, i.e. it comes after an $\mathrm{Exp}(k\mu)$ time with mean $\frac{1}{k\mu}$. $D$ is the sum of these waits for $k = N, N-1, \dots, 1$ — the same $\sum_k \frac{1}{k\mu}$.</p>
-    <p><strong>Scaling.</strong> $H_N = \ln N + \gamma_E + o(1)$ with $\gamma_E \approx 0.577$, so</p>
-    <div class="math-scroll">$$E[D] \approx \frac{\ln N + \gamma_E}{\mu}:$$</div>
-    <p>logarithmic in $N$. A population a thousand times larger lives only about $\ln 1000 \approx 7$ mean lifetimes longer.</p>
+    <summary>Full solution</summary>
+    <p><strong>(a)</strong> The last individual has died by time $t$ if and only if zero individuals are still alive at time $t$, so $\{D \le t\} = \{Y_t = 0\}$. Since $Y_t \sim \mathrm{Bin}(N, e^{-\mu t})$, each individual is dead by time $t$ independently with probability $1 - e^{-\mu t}$:</p>
+    <div class="math-scroll">
+    $$P(D \le t) = P(Y_t = 0) = \binom{N}{0}\big(e^{-\mu t}\big)^0 \big(1 - e^{-\mu t}\big)^N = \big(1 - e^{-\mu t}\big)^N.$$
+    </div>
+    <p><strong>(b)</strong> Because $D \ge 0$, we use the survival-area formula $E[D] = \int_0^\infty P(D \gt t)\,dt$ with $P(D \gt t) = 1 - P(D \le t)$:</p>
+    <div class="math-scroll">
+    $$E[D] = \int_0^\infty \Big(1 - \big(1 - e^{-\mu t}\big)^N\Big)\,dt.$$
+    </div>
+    <p>Substitute $u = 1 - e^{-\mu t}$. Then $1 - u = e^{-\mu t}$ and $du = \mu e^{-\mu t}\,dt = \mu(1 - u)\,dt$, so $dt = \frac{du}{\mu(1-u)}$. As $t$ runs from $0$ to $\infty$, $u$ runs from $0$ to $1$:</p>
+    <div class="math-scroll">
+    $$E[D] = \frac{1}{\mu}\int_0^1 \frac{1 - u^N}{1 - u}\,du = \frac{1}{\mu}\int_0^1 \big(1 + u + u^2 + \dots + u^{N-1}\big)\,du = \frac{1}{\mu}\left[u + \frac{u^2}{2} + \dots + \frac{u^N}{N}\right]_0^1 = \frac{1}{\mu}\sum_{k=1}^N \frac{1}{k} = \frac{H_N}{\mu},$$
+    </div>
+    <p>where $H_N = \sum_{k=1}^N \frac{1}{k}$ is the $N$-th harmonic number.</p>
+    <p><strong>Sanity check via competing clocks.</strong> When $k$ individuals are alive, the next death occurs after an $\mathrm{Exp}(k\mu)$ wait with mean $\frac{1}{k\mu}$. Summing those independent waiting times as $k$ drops from $N$ down to $1$ gives $E[D] = \sum_{k=1}^N \frac{1}{k\mu} = H_N/\mu$ in one line.</p>
+    <p><strong>Scaling with $N$.</strong> Since $H_N = \ln N + \gamma_E + o(1)$ (where $\gamma_E \approx 0.577$ is the Euler–Mascheroni constant),</p>
+    <div class="math-scroll">
+    $$E[D] \approx \frac{\ln N + \gamma_E}{\mu}.$$
+    </div>
+    <p>The expected extinction time grows only <strong>logarithmically</strong> in $N$: multiplying the population by $1000$ adds only $\ln(1000)/\mu \approx 6.9/\mu$ to the expected wait.</p>
   </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s2-1">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s2-1" hidden>Exercise: Sheet 2 Ex. 1 (Time of last death D, A4 [02.2]).
+Sub-parts to walk me through one at a time:
+(a) Express P(D <= t) = P(Y_t = 0) = (1 - exp(-mu*t))^N.
+(b) Set up E[D] = int_0^inf (1 - (1 - e^{-mu t})^N) dt, substitute u = 1 - e^{-mu t}, expand (1-u^N)/(1-u), and evaluate E[D] = H_N / mu.
+(c) State the asymptotic scaling with N: E[D] ~ (ln N + gamma_E)/mu (logarithmic).</pre>
 </section>
 
-<h2>Master equations straight off a graph</h2>
+<h2>3. Reading master equations straight off a transition graph</h2>
 
-<p>The death process hides a pattern worth naming. Draw each state as a node and every possible jump as an arrow labelled with its rate. The $\Delta t$ argument above works the same way for any such graph, so you never need to repeat it. For every state $k$:</p>
+<p>You do not have to repeat the $\Delta t$ binomial calculation every time you meet a new stochastic model. For any continuous-time Markov chain on a discrete set of states (such as $0, 1, 2, \dots$), draw each state as a circle (node) and draw a directed arrow $\ell \to k$ labeled with its transition rate $\lambda_{k,\ell}$ whenever the chain can jump from state $\ell$ to state $k$ in a single step. Then the exact same $\Delta t$ argument works once and for all, giving one universal rule for the probability $p_k(t) = P(X_t = k)$ of sitting in state $k$:</p>
 
 <div class="key-idea">
-  <div class="math-scroll">$$\dot p_k = \sum_{j \to k} (\text{rate } j \to k)\; p_j \;-\; \Big(\text{total rate out of } k\Big)\, p_k.$$</div>
-  <p>Inflow along every arrow pointing in, minus outflow along every arrow pointing out.</p>
+  <div class="math-scroll">
+  $$\dot p_k(t) = \sum_{\ell \ne k} \lambda_{k,\ell}\,p_\ell(t) \;-\; \left(\sum_{j \ne k} \lambda_{j,k}\right) p_k(t).$$
+  </div>
+  <p><strong>A4 box [02.3].</strong> In plain words: for every state $k$, $\dot p_k$ equals <strong>inflow</strong> (sum of incoming arrow rates times the probability of the state each arrow starts from) <strong>minus outflow</strong> (sum of all outgoing arrow rates from $k$, multiplied by $p_k$). Always check boundary states like $k = 0$ or $k = N$ separately, because arrows may be missing or different at the edges.</p>
 </div>
 
-<p>Stack the $p_k$ into a column vector $p$. Then $\dot p = Qp$, where $Q_{kj}$ is the rate $j \to k$ for $j \ne k$, and $Q_{kk}$ is minus the total rate out of $k$. For the death process with $N = 2$ and ordering $(p_0, p_1, p_2)$:</p>
+<p>Just like we packaged ODE compartments into a matrix in Lesson 1.1, we can stack the state probabilities into a column vector $p(t) = (p_0(t), p_1(t), \dots)^T$ and write the entire system of master equations as $\dot p(t) = Q\,p(t)$. The matrix $Q$ is called the <strong>infinitesimal generator</strong> of the process. Its off-diagonal entry $Q_{k,\ell}$ (row $k$, column $\ell$) is the jump rate $\lambda_{k,\ell}$ from $\ell$ into $k$, and its diagonal entry $Q_{k,k}$ is minus the total rate leaving state $k$. For example, for the pure death process with $N = 2$ and state vector $(p_0, p_1, p_2)^T$:</p>
 
-<div class="math-scroll">$$Q = \begin{pmatrix} 0 & \mu & 0 \\ 0 & -\mu & 2\mu \\ 0 & 0 & -2\mu \end{pmatrix}.$$</div>
+<div class="math-scroll">
+$$Q = \begin{pmatrix} 0 &amp; \mu &amp; 0 \\ 0 &amp; -\mu &amp; 2\mu \\ 0 &amp; 0 &amp; -2\mu \end{pmatrix}.$$
+</div>
 
-<p>Every <strong>column</strong> of $Q$ sums to $0$. Column $j$ lists the rates out of $j$ (off the diagonal) and their total with a minus sign (on it): whatever leaves $j$ lands somewhere. That is conservation of probability, $\frac{d}{dt}\sum_k p_k = \mathbf{1}^{T} Q p = 0$.</p>
+<p>Check the columns of this infinitesimal generator $Q$: every column sums to zero ($e^T Q = 0^T$, where $e = (1, 1, \dots, 1)^T$). Why must that always hold? Column $\ell$ collects all the rates leaving state $\ell$ into other states (positive off-diagonal entries) together with minus their total (on the diagonal). Summing column $\ell$ therefore gives zero, which guarantees that total probability is conserved: $\frac{d}{dt}\sum_k p_k(t) = e^T \dot p = e^T Q p = 0$.</p>
 
-<p>A <strong>stationary distribution</strong> is one that doesn't change in time:</p>
+<p>A <strong>stationary distribution</strong> (also called an <strong>invariant measure</strong>) is a probability distribution $p^*$ that no longer changes over time — once the process has distribution $p^*$, it stays in $p^*$ forever. Setting $\dot p = 0$ in the master equation $\dot p = Qp$ turns that into a linear algebra condition:</p>
 
-<div class="math-scroll">$$Q p^* = 0, \qquad p^*_k \ge 0, \qquad \textstyle\sum_k p^*_k = 1.$$</div>
+<div class="key-idea">
+  <div class="math-scroll">
+  $$Q\,p^* = 0, \qquad p_k^* \ge 0 \text{ for all } k, \qquad \sum_k p_k^* = 1.$$
+  </div>
+  <p><strong>A4 box [02.4].</strong> Notice an immediate consequence of $Q p^* = 0$: if you multiply every transition rate in the system by the same positive constant $c$, the generator $Q$ becomes $cQ$, and $cQ p^* = 0$ has the <em>exact same</em> solution $p^*$. Speeding up or slowing down the whole clock leaves the stationary distribution untouched — equilibrium only sees ratios of rates, never their absolute time scale.</p>
+</div>
 
-<p>For the death process that's $p^* = (1, 0, 0)$ — eventually everybody is gone. Things get interesting when the population can also grow.</p>
+<p>For the pure death process above, solving $Qp^* = 0$ gives $p_2^* = 0$, $p_1^* = 0$, and $p_0^* = 1$: eventually everyone is dead. More interesting stationary distributions arise when the population can both grow and shrink.</p>
 
-<h3>How the chain actually moves</h3>
+<h2>4. How a Markov chain actually moves: competing clocks</h2>
 
-<p>Sit in state $a$ with outgoing arrows of rates $\lambda_1, \dots, \lambda_n$. Picture $n$ independent alarm clocks, clock $\ell$ ringing after an $\mathrm{Exp}(\lambda_\ell)$ time. The first ring wins:</p>
+<p>There is one more piece from Section 2.2.6 that ties the graph to actual random paths (and shows up again later in population genetics). Suppose the process is currently sitting in state $a$, and there are outgoing arrows to states $b_1, \dots, b_n$ with positive rates $\lambda_1, \dots, \lambda_n$. How long does the chain wait in state $a$, and which arrow does it take?</p>
+
+<p>Picture $n$ independent alarm clocks set in state $a$, where clock $\ell$ rings after an $\mathrm{Exp}(\lambda_\ell)$ waiting time. Whichever clock rings first triggers the jump along that arrow:</p>
 
 <ul>
-  <li>you stay in $a$ for an $\mathrm{Exp}(\lambda_1 + \dots + \lambda_n)$ time,</li>
-  <li>you then jump along arrow $k$ with probability $\lambda_k \big/ \sum_\ell \lambda_\ell$,</li>
-  <li>in the new state all clocks start afresh — memorylessness.</li>
+  <li><strong>Waiting time in state $a$:</strong> the time until the <em>first</em> clock rings is $\min_\ell \Delta t_\ell$. Since $P(\min_\ell \Delta t_\ell \gt \tau) = \prod_\ell P(\Delta t_\ell \gt \tau) = \prod_\ell e^{-\lambda_\ell \tau} = e^{-(\sum \lambda_\ell)\tau}$, the waiting time in state $a$ is exponentially distributed with the <strong>sum</strong> of all outgoing rates: $\mathrm{Exp}(\lambda_1 + \dots + \lambda_n)$.</li>
+  <li><strong>Which arrow wins:</strong> the probability that clock $k$ rings first (so the chain jumps to $b_k$) is its share of the total exit rate, $\lambda_k \big/ \sum_{\ell=1}^n \lambda_\ell$.</li>
+  <li><strong>Fresh start:</strong> once the chain arrives in $b_k$, all clocks are discarded and new ones are set from the outgoing arrows of $b_k$ (memorylessness).</li>
 </ul>
 
-<p>Here is a chain run exactly that way. Immigrants arrive at rate $\lambda$, so $n \to n+1$. Independently, a predator turns up at rate $\gamma$ and wipes everyone out, so $n \to 0$.</p>
+<p>Watch this competing-clocks algorithm run live on the exact model from Sheet 2 Exercise 2: immigrants arrive one by one at constant rate $\lambda$ ($n \to n+1$), while independently a predator arrives at constant rate $\gamma$ and wipes the entire population back to zero ($n \to 0$).</p>
 
 <figure class="ink-figure l13-fig" id="fig-chain">
-  <svg viewBox="0 0 340 244" role="img" aria-label="Transition graph 0 to 6+ with forward arrows at rate lambda and reset arcs at rate gamma back to 0, a hopping marker, and a histogram of time spent in each state against the dashed equilibrium.">
+  <svg viewBox="0 0 340 244" role="img" aria-label="Transition graph 0 to 6+ with forward arrows at rate lambda and reset arcs at rate gamma back to 0, a hopping marker, and a histogram against the dashed equilibrium.">
     <defs>
       <marker id="l13-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M0,0 L8,4 L0,8 z" fill="currentColor"/>
@@ -209,82 +268,105 @@
     <line class="l13-axis" x1="8" y1="222" x2="332" y2="222"/>
   </svg>
   <div class="ink-controls">
-    <button type="button" data-speed="1" aria-pressed="true">1× rates (λ, γ)</button>
-    <button type="button" data-speed="2" aria-pressed="false">2× rates (2λ, 2γ)</button>
+    <button type="button" data-speed="1" aria-pressed="true">1× (λ, γ)</button>
+    <button type="button" data-speed="2" aria-pressed="false">2× (2λ, 2γ)</button>
     <span class="l13-sep">·</span>
     <button type="button" data-play>Pause</button>
     <button type="button" data-reset>Reset</button>
   </div>
   <p class="ink-readout" data-readout aria-live="off"></p>
-  <figcaption>Here $\lambda = 1$, $\gamma = 0.5$. Solid bars: fraction of time spent in each state so far. Dashed outlines: the equilibrium. Switch to 2× rates — the chain hops twice as fast, and the dashed outlines don't move at all.</figcaption>
+  <figcaption>Immigration ($\lambda = 1$) steps right $n \to n+1$; catastrophe ($\gamma = 0.5$) resets any $n \ge 1$ straight back to $0$. Solid bars track the fraction of time spent in each state; dashed outlines show the theoretical stationary distribution $p^*$. Flip to $2\times$ rates: the chain jumps twice as fast, yet the dashed equilibrium bars do not budge.</figcaption>
 </figure>
 
 <div class="check" data-check>
-  <p class="check-q">You double both the immigration rate $\lambda$ and the predator rate $\gamma$. What changes?</p>
+  <p class="check-q">Quick check: in the immigration–catastrophe chain above, you double both the immigration rate $\lambda$ and the predator rate $\gamma$. What changes?</p>
   <div class="check-opts">
-    <button type="button" data-answer="wrong" data-feedback="No — predators also arrive twice as often, so they wipe out the population twice as fast. Doubling every rate gives $2Q$, and $2Qp^*=0 \iff Qp^*=0$, so $p^*$ doesn't move.">The mean population doubles</button>
-    <button type="button" data-answer="wrong" data-feedback="No — immigration doubled too, so the ratio $\lambda/\gamma$ is unchanged. Only the clock runs twice as fast; $p^*$ stays identical.">The equilibrium shifts toward 0</button>
-    <button type="button" data-answer="correct" data-feedback="Right — only the clock speeds up. Doubling every rate gives $2Q$, and $2Qp^*=0 \iff Qp^*=0$. Same proportions between arrows, same equilibrium, just twice as fast.">Only the clock speeds up — $p^*$ is unchanged</button>
+    <button type="button" data-answer="wrong" data-feedback="Not quite — predators also arrive twice as fast, wiping out the population twice as often. Doubling both rates replaces Q by 2Q, and 2Qp* = 0 has the exact same solution p*.">The average population doubles</button>
+    <button type="button" data-answer="wrong" data-feedback="No — immigration doubled too, so the ratio λ/γ is unchanged. Every jump probability λ/(λ+γ) and γ/(λ+γ) stays identical.">The equilibrium shifts toward 0</button>
+    <button type="button" data-answer="correct" data-feedback="Right — only the speed of the clock doubles. Because Q becomes 2Q and 2Qp* = 0 ⇔ Qp* = 0, the stationary distribution p* is completely unchanged.">Only the clock speeds up — $p^*$ stays identical</button>
   </div>
   <p class="check-fb" hidden></p>
 </div>
 
 <section class="exercise" id="s2e2">
-  <p class="ex-label">Sheet 2 · Exercise 2</p>
+  <div class="ex-head">
+    <p class="ex-label">Sheet 2 · Exercise 2 · A4 [02.3–02.4]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
   <h3 class="ex-title">Immigration and catastrophes</h3>
-  <p>Individuals immigrate at a constant rate $\lambda$ but neither reproduce nor die naturally. At exponentially distributed times with rate $\gamma$, independent of the population size, a predator arrives, eliminates the whole population, and leaves, so the population can build up again.</p>
-  <p>Derive the master equations and their stationary solution. Can all parameters be determined from the stationary solution alone?</p>
+  <p class="ex-cue">Write the separate master equations for $n \ge 1$ and $n = 0$ on scrap paper (or in Blackboard chat), solve for $p_n^*$, and answer the identifiability question before opening the solution.</p>
+  <p>Consider an immigration–catastrophe process: individuals immigrate at a constant rate $\lambda$, but neither reproduce nor die naturally. At exponentially distributed times with rate $\gamma$, independent of the population size, a predator arrives, eliminates the entire population, and leaves again (so the population can build up again by immigration).</p>
+  <p>Derive the master equations for this model. Determine the stationary solution of the master equations. Is it possible to determine all parameters from the stationary solution alone?</p>
 
   <details class="disclosure">
     <summary>Hint</summary>
-    <p>Draw the graph. Which arrows point into a state $n \ge 1$? Which arrows point into $0$ — and how many of them are there? The inflow into $0$ is an infinite sum; $\sum_{m \ge 1} p_m = 1 - p_0$ tames it.</p>
-    <p>For the stationary solution, solve the $0$-equation first, then use the $n$-equation as a recursion.</p>
+    <p>Start from the transition graph: $n \to n+1$ at rate $\lambda$ for every $n \ge 0$, and $n \to 0$ at rate $\gamma$ for every $n \ge 1$. Write inflow minus outflow separately for $n \ge 1$ and for the boundary state $n = 0$. In the $p_0'$ equation, every state $m \ge 1$ sends an arrow into $0$, giving $\gamma\sum_{m \ge 1} p_m$; use $\sum_{m \ge 0} p_m = 1$ to rewrite that sum as $1 - p_0$. Then set all derivatives to zero, solve the $0$-equation for $p_0^*$, and step upward via the $n$-equation.</p>
   </details>
 
   <details class="disclosure">
-    <summary>Solution</summary>
-    <p><strong>Graph.</strong> $n \to n+1$ at rate $\lambda$ for all $n \ge 0$; $n \to 0$ at rate $\gamma$ for all $n \ge 1$.</p>
-    <p><strong>Master equations.</strong> State $n \ge 1$: one arrow in (from $n-1$, rate $\lambda$), total rate out $\lambda + \gamma$. State $0$: arrows in from every $m \ge 1$ (rate $\gamma$), rate out $\lambda$.</p>
-    <div class="math-scroll">$$\begin{aligned} p_n' &= \lambda\, p_{n-1} - (\lambda + \gamma)\, p_n, \qquad n \ge 1, \\ p_0' &= \gamma \sum_{m \ge 1} p_m - \lambda\, p_0 = \gamma\,(1 - p_0) - \lambda\, p_0. \end{aligned}$$</div>
-    <p><strong>Stationary solution.</strong> Set the derivatives to $0$. The second equation gives $p_0^* = \frac{\gamma}{\lambda+\gamma}$. The first gives $p_n^* = \frac{\lambda}{\lambda+\gamma}\, p_{n-1}^*$, so</p>
-    <div class="math-scroll">$$p_n^* = \frac{\gamma}{\lambda+\gamma}\left(\frac{\lambda}{\lambda+\gamma}\right)^{n}, \qquad n \ge 0.$$</div>
-    <p>A geometric distribution. Normalisation: $\frac{\gamma}{\lambda+\gamma}\cdot \frac{1}{1 - \lambda/(\lambda+\gamma)} = 1$. ✓ &nbsp;Reading: each event is a catastrophe with probability $\frac{\gamma}{\lambda+\gamma}$, and $n$ counts the immigrations since the last one. The mean is $\lambda/\gamma$.</p>
-    <p><strong>Identifiability: no.</strong> With $\rho = \lambda/\gamma$, $\frac{\lambda}{\lambda+\gamma} = \frac{\rho}{1+\rho}$, so $p^*$ depends only on $\rho$. The pairs $(\lambda, \gamma)$ and $(c\lambda, c\gamma)$ give the same equilibrium for every $c > 0$. Equilibrium data fix the ratio, not the time scale — for that you need time-resolved data, such as waiting times between jumps or how fast $p(t)$ relaxes.</p>
+    <summary>Full solution</summary>
+    <p><strong>Transition graph.</strong> The state is the population size $n \in \{0, 1, 2, \dots\}$. From any state $n \ge 0$, immigration jumps $n \to n+1$ at rate $\lambda$. From any nonempty state $n \ge 1$, catastrophe jumps $n \to 0$ at rate $\gamma$ (if $n = 0$, a predator finds nothing to eliminate, so there is no jump out of $0$ at rate $\gamma$).</p>
+    <p><strong>Master equations (inflow minus outflow).</strong></p>
+    <ul>
+      <li>For $n \ge 1$: there is only one incoming arrow (from $n-1$ at rate $\lambda$) and two outgoing arrows (to $n+1$ at rate $\lambda$, and to $0$ at rate $\gamma$, total exit rate $\lambda + \gamma$).</li>
+      <li>For the boundary state $n = 0$: there is an incoming catastrophe arrow of rate $\gamma$ from <em>every</em> state $m \ge 1$, and one outgoing immigration arrow to state $1$ at rate $\lambda$.</li>
+    </ul>
+    <div class="math-scroll">
+    $$\begin{aligned}
+      p_n'(t) &= \lambda\,p_{n-1}(t) - (\lambda + \gamma)\,p_n(t), \qquad n \ge 1, \\
+      p_0'(t) &= \gamma \sum_{m=1}^{\infty} p_m(t) - \lambda\,p_0(t) = \gamma\big(1 - p_0(t)\big) - \lambda\,p_0(t),
+    \end{aligned}$$
+    </div>
+    <p>where we used conservation of probability $\sum_{m=0}^\infty p_m(t) = 1 \implies \sum_{m=1}^\infty p_m(t) = 1 - p_0(t)$.</p>
+    <p><strong>Stationary solution ($p_n' = 0$ for all $n \ge 0$).</strong> From the boundary equation $0 = \gamma(1 - p_0^*) - \lambda p_0^* = \gamma - (\lambda + \gamma)p_0^*$, we immediately get</p>
+    <div class="math-scroll">
+    $$p_0^* = \frac{\gamma}{\lambda + \gamma}.$$
+    </div>
+    <p>From the general equation $0 = \lambda p_{n-1}^* - (\lambda + \gamma)p_n^*$ for $n \ge 1$, we get the recursion $p_n^* = \frac{\lambda}{\lambda + \gamma}\,p_{n-1}^*$. Iterating $n$ times down to $p_0^*$ yields</p>
+    <div class="math-scroll">
+    $$p_n^* = \frac{\gamma}{\lambda + \gamma}\left(\frac{\lambda}{\lambda + \gamma}\right)^n, \qquad n = 0, 1, 2, \dots$$
+    </div>
+    <p>Quick normalization check using the geometric series $\sum_{n=0}^\infty q^n = \frac{1}{1-q}$ with $q = \frac{\lambda}{\lambda+\gamma} \lt 1$: $\sum_{n=0}^\infty p_n^* = \frac{\gamma}{\lambda+\gamma}\cdot \frac{1}{1 - \lambda/(\lambda+\gamma)} = \frac{\gamma}{\lambda+\gamma}\cdot \frac{\lambda+\gamma}{\gamma} = 1$. Every entry is positive and they sum to $1$, so this is the unique stationary distribution (a geometric distribution with mean $\lambda/\gamma$).</p>
+    <p><strong>Can all parameters be determined from $p^*$ alone? No.</strong> Define the ratio $\rho = \lambda/\gamma$. Dividing numerator and denominator by $\gamma$ shows that</p>
+    <div class="math-scroll">
+    $$p_n^* = \frac{1}{1 + \rho}\left(\frac{\rho}{1 + \rho}\right)^n,$$
+    </div>
+    <p>which depends <em>only</em> on the ratio $\rho = \lambda/\gamma$. Replacing $(\lambda, \gamma)$ by $(c\lambda, c\gamma)$ for any $c \gt 0$ multiplies the generator $Q$ by $c$ without changing $Qp^* = 0$. From the stationary distribution alone you can identify $\lambda/\gamma$, never $\lambda$ and $\gamma$ separately — for that you need time-resolved observations (such as waiting times between events or the rate at which $p(t)$ approaches $p^*$).</p>
   </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s2-2">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s2-2" hidden>Exercise: Sheet 2 Ex. 2 (Immigration-catastrophe process, A4 [02.3-02.4]).
+Sub-parts to walk me through one at a time:
+(a) Write the transition graph and derive the master equations for n >= 1 and for the boundary n = 0 (simplifying sum_{m>=1} p_m = 1 - p_0).
+(b) Solve Q p* = 0 for p_0* and iterate to get the geometric stationary distribution p_n* = [gamma/(lambda+gamma)] * [lambda/(lambda+gamma)]^n.
+(c) Explain whether (lambda, gamma) are individually identifiable from p* alone (no: depends only on rho = lambda/gamma, since cQ p* = 0).</pre>
 </section>
 
 <div class="key-idea">
-  <p><strong>Take-away.</strong> Single jumps only, to first order. Master equation = inflow minus outflow along the arrows; $\dot p = Qp$ with columns summing to zero. Equilibrium solves $Qp^* = 0$ — and it only sees ratios of rates, never the speed of the clock.</p>
+  <p><strong>End of Chapter 1.</strong> Once you have worked through Sheet 1 Exercises 1–4 and Sheet 2 Exercises 1–2 (without peeking first), you have locked in the entire first core block of the course — and the next block waiting on the roadmap is <strong>Ch. 2.4–2.9 (Fokker–Planck &amp; Method of Characteristics)</strong>.</p>
 </div>
 
 <div class="ai-copy-bar">
-  <button type="button" class="text-btn" data-lesson-read="1-3">Mark as read</button>
-  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson context for AI</button>
+  <button type="button" class="text-btn" data-lesson-read="1-3">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
 </div>
 
 <nav class="lesson-nav" aria-label="Lesson navigation">
   <a href="1-2-lifetimes-and-hazards.html"><small>Previous</small>← 1.2 Lifetimes &amp; Hazards</a>
-  <a class="next" href="../cheat-sheet.html"><small>Summary</small>Chapter 1 Cheat Sheet →</a>
+  <a class="next" href="../cheat-sheet.html"><small>Playbook</small>Master A4 Cheat Sheet →</a>
 </nav>
 
-<pre id="lesson-ai-context" hidden>MA 3601 Mathematical Models in Biology 1 - Chapter 1, Lesson 1.3: Many Individuals and Master Equations.
-I am a 5th-semester B.Sc. math student. Please tutor me on this lesson; ask me questions, check my reasoning, keep it concise.
-
-Content of the lesson:
-1. N independent individuals, each alive for an Exp(mu) time. Y_t = number alive at t ~ Bin(N, exp(-mu t)); E[Y_t] = N exp(-mu t) solves y' = -mu y.
-2. In [t, t+dt] with k alive: one death with prob k mu dt + o(dt); two or more O(dt^2). So only single jumps k -> k-1 at rate k mu.
-   Master equation: p_i'(t) = (i+1) mu p_{i+1}(t) - i mu p_i(t), i = 0..N, p_{N+1} = 0.
-3. Sheet 2 Ex 1: D = time of last death. P(D <= t) = P(Y_t = 0) = (1 - exp(-mu t))^N.
-   E[D] = integral_0^inf P(D > t) dt; substitute u = 1 - exp(-mu t): E[D] = (1/mu) int_0^1 (1-u^N)/(1-u) du = H_N/mu = (1/mu) sum_{k=1}^N 1/k ~ (ln N + 0.577)/mu.
-   Intuition: with k alive the next death comes after Exp(k mu); D = sum of these waits. Logarithmic growth in N.
-4. General rule from a transition graph: dp_k/dt = sum over arrows j->k of (rate j->k) p_j - (total rate out of k) p_k.
-   Matrix form dp/dt = Q p, Q_kj = rate j->k (j != k), Q_kk = -(total rate out of k). Columns of Q sum to 0 (probability is conserved).
-   Stationary distribution: Q p* = 0, p* >= 0, sum p* = 1.
-5. How a continuous-time Markov chain moves: from state a with exit rates lambda_1..lambda_n, wait Exp(sum lambda_l), then jump to target k with probability lambda_k / sum lambda_l.
-6. Sheet 2 Ex 2 (immigration-catastrophe): n -> n+1 at rate lambda, n -> 0 at rate gamma.
-   p_n' = lambda p_{n-1} - (lambda+gamma) p_n (n >= 1); p_0' = gamma (1 - p_0) - lambda p_0.
-   Stationary: p_n* = gamma/(lambda+gamma) * (lambda/(lambda+gamma))^n, geometric, mean lambda/gamma.
-   Not identifiable from equilibrium: p* depends only on rho = lambda/gamma; (c lambda, c gamma) gives the same p*. Time-resolved data are needed to fix the time scale.</pre>
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 1.3: Many Individuals &amp; Master Equations (Script Ch. 2.2.4–2.2.6).
+- N independent Exp(mu) individuals: Y_t ~ Bin(N, e^{-mu t}), E[Y_t] = N e^{-mu t} solves y' = -mu y.
+- In [t, t+dt] with k alive: P(0 deaths) = 1 - k mu dt + O(dt^2); P(1 death) = k mu dt + O(dt^2); P(>=2 deaths) = O(dt^2).
+- Pure death master equation: p_i' = (i+1) mu p_{i+1} - i mu p_i for i=0..N, p_{N+1}=0.
+- Sheet 2 Ex 1: D = last death time. P(D <= t) = (1 - e^{-mu t})^N; E[D] = H_N / mu ~ (ln N + 0.577)/mu (u = 1 - e^{-mu t}).
+- General graph rule: p_k' = inflow - outflow; matrix form p' = Q p where off-diagonals are incoming rates and diagonals are minus total exit rate; columns of Q sum to 0 (e^T Q = 0^T).
+- Stationary distribution: Q p* = 0, p_k* >= 0, sum p_k* = 1. Scaling Q -> cQ leaves p* unchanged.
+- Competing clocks: from state a with exit rates lambda_1..lambda_n, wait Exp(sum lambda_l) then jump along arrow k w.p. lambda_k / sum lambda_l.
+- Sheet 2 Ex 2 (immigration lambda, catastrophe gamma): p_n' = lambda p_{n-1} - (lambda+gamma)p_n (n>=1), p_0' = gamma(1 - p_0) - lambda p_0; p_n* = [gamma/(lambda+gamma)][lambda/(lambda+gamma)]^n; only ratio lambda/gamma is identifiable from p*.</pre>
 
 </main>
 
@@ -322,7 +404,7 @@ Content of the lesson:
     var edLabel = fig.querySelector("[data-ed-label]");
     var readout = fig.querySelector("[data-readout]");
     var X0 = 34, X1 = 318, Y0 = 236, Y1 = 160;
-    var SEC_PER_UNIT = 1.2; // real seconds per 1/mu
+    var SEC_PER_UNIT = 1.2;
     var N = 20, deaths = [], dots = [], D = 0, Tmax = 1, HN = 0, raf = 0, started = false;
 
     function harmonic(n) { var s = 0; for (var k = 1; k <= n; k++) s += 1 / k; return s; }
@@ -401,20 +483,19 @@ Content of the lesson:
     whenVisible(fig, function () { if (!started) run(); });
   })();
 
-  /* ---------- Figure 2: immigration–catastrophe chain ---------- */
+  /* ---------- Figure 2: immigration-catastrophe chain ---------- */
   (function () {
     var fig = document.getElementById("fig-chain");
     if (!fig) return;
-    var LAMBDA = 1, GAMMA = 0.5, K = 6;           // states 0..5 and "6+"
+    var LAMBDA = 1, GAMMA = 0.5, K = 6;
     var SEC_PER_UNIT = 0.9;
     var NX = function (i) { return 26 + 44 * i; }, NY = 56, R = 13;
-    var BASE = 222, HSCALE = 200;                  // bar height = p * HSCALE
+    var BASE = 222, HSCALE = 200;
     var gEdges = fig.querySelector("[data-edges]"), gResets = fig.querySelector("[data-resets]");
     var gNodes = fig.querySelector("[data-nodes]"), gHist = fig.querySelector("[data-hist]");
     var marker = fig.querySelector("[data-marker]"), readout = fig.querySelector("[data-readout]");
     var nodes = [], edges = [], resets = [], bars = [];
 
-    // geometry
     for (var i = 0; i < K; i++) {
       edges.push(el("line", { "class": "l13-edge", x1: NX(i) + R + 2, y1: NY, x2: NX(i + 1) - R - 3, y2: NY, "marker-end": "url(#l13-head)" }, gEdges));
       var lt = el("text", { x: (NX(i) + NX(i + 1)) / 2, y: NY - 7, "text-anchor": "middle", "class": "l13-faint" }, gEdges);
@@ -441,7 +522,6 @@ Content of the lesson:
       hl.textContent = n < K ? String(n) : K + "+";
     }
 
-    // state
     var speed = 1, state = 0, simT = 0, nextT = 0, occ = [], total = 0, jumps = 0, recent = [];
     var running = false, raf = 0, last = null, visible = false, userPaused = reduceMotion;
     var playBtn = fig.querySelector("[data-play]");
@@ -521,7 +601,7 @@ Content of the lesson:
         speed = parseInt(this.getAttribute("data-speed"), 10);
         for (var q = 0; q < sBtns.length; q++) sBtns[q].setAttribute("aria-pressed", sBtns[q] === this ? "true" : "false");
         recent = []; startReal = performance.now();
-        schedule(); // memoryless: resampling the next jump is exact
+        schedule();
         drawReadout(performance.now());
       });
     }

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var root = document.documentElement;
-  var THEME_KEY = "ma3601-theme";
+  var THEME_KEY = "ma3601-theme-pref";
   var READ_KEY = "ma3601-read";
   var WEAK_KEY = "ma3601-weak";
 
@@ -13,17 +13,14 @@
     } catch (e) { return null; }
   }
 
-  /* 1. Theme */
-  function systemTheme() {
-    return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
+  /* 1. Theme (paper-white default; only dark if explicitly toggled) */
   function applyTheme(t) {
     root.setAttribute("data-theme", t);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", t === "dark" ? "#111214" : "#ffffff");
+    if (meta) meta.setAttribute("content", t === "dark" ? "#131416" : "#ffffff");
   }
   var saved = store(THEME_KEY);
-  applyTheme(saved === "light" || saved === "dark" ? saved : (root.getAttribute("data-theme") || systemTheme()));
+  applyTheme(saved === "dark" ? "dark" : "light");
 
   /* 2. KaTeX auto-render helper */
   var KATEX_OPTS = {

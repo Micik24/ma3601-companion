@@ -3,80 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Random Lifetimes &amp; Hazards · MA 3601</title>
-<meta name="description" content="MA 3601 Lesson 1.2: hazard rates, survival functions, exponential lifetimes, the mean as the area under the survival curve, and estimating a rate from truncated data.">
+<title>1.2 Random Lifetimes, Hazards &amp; Rate Estimation · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 1.2 (Script Ch. 2.1–2.2.3): survival function, hazard rate, exponential lifetimes, mean as area, moment estimation, truncated data, and Sheet 1 Exercises 2–4.">
+<meta name="theme-color" content="#ffffff">
 <script>
 (function () {
-  var t = null;
-  try { t = localStorage.getItem("ma3601-theme"); } catch (e) {}
-  if (t !== "light" && t !== "dark") {
-    t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
   }
-  document.documentElement.setAttribute("data-theme", t);
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
 <script defer src="../assets/app.js"></script>
 </head>
 <body>
 
-<header class="topbar"><div class="topbar-inner"><a class="brand" href="../index.html">← Contents</a><nav class="topbar-nav"><a href="../cheat-sheet.html">Cheat sheet</a><button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle theme">◐</button></nav></div></header>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
 
 <main class="page">
 
 <header class="lesson-header">
-  <p class="kicker">Chapter 1 · Lesson 2 of 3</p>
-  <h1>Random Lifetimes, Hazards &amp; Estimating Rates</h1>
-  <p class="lead">You can't say when one ion channel will close. You can say how risky the next instant is, and that turns out to be enough to know everything.</p>
+  <p class="kicker">Chapter 1 · Lesson 1.2 · Script Ch. 2.1–2.2.3 (pp. 15–22)</p>
+  <h1>Random Lifetimes, Hazards &amp; Rate Estimation</h1>
+  <p class="lead">Zooming in on one single individual: how a local risk over a tiny time slice determines the whole lifetime distribution, how the mean lifetime equals the area under the survival curve, and how to estimate rates from incomplete experimental data.</p>
 </header>
 
-<h2>One individual, one clock</h2>
-
-<p>Take a single ion channel in a neuron's membrane. It is open now, and at some random moment it snaps shut. Or take a football player holding the ball, who will lose it at some random moment. Nobody can predict the exact millisecond. What you <em>can</em> describe is the risk per tiny slice of time: given it is still open at time $t$, how likely is it to close during the next $\Delta t$?</p>
-
-<p>The question of this lesson: how does such a local rule on $[t, t+\Delta t]$ pin down the whole distribution of the lifetime $T$?</p>
-
-<h2>From local hazard to survival curve</h2>
-
-<p>Track the probability of still being alive, the <strong>survival function</strong></p>
-
-$$S(t) = P(T > t).$$
-
-<p>The local rule is the <strong>hazard rate</strong> $\mu(t)$:</p>
-
-<div class="math-scroll">
-$$P\big(T \in [t, t+\Delta t] \,\big|\, T > t\big) = \mu(t)\,\Delta t + o(\Delta t).$$
+<div class="skip-note">
+  <strong>Skipped from the script:</strong> Section 2.2.1 (pp. 16–18) spends two pages reviewing probability spaces and the Banach–Tarski paradox — safe to skip. All we need from Section 2.2.2 is the definition of a <strong>Markov process</strong>: a random process whose future depends only on its current state, not on the past path that led there.
 </div>
 
-<p>To survive until $t+\Delta t$, you must survive until $t$ and then not die in the next slice. Multiply the two probabilities:</p>
+<h2>1. From a local risk to the survival curve</h2>
+
+<p>Picture a single ion channel embedded in a neuron's membrane. At time $t = 0$ the channel is open, and at some random future moment $T$ it snaps shut and stays closed. Or picture a single infected patient waiting to recover, or a football player holding the ball until he loses it. You cannot predict the exact value of the lifetime $T$ for one individual. What you <em>can</em> model is the chance of the event happening during the next tiny sliver of time $[t, t+\Delta t]$, assuming the individual has survived up to time $t$.</p>
+
+<p>To keep track of the individual over time, we introduce the <strong>survival function</strong></p>
 
 <div class="math-scroll">
-$$S(t+\Delta t) = S(t)\,\big(1 - \mu(t)\Delta t - o(\Delta t)\big).$$
+$$S(t) = P(T \gt t),$$
 </div>
 
-<p>Move $S(t)$ to the left and divide by $\Delta t$:</p>
+<p>which simply records the probability that the lifetime $T$ has not ended yet at time $t$ (the channel is still open, or the player still has the ball). Notice that $S(t)$ starts at $S(0) = P(T \gt 0)$ — usually $1$ if we know for sure the individual starts in the "alive" state — and decreases toward $0$ as $t$ grows.</p>
+
+<p>Now we write down the local modeling assumption. Given that the individual is still alive at time $t$ (that is, $T \gt t$), we assume the probability of dying inside the tiny window $[t, t+\Delta t]$ is proportional to the window width $\Delta t$, up to higher-order error terms $o(\Delta t)$ that shrink faster than $\Delta t$ itself:</p>
+
+<div class="math-scroll">
+$$P\big(T \in [t, t+\Delta t] \,\big|\, T \gt t\big) = \mu(t)\,\Delta t + o(\Delta t).$$
+</div>
+
+<p>The proportionality factor $\mu(t) \ge 0$ is called the <strong>hazard rate</strong> (or instantaneous death rate) at time $t$. It is not a probability by itself — it has units of $1/\text{time}$ — and multiplying it by a tiny time width $\Delta t$ gives the conditional probability of dying in that slice. If $\mu(t) = \mu$ is constant, the risk per slice never changes with age; if $\mu(t)$ grows with $t$, the individual is wearing out or getting tired.</p>
+
+<p>From this single local rule we can derive an ODE for the survival function $S(t) = P(T \gt t)$ in four explicit lines. To still be alive at time $t + \Delta t$, two things must happen: the individual must already be alive at time $t$ (probability $S(t)$), and then must <em>not</em> die during $[t, t+\Delta t]$ (conditional probability $1 - \mu(t)\Delta t - o(\Delta t)$). By the definition of conditional probability, we multiply the two:</p>
+
+<div class="math-scroll">
+$$S(t+\Delta t) = P(T \gt t+\Delta t) = P(T \gt t)\,P(T \gt t+\Delta t \mid T \gt t) = S(t)\,\big(1 - \mu(t)\Delta t - o(\Delta t)\big).$$
+</div>
+
+<p>Expand the right-hand side, subtract $S(t)$ from both sides, and divide through by $\Delta t$:</p>
 
 <div class="math-scroll">
 $$\frac{S(t+\Delta t) - S(t)}{\Delta t} = -\mu(t)\,S(t) - \frac{o(\Delta t)}{\Delta t}\,S(t).$$
 </div>
 
-<p>As $\Delta t \to 0$ the last term vanishes and we get a linear ODE:</p>
-
-$$S'(t) = -\mu(t)\,S(t).$$
-
-<p>Divide by $S$: the left side is $(\ln S)'$, so integrating from $0$ to $t$ gives</p>
+<p>Now let $\Delta t \to 0$. The left-hand side becomes the derivative $S'(t)$, and by definition of little-$o$ notation, $o(\Delta t)/\Delta t \to 0$, so the error term drops out completely. We are left with a clean first-order linear ODE for the survival function $S(t)$:</p>
 
 <div class="math-scroll">
-$$P(T > t) = P(T > 0)\,\exp\!\Big(-\int_0^t \mu(s)\,ds\Big).$$
+$$S'(t) = -\mu(t)\,S(t).$$
 </div>
 
-<p>The most important case is a <strong>constant hazard</strong> $\mu$ with $P(T>0)=1$: then $P(T>t) = e^{-\mu t}$, and $T \sim \mathrm{Exp}(\mu)$. Constant risk and exponential lifetime are the same statement.</p>
+<p>To solve it, divide both sides by $S(t)$ and notice that $S'(t)/S(t) = \frac{d}{dt}\ln S(t)$. Integrating both sides from $0$ to $t$ gives $\ln S(t) - \ln S(0) = -\int_0^t \mu(s)\,ds$. Exponentiating both sides yields the general survival formula:</p>
+
+<div class="key-idea">
+  <div class="math-scroll">
+  $$P(T \gt t) = S(t) = S(0)\,\exp\!\left(-\int_0^t \mu(s)\,ds\right), \qquad S(0) = P(T \gt 0).$$
+  </div>
+  <p><strong>A4 box [01.2].</strong> In the most common case — a constant hazard rate $\mu(t) = \mu$ with $S(0) = 1$ — the integral is simply $\mu t$, so $P(T \gt t) = e^{-\mu t}$. That means $T \sim \mathrm{Exp}(\mu)$: constant hazard rate and exponential lifetime are two ways of saying the exact same thing.</p>
+</div>
+
+<p>The figure below lets you watch how chopping $[0, 3]$ into slices of width $\Delta t$ and multiplying $(1 - \mu(t_j)\Delta t)$ step by step builds the smooth survival curve $S(t)$. Toggle between a constant hazard $\mu$ and a linearly growing hazard $\mu t$ (the exact hazard in Sheet 1 Exercise 2 below) to see how the shape changes.</p>
 
 <figure class="ink-figure" id="fig-hazard">
-  <svg viewBox="0 0 340 205" width="100%" role="img" aria-label="Survival curves on 0 to 3. Bars show the product of one minus mu times delta t over slices, hugging the smooth survival curve. Toggle between constant and growing hazard.">
+  <svg viewBox="0 0 340 205" width="100%" role="img" aria-label="Survival curves on 0 to 3. Bars show the product of 1 minus mu times delta t over slices, hugging the smooth survival curve.">
     <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.55">
       <line x1="40" y1="170" x2="328" y2="170"/>
       <line x1="40" y1="170" x2="40" y2="14"/>
@@ -97,145 +126,196 @@ $$P(T > t) = P(T > 0)\,\exp\!\Big(-\int_0^t \mu(s)\,ds\Big).$$
     <path data-curve="g" d="" fill="none" stroke="currentColor" stroke-width="1.75"/>
     <line data-head x1="40" y1="170" x2="40" y2="14" stroke="currentColor" stroke-width="1" opacity="0"/>
     <g>
-      <text x="250" y="22" font-size="10" fill="currentColor" opacity="0.7">hazard μ(t)</text>
+      <text x="250" y="22" font-size="10" fill="currentColor" opacity="0.7">μ(t)</text>
       <polyline points="250,30 250,62 318,62" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
       <path data-inset d="" fill="none" stroke="currentColor" stroke-width="1.6"/>
     </g>
   </svg>
   <div class="ink-controls" role="group" aria-label="Hazard shape">
-    <button type="button" data-hz="c" aria-pressed="true">Constant hazard μ</button>
-    <button type="button" data-hz="g" aria-pressed="false">Growing hazard μt</button>
-    <label class="ink-range">Δt <input type="range" min="0" max="3" step="1" value="1" data-dt > <output data-dt-out>0.25</output></label>
+    <button type="button" data-hz="c" aria-pressed="true">Constant μ</button>
+    <button type="button" data-hz="g" aria-pressed="false">Growing μt</button>
+    <label class="ink-range">Δt <input type="range" min="0" max="3" step="1" value="1" data-dt> <output data-dt-out>0.25</output></label>
     <button type="button" data-replay>Replay</button>
   </div>
-  <p class="ink-readout small muted" data-readout aria-live="polite"></p>
-  <figcaption>Chop time into slices of width $\Delta t$. Surviving all of them has probability $\prod_j \big(1-\mu(t_j)\Delta t\big)$, the bars. As $\Delta t$ shrinks they hug the smooth curve; for constant $\mu$ that is $(1-\mu\Delta t)^k \to e^{-\mu t}$. The faint curve is the other hazard, for contrast ($\mu = 1$).</figcaption>
+  <p class="ink-readout" data-readout aria-live="polite"></p>
+  <figcaption>Each bar multiplies the previous survival height by $1 - \mu(t_j)\Delta t$ (with $\mu = 1$). Shrinking $\Delta t$ sends the bars onto the solid survival curve $S(t)$ — either $e^{-\mu t}$ (constant hazard) or $e^{-\mu t^2/2}$ (growing hazard). The faint dashed curve shows the other hazard for comparison.</figcaption>
 </figure>
 
+<p>One tiny notation preview before the first exercise: in the script, Müller also writes this two-state individual as a Markov process $X_t \in \{0, 1\}$ ($1 = \text{alive}$, $0 = \text{dead}$) with state probabilities $p_1(t) = P(X_t = 1)$ and $p_0(t) = P(X_t = 0)$. Because $X_t = 1$ means the individual is still alive, $p_1(t)$ is literally the same function as $S(t)$, so $p_1' = -\mu p_1$ and $p_0' = +\mu p_1$. That two-equation system is our very first tiny example of a master equation, which we will scale up to $N$ individuals in Lesson 1.3.</p>
+
 <div class="check" data-check>
-  <p class="check-q">Constant hazard $\mu$. A channel has already been open for 1 ms. Compared with a freshly opened channel, its chance of closing in the next $\Delta t$ is…</p>
+  <p class="check-q">Quick check: an ion channel has a constant hazard rate $\mu$ and has already stayed open for 1 ms. Compared with a channel that just opened at $t = 0$, its probability of closing during the next tiny slice $\Delta t$ is…</p>
   <div class="check-opts">
-    <button type="button" data-answer="wrong" data-feedback="That would need a growing hazard. With constant μ the risk per slice is μΔt no matter how long the channel has been open.">higher: it is overdue</button>
-    <button type="button" data-answer="correct" data-feedback="Exactly. Constant hazard means the channel has no memory of its past: the risk is μΔt every single slice.">exactly the same</button>
-    <button type="button" data-answer="wrong" data-feedback="Surviving so long doesn't make it sturdier either. With constant μ the risk per slice is always μΔt.">lower: it has proven sturdy</button>
+    <button type="button" data-answer="wrong" data-feedback="Not for constant hazard. Being 'overdue' would require μ(t) to grow with t. When μ is constant, the conditional risk is μΔt regardless of how long the channel has already been open.">Higher — it is overdue</button>
+    <button type="button" data-answer="correct" data-feedback="Exactly. Constant hazard rate means the process has no memory of past waiting time: the conditional risk over the next slice is always μΔt.">Exactly the same</button>
+    <button type="button" data-answer="wrong" data-feedback="Surviving for 1 ms does not make it sturdier either — that would need a decreasing hazard μ(t). Constant μ means identical risk μΔt in every slice.">Lower — it has proven sturdy</button>
   </div>
   <p class="check-fb" hidden></p>
 </div>
 
-<div class="exercise" id="ex-s1-2">
-  <p class="ex-label">Sheet 1 · Exercise 2</p>
+<section class="exercise" id="ex-s1-2">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 1 · Exercise 2 · A4 [01.2]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
   <h3 class="ex-title">The tired football player</h3>
-  <p>A football player is either <em>with ball</em> or <em>without ball</em>. He has the ball at the start, may lose it at some time, and never gets it back (say he is substituted). He never passes. He gets more and more tired, so the risk of losing the ball grows with time: given he has had the ball on $[0,t]$,</p>
+  <p class="ex-cue">Work out the exact formula for (a) and (b) — watch the factor of $1/2$ in the exponent and where the $0.5$ sits in (b) — before opening the solution.</p>
+  <p>A football player can have two states: <em>with ball</em> or <em>without ball</em>. He starts with the ball, may lose it at some random time, and never gets it back (say he is substituted). Because he gets progressively more tired, the probability of losing the ball in $[t, t+\Delta t]$ given he still holds it at time $t$ grows linearly with $t$:</p>
   <div class="math-scroll">
   $$P\big(\text{ball lost in } [t, t+\Delta t] \,\big|\, \text{with ball at } t\big) = \mu t\,\Delta t + o(\Delta t).$$
   </div>
-  <p>(a) Let $T$ be the time at which he loses the ball. Determine $P(T > t)$.</p>
-  <p>(b) What changes if he has the ball at the beginning only with probability $0.5$?</p>
+  <p>(a) Let $T$ be the random time at which he loses the ball. Determine the survival function $P(T \gt t)$.</p>
+  <p>(b) What changes in the formula if the probability that he starts with the ball at $t = 0$ is only $0.5$?</p>
+
   <details class="disclosure">
     <summary>Hint</summary>
-    <p>This is the survival ODE with hazard $\mu(t) = \mu t$. For (b): the rule above is about a player who <em>has</em> the ball. Does the $0.5$ change the rule, or the starting value?</p>
+    <p>Identify the hazard rate $\mu(t)$ in the general survival ODE $S'(t) = -\mu(t)S(t)$ and integrate $-\int_0^t \mu(s)\,ds$. For part (b), ask whether starting without the ball changes the hazard rate <em>given</em> possession, or whether it only changes the initial condition $S(0) = P(T \gt 0)$.</p>
   </details>
+
   <details class="disclosure">
-    <summary>Solution</summary>
-    <p><strong>(a)</strong> With $\mu(t) = \mu t$ and $P(T > 0) = 1$, the ODE is $S' = -\mu t\, S$. Since $\int_0^t \mu s\,ds = \mu t^2/2$,</p>
-    $$P(T > t) = e^{-\mu t^2/2}, \qquad t \ge 0 .$$
-    <p>Compared with $e^{-\mu t}$, this curve starts flat (a fresh player rarely loses the ball) and then falls ever faster.</p>
-    <p><strong>(b)</strong> The hazard is conditional on having the ball, so it is unchanged. Only the initial value changes: $P(T > 0) = 0.5$. The ODE is linear, so the solution simply scales with its initial value:</p>
-    $$P(T > t) = 0.5\, e^{-\mu t^2/2}, \qquad t \ge 0 .$$
-    <p>The missing $0.5$ is a point mass at $T = 0$: half the time he never had the ball. It multiplies the curve instead of entering the exponent because the exponent encodes the rule <em>given possession</em>, while the $0.5$ is about who starts with the ball at all.</p>
+    <summary>Full solution</summary>
+    <p><strong>(a)</strong> Write $S(t) = P(T \gt t)$ for the probability that the player still holds the ball at time $t$. Here the hazard rate is $\mu(t) = \mu t$ and the player definitely starts with the ball, so $S(0) = 1$. Writing out the $\Delta t$ step explicitly:</p>
+    <div class="math-scroll">
+    $$S(t+\Delta t) = S(t)\,\big(1 - \mu t\,\Delta t - o(\Delta t)\big) \implies \frac{S(t+\Delta t) - S(t)}{\Delta t} = -\mu t\,S(t) - \frac{o(\Delta t)}{\Delta t}\,S(t).$$
+    </div>
+    <p>Sending $\Delta t \to 0$ gives $S'(t) = -\mu t\,S(t)$. Separating variables and integrating from $0$ to $t$:</p>
+    <div class="math-scroll">
+    $$\ln\frac{S(t)}{S(0)} = -\int_0^t \mu s\,ds = -\frac{\mu t^2}{2} \implies P(T \gt t) = e^{-\mu t^2/2}, \qquad t \ge 0.$$
+    </div>
+    <p>Notice the difference from $e^{-\mu t}$: near $t = 0$ the hazard $\mu t$ is close to zero, so the survival curve starts flat (a fresh player rarely loses the ball) and then drops steeply as fatigue builds up.</p>
+    <p><strong>(b)</strong> The hazard rule is conditional on <em>already having the ball at time $t$</em>, so the differential equation $S'(t) = -\mu t\,S(t)$ does not change at all. Only the starting value changes from $S(0) = 1$ to $S(0) = P(T \gt 0) = 0.5$. Because the ODE is linear, the solution scales by $S(0)$:</p>
+    <div class="math-scroll">
+    $$P(T \gt t) = 0.5\,e^{-\mu t^2/2}, \qquad t \ge 0.$$
+    </div>
+    <p>Conceptually, the missing $0.5$ sits as a point mass at $T = 0$: half the time the player never had possession to begin with. The factor $0.5$ multiplies the whole curve rather than going inside the exponent because the exponent encodes the fatigue rule <em>given possession</em>, whereas $S(0)$ encodes whether he started with the ball.</p>
   </details>
-</div>
 
-<h2>Mean lifetime = area under the survival curve</h2>
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s1-2">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s1-2" hidden>Exercise: Sheet 1 Ex. 2 (Tired football player, A4 [01.2]).
+Sub-parts to walk me through one at a time:
+(a) From P(lost in [t,t+dt] | ball at t) = mu*t*dt + o(dt) with S(0)=1, derive S' = -mu*t*S and solve P(T > t) = exp(-mu*t^2/2). Watch for missing 1/2.
+(b) Update P(T > t) when P(with ball at t=0) = 0.5 -> 0.5*exp(-mu*t^2/2) and explain why 0.5 is outside the exponential.</pre>
+</section>
 
-<p>Your model hands you $S(t)$ directly, while data hand you average lifetimes. So you want $E[T]$ straight from $S$, without a detour through densities every time.</p>
+<h2>2. Mean lifetime as the area under the survival curve</h2>
 
-<p>Since $S = 1 - F$, the density of $T$ is $f = -S'$, so $E[T] = -\int t\,S'(t)\,dt$. For a lifetime $T \ge 0$, integrate by parts:</p>
+<p>In real experiments you rarely observe the hazard rate $\mu$ directly. Instead, you measure a table of closing times (or recovery times) and compute their sample average $\bar t$. To match the model to the data, we want a direct formula connecting the expected lifetime $E[T]$ to the survival function $S(t) = P(T \gt t)$, without having to convert back and forth through probability densities every time.</p>
+
+<p>Start with any continuous real-valued random variable $X$ having cumulative distribution function $F_X(t) = P(X \le t)$ and probability density $f_X(t) = F_X'(t)$. Because the survival function is just the complement of the CDF, $P(X \gt t) = 1 - F_X(t)$, differentiating both sides flips the sign:</p>
 
 <div class="math-scroll">
-$$E[T] = -\int_0^\infty t\,S'(t)\,dt = \Big[-t\,S(t)\Big]_0^\infty + \int_0^\infty S(t)\,dt = \int_0^\infty P(T > t)\,dt .$$
+$$\frac{d}{dt}P(X \gt t) = -F_X'(t) = -f_X(t) \quad\Longrightarrow\quad f_X(t) = -\frac{d}{dt}P(X \gt t).$$
 </div>
 
-<p>The boundary term vanishes: at $0$ trivially, and at $\infty$ because $t\,P(T>t) \le \int_t^\infty s f(s)\,ds \to 0$ whenever $E[T] &lt; \infty$.</p>
+<p>Substituting this straight into the standard definition of expectation $E[X] = \int_{-\infty}^{\infty} t\,f_X(t)\,dt$ gives the first identity (which Sheet 1 Exercise 3a asks you to show):</p>
+
+<div class="math-scroll">
+$$E[X] = -\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X \gt t)\,dt.$$
+</div>
+
+<p>Now specialize to a <strong>nonnegative lifetime</strong> $T \ge 0$, where the integral only runs from $0$ to $\infty$, and apply integration by parts with $u(t) = t$ (so $u'(t) = 1$) and $v'(t) = S'(t)$ (so $v(t) = S(t)$):</p>
+
+<div class="math-scroll">
+$$E[T] = -\int_0^\infty t\,S'(t)\,dt = -\Big[t\,S(t)\Big]_0^\infty + \int_0^\infty 1\cdot S(t)\,dt = \int_0^\infty P(T \gt t)\,dt.$$
+</div>
+
+<p>Why does the boundary term $\big[t\,S(t)\big]_0^\infty$ disappear? At $t = 0$ it is trivially $0 \cdot S(0) = 0$. As $t \to \infty$, whenever the mean $E[T]$ is finite, we have $t\,P(T \gt t) = t\int_t^\infty f_T(s)\,ds \le \int_t^\infty s\,f_T(s)\,ds \to 0$ (the tail of a convergent integral vanishes). So for every nonnegative random variable with finite mean, the expected value is literally the area under its survival curve $S(t)$.</p>
 
 <div class="key-idea">
-  <p>For a nonnegative lifetime, $E[T]$ is the area under the survival curve. For $\mathrm{Exp}(\mu)$: $\displaystyle E[T] = \int_0^\infty e^{-\mu t}\,dt = \frac1\mu$.</p>
+  <p><strong>A4 box [01.3]:</strong> for any continuous $X$, $E[X] = -\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X \gt t)\,dt$. For a nonnegative lifetime $T \ge 0$, $E[T] = \int_0^\infty P(T \gt t)\,dt$ (the area under the survival curve). In particular, for $T \sim \mathrm{Exp}(\mu)$:</p>
+  <div class="math-scroll">
+  $$E[T] = \int_0^\infty e^{-\mu t}\,dt = \left[-\frac{1}{\mu}e^{-\mu t}\right]_0^\infty = \frac{1}{\mu}.$$
+  </div>
 </div>
 
-<p>That gives a natural way to estimate a rate. Set the model mean equal to the data mean $\bar t$: $\ 1/\mu = \bar t$, so $\hat\mu = 1/\bar t$. This is a <strong>moment estimator</strong>.</p>
+<p>This immediately gives us a <strong>moment estimator</strong> for an unknown constant hazard rate $\mu$. The model predicts a theoretical mean lifetime $E[T] = 1/\mu$, while an experiment gives us an empirical average $\bar t$. Setting the two equal, $1/\hat\mu = \bar t$, yields the estimate $\hat\mu = 1/\bar t$. (The script applies this exact trick to COVID-19 recovery data: average infectious period $\bar t = 12.16$ days $\implies$ recovery rate $\hat\alpha = 1/12.16 \approx 0.082\text{ day}^{-1}$.) When the data only report counts inside time bins rather than exact timestamps, we represent each bin by its midpoint $t_j$ and compute the weighted average $\bar t = \frac{1}{n}\sum_j n_j t_j$.</p>
 
-<div class="exercise" id="ex-s1-3">
-  <p class="ex-label">Sheet 1 · Exercise 3</p>
+<section class="exercise" id="ex-s1-3">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 1 · Exercise 3 · A4 [01.3]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
   <h3 class="ex-title">Ion channels and a moment estimator</h3>
-  <p>Ion channels in a neuron's membrane are either open or closed; all are open at $t = 0$. Let $T$ be the time a channel closes, with constant "death" rate:</p>
-  $$\frac{d}{dt}P(T > t) = -\mu\, P(T > t).$$
-  <p>An experiment measured closing times, but only up to an interval:</p>
+  <p class="ex-cue">Verify part (a) in two lines and compute the midpoint mean $\bar t$ and $\hat\mu = 1/\bar t$ (calculator or mental arithmetic) before checking the solution.</p>
+  <p>Ion channels in a neuron's membrane are either open or closed, and all start open at $t = 0$. Let $T$ be the random closing time, governed by constant "death" rate $\frac{d}{dt}P(T \gt t) = -\mu\,P(T \gt t)$. An experiment records closing times inside intervals:</p>
   <div class="data-table-wrap">
     <table class="data-table">
-      <thead><tr><th>time to close (ms)</th><th>channels</th></tr></thead>
-      <tbody>
-        <tr><td>0 – 0.2</td><td>51</td></tr>
-        <tr><td>0.2 – 0.4</td><td>13</td></tr>
-        <tr><td>0.4 – 0.6</td><td>3</td></tr>
-        <tr><td>0.6 – 0.8</td><td>0</td></tr>
-        <tr><td>0.8 – 1.0</td><td>1</td></tr>
-      </tbody>
+      <thead><tr><th>time to close (ms)</th><th>0 – 0.2</th><th>0.2 – 0.4</th><th>0.4 – 0.6</th><th>0.6 – 0.8</th><th>0.8 – 1.0</th></tr></thead>
+      <tbody><tr><td>number of channels</td><td>51</td><td>13</td><td>3</td><td>0</td><td>1</td></tr></tbody>
     </table>
   </div>
-  <p>(a) Show that for a random variable $X$, $\displaystyle E[X] = -\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X > t)\,dt$.</p>
-  <p>(b) Estimate $\mu$, assuming the mean of the data equals $E[T]$.</p>
+  <p>(a) Show that for a random variable $X$, $\displaystyle E[X] = -\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X \gt t)\,dt$.</p>
+  <p>(b) Estimate the hazard rate $\mu$ assuming the mean of the data equals $E[T]$ (moment estimator).</p>
+
   <details class="disclosure">
     <summary>Hint</summary>
-    <p>(a) What is $-\frac{d}{dt}P(X>t)$ in terms of the density? (b) You only know intervals, so let each channel stand at the midpoint of its interval.</p>
+    <p>For (a), write $P(X \gt t) = 1 - F_X(t)$ and differentiate to recover the density $f_X(t)$. For (b), place all channels in each bin at the bin midpoint ($0.1, 0.3, 0.5, 0.7, 0.9$ ms), take the weighted average $\bar t$, and invert via $\hat\mu = 1/\bar t$.</p>
   </details>
+
   <details class="disclosure">
-    <summary>Solution</summary>
-    <p><strong>(a)</strong> $P(X > t) = 1 - F_X(t)$, so $-\frac{d}{dt}P(X>t) = F_X'(t) = f_X(t)$. Therefore</p>
+    <summary>Full solution</summary>
+    <p><strong>(a)</strong> Let $F_X(t) = P(X \le t)$ be the CDF and $f_X(t) = F_X'(t)$ the density of $X$. Since $P(X \gt t) = 1 - F_X(t)$, we have $\frac{d}{dt}P(X \gt t) = -F_X'(t) = -f_X(t)$. Therefore</p>
     <div class="math-scroll">
-    $$-\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X>t)\,dt = \int_{-\infty}^{\infty} t\, f_X(t)\,dt = E[X].$$
+    $$-\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X \gt t)\,dt = \int_{-\infty}^{\infty} t\,f_X(t)\,dt = E[X].$$
     </div>
-    <p><strong>(b)</strong> Here $E[T] = 1/\mu$. Use midpoints $t_j$:</p>
+    <p><strong>(b)</strong> Since $S'(t) = -\mu S(t)$ with $S(0) = 1$, we have $S(t) = e^{-\mu t}$ and $E[T] = \int_0^\infty e^{-\mu t}\,dt = 1/\mu$. Approximating each interval by its midpoint $t_j$:</p>
     <div class="data-table-wrap">
       <table class="data-table">
-        <thead><tr><th>interval</th><th>$t_j$</th><th>$n_j$</th><th>$n_j t_j$</th></tr></thead>
+        <thead><tr><th>interval (ms)</th><th>midpoint $t_j$</th><th>count $n_j$</th><th>$n_j t_j$</th></tr></thead>
         <tbody>
           <tr><td>0 – 0.2</td><td>0.1</td><td>51</td><td>5.1</td></tr>
           <tr><td>0.2 – 0.4</td><td>0.3</td><td>13</td><td>3.9</td></tr>
           <tr><td>0.4 – 0.6</td><td>0.5</td><td>3</td><td>1.5</td></tr>
           <tr><td>0.6 – 0.8</td><td>0.7</td><td>0</td><td>0</td></tr>
           <tr><td>0.8 – 1.0</td><td>0.9</td><td>1</td><td>0.9</td></tr>
-          <tr><td>total</td><td></td><td>68</td><td>11.4</td></tr>
+          <tr><td><strong>total</strong></td><td></td><td><strong>68</strong></td><td><strong>11.4</strong></td></tr>
         </tbody>
       </table>
     </div>
+    <p>Equating the empirical mean $\bar t$ to the theoretical mean $1/\mu$:</p>
     <div class="math-scroll">
     $$\bar t = \frac{11.4}{68}\ \text{ms} = \frac{57}{340}\ \text{ms} \approx 0.168\ \text{ms}, \qquad \hat\mu = \frac{1}{\bar t} = \frac{340}{57}\ \text{ms}^{-1} \approx 5.96\ \text{ms}^{-1}.$$
     </div>
   </details>
-</div>
 
-<h2>When the short events go missing</h2>
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s1-3">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s1-3" hidden>Exercise: Sheet 1 Ex. 3 (Ion channels moment estimator, A4 [01.3]).
+Sub-parts to walk me through one at a time:
+(a) Prove E[X] = -int t * d/dt P(X > t) dt using P(X > t) = 1 - F_X(t).
+(b) Compute midpoint sample mean t_bar = 11.4/68 = 57/340 ms and moment estimator mu_hat = 1/t_bar = 340/57 ~ 5.96 ms^-1.</pre>
+</section>
 
-<p>Real equipment can't resolve very fast closings. Suppose nothing below $c = 0.2$ ms is ever recorded. Then your data are a sample of $T$ <em>given</em> $T > c$, not of $T$. Can you still recover $\mu$?</p>
+<h2>3. When short lifetimes go missing (truncated data)</h2>
 
-<p>With a constant hazard, yes, thanks to <strong>memorylessness</strong>. For $t \ge c$,</p>
+<p>Real patch-clamp instruments have a finite reaction time: if an ion channel snaps shut in less than $c = 0.2$ ms, the detector misses it completely and the channel never shows up in the table. Every channel that <em>does</em> appear in the dataset has already survived past the cutoff $c$. In probability terms, our data are no longer drawn from the full lifetime $T$, but from the <strong>conditional</strong> lifetime $T$ given $T \gt c$.</p>
+
+<p>Can we still recover the true closing rate $\mu$ from such truncated data? When $T \sim \mathrm{Exp}(\mu)$, the answer is yes, because the exponential distribution is <strong>memoryless</strong>. Let us compute the conditional survival function $P(T \gt t \mid T \gt c)$ carefully in two regions:</p>
+
+<ul>
+  <li><strong>Before the cutoff ($0 \le t \lt c$):</strong> if we already know $T \gt c$, then $T$ is automatically greater than $t$, so $P(T \gt t \mid T \gt c) = 1$.</li>
+  <li><strong>After the cutoff ($t \ge c$):</strong> the event $\{T \gt t \text{ and } T \gt c\}$ is simply $\{T \gt t\}$, so by the definition of conditional probability,</li>
+</ul>
 
 <div class="math-scroll">
-$$P(T > t \mid T > c) = \frac{P(T>t)}{P(T>c)} = \frac{e^{-\mu t}}{e^{-\mu c}} = e^{-\mu (t-c)},$$
+$$P(T \gt t \mid T \gt c) = \frac{P(T \gt t \text{ and } T \gt c)}{P(T \gt c)} = \frac{P(T \gt t)}{P(T \gt c)} = \frac{e^{-\mu t}}{e^{-\mu c}} = e^{-\mu(t - c)}, \qquad t \ge c.$$
 </div>
 
-<p>and for $t \lt c$ the conditional survival is simply $1$. A channel that is still open at time $c$ is as good as new: its remaining lifetime is again $\mathrm{Exp}(\mu)$.</p>
+<p>Look closely at what happened to the survival curve. On $[0, c]$ it is a flat block of height $1$, and starting at $t = c$ it is an exact shifted copy of the original exponential $e^{-\mu t}$! That means a channel still open at time $c$ behaves identically to a brand-new channel — its <em>remaining</em> lifetime $T - c$ is again $\mathrm{Exp}(\mu)$ with mean $1/\mu$. Watch the transformation below.</p>
 
 <figure class="ink-figure" id="fig-condition">
-  <svg viewBox="0 0 340 200" width="100%" role="img" aria-label="Survival curve e to the minus mu t with hatched area one over mu. When conditioned on T greater than c, the part before c becomes a solid block of height one and the tail becomes a shifted copy of the original curve.">
+  <svg viewBox="0 0 340 200" width="100%" role="img" aria-label="Survival curve e to the minus mu t with area 1 over mu. Conditioning on T greater than c turns 0 to c into a block of area c and shifts the tail to area 1 over mu.">
     <defs>
       <pattern id="hatch-cond" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+        <line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1" opacity="0.45"/>
       </pattern>
     </defs>
     <path data-tail d="" fill="url(#hatch-cond)"/>
     <path data-head-hatch d="" fill="url(#hatch-cond)"/>
-    <path data-head-solid d="" fill="currentColor" fill-opacity="0.16" opacity="0"/>
+    <path data-head-solid d="" fill="currentColor" fill-opacity="0.14" opacity="0"/>
     <path data-ghost d="" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="3 3" opacity="0"/>
     <path data-curve d="" fill="none" stroke="currentColor" stroke-width="1.75"/>
     <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.55">
@@ -252,89 +332,103 @@ $$P(T > t \mid T > c) = \frac{P(T>t)}{P(T>c)} = \frac{e^{-\mu t}}{e^{-\mu c}} = 
     </g>
     <text data-curve-label x="160" y="58" font-size="11" fill="currentColor">P(T &gt; t)</text>
     <g fill="currentColor" font-size="12" font-weight="600" text-anchor="middle">
-      <text data-lab-full x="74" y="142">area 1/μ</text>
+      <text data-lab-full x="76" y="142">1/μ</text>
       <text data-lab-c x="72" y="104" opacity="0">c</text>
-      <text data-lab-tail x="160" y="142" opacity="0">area 1/μ</text>
+      <text data-lab-tail x="160" y="142" opacity="0">1/μ</text>
     </g>
   </svg>
   <div class="ink-controls" role="group" aria-label="Conditioning">
     <button type="button" data-cond="0" aria-pressed="true">Full curve</button>
     <button type="button" data-cond="1" aria-pressed="false">Condition on T &gt; c</button>
   </div>
-  <p class="ink-readout small muted" data-readout aria-live="polite">E[T] = area under P(T &gt; t) = 1/μ</p>
-  <figcaption>Conditioning on $T > c$ turns $[0,c]$ into a solid block of height $1$ (area $c$) and lifts the tail by the factor $e^{\mu c}$, which makes it an exact shifted copy of the original curve (area $1/\mu$). The dashed line is the original $e^{-\mu t}$.</figcaption>
+  <p class="ink-readout" data-readout aria-live="polite">E[T] = 1/μ</p>
+  <figcaption>Conditioning on $T \gt c$ lifts $[0, c]$ into a rectangle of height $1$ (area $c$) and scales the tail up by $e^{\mu c}$, turning it into an exact shifted copy of $e^{-\mu t}$ (area $1/\mu$). The dashed line shows the original unconditioned curve.</figcaption>
 </figure>
 
-<p>Read the area off the picture: $E[T \mid T > c] = c + 1/\mu$.</p>
+<p>Because our area rule $E[\text{lifetime}] = \int_0^\infty (\text{survival curve})\,dt$ applies to <em>any</em> nonnegative distribution — including the conditional one — we can read off $E[T \mid T \gt c]$ straight from the picture or integrate the two pieces explicitly:</p>
+
+<div class="key-idea">
+  <div class="math-scroll">
+  $$E[T \mid T \gt c] = \int_0^c 1\,dt + \int_c^\infty e^{-\mu(t-c)}\,dt = c + \frac{1}{\mu} \quad\Longrightarrow\quad \hat\mu = \frac{1}{\bar t_{\gt c} - c}.$$
+  </div>
+  <p><strong>A4 box [01.4].</strong> Always subtract the dead-time cutoff $c$ from the truncated data mean $\bar t_{\gt c}$ before inverting. Forgetting to subtract $c$ is the classic exam mistake here.</p>
+</div>
 
 <div class="check" data-check>
-  <p class="check-q">Your data are truncated below $c = 0.2$ ms and you naively compute $1/\bar t$. Is that estimate of $\mu$ too high or too low?</p>
+  <p class="check-q">Quick check: your data are missing every closing time below $c = 0.2$ ms, and you forget to subtract $c$ — you naively compute $1/\bar t_{\gt c}$. Is your estimate of $\mu$ too high or too low?</p>
   <div class="check-opts">
-    <button type="button" data-answer="wrong" data-feedback="Other way round. The short closings are missing, so the average is too long, and one over a too-long average is too small.">too high</button>
-    <button type="button" data-answer="correct" data-feedback="Right. Without the short closings t̄ estimates c + 1/μ instead of 1/μ, so it is too large and 1/t̄ is too small.">too low</button>
+    <button type="button" data-answer="wrong" data-feedback="The other way round. Dropping all the fast closings makes the average closing time t̄ artificially larger (c + 1/μ instead of 1/μ), so inverting it gives a rate 1/t̄ that is too small.">Too high</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Missing the fast closings inflates the observed mean to c + 1/μ, so 1/t̄ underestimates the true rate μ.">Too low</button>
   </div>
   <p class="check-fb" hidden></p>
 </div>
 
-<div class="exercise" id="ex-s1-4">
-  <p class="ex-label">Sheet 1 · Exercise 4</p>
+<section class="exercise" id="ex-s1-4">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 1 · Exercise 4 · A4 [01.4]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
   <h3 class="ex-title">Truncated ion channel data</h3>
-  <p>For a specific type of ion channel there are no data points for short closing times:</p>
+  <p class="ex-cue">Derive $E[T \mid T \gt c]$ in your head or chat, then compute $\bar t_{\gt 0.2}$, subtract $c = 0.2$, and invert before checking the solution.</p>
+  <p>Consider the following experimental closing times for an ion channel where no data points were recorded below $0.2$ ms:</p>
   <div class="data-table-wrap">
     <table class="data-table">
-      <thead><tr><th>time to close (ms)</th><th>channels</th></tr></thead>
-      <tbody>
-        <tr><td>0.2 – 0.3</td><td>21</td></tr>
-        <tr><td>0.3 – 0.4</td><td>10</td></tr>
-        <tr><td>0.4 – 0.5</td><td>5</td></tr>
-        <tr><td>0.5 – 0.6</td><td>3</td></tr>
-        <tr><td>0.6 – 0.7</td><td>2</td></tr>
-        <tr><td>0.7 – 0.8</td><td>0</td></tr>
-        <tr><td>0.8 – 0.9</td><td>1</td></tr>
-      </tbody>
+      <thead><tr><th>time to close (ms)</th><th>0.2–0.3</th><th>0.3–0.4</th><th>0.4–0.5</th><th>0.5–0.6</th><th>0.6–0.7</th><th>0.7–0.8</th><th>0.8–0.9</th></tr></thead>
+      <tbody><tr><td>number of channels</td><td>21</td><td>10</td><td>5</td><td>3</td><td>2</td><td>0</td><td>1</td></tr></tbody>
     </table>
   </div>
-  <p>(a) Compute $E[T \mid T > c]$.</p>
+  <p>(a) Compute the expected value $E[T \mid T \gt c]$ for $T \sim \mathrm{Exp}(\mu)$.</p>
   <p>(b) Can you still give an estimate for the death rate $\mu$?</p>
+
   <details class="disclosure">
     <summary>Hint</summary>
-    <p>(a) The area formula works for any nonnegative random variable, including $T$ conditioned on $T > c$. (b) Which expectation does the data mean estimate now?</p>
+    <p>For (a), split the integral $\int_0^\infty P(T \gt t \mid T \gt c)\,dt$ at $t = c$. For (b), identify $c = 0.2$ ms from the table's left edge, compute the midpoint mean $\bar t_{\gt 0.2}$, and solve $\bar t_{\gt 0.2} = 0.2 + 1/\hat\mu$.</p>
   </details>
+
   <details class="disclosure">
-    <summary>Solution</summary>
-    <p><strong>(a)</strong> The conditional survival is $1$ on $[0, c)$ and $e^{-\mu(t-c)}$ for $t \ge c$. Its area is</p>
+    <summary>Full solution</summary>
+    <p><strong>(a)</strong> The conditional survival function is $P(T \gt t \mid T \gt c) = 1$ for $0 \le t \lt c$, and $P(T \gt t \mid T \gt c) = e^{-\mu t}/e^{-\mu c} = e^{-\mu(t-c)}$ for $t \ge c$. Applying the area rule (using the substitution $u = t - c$ in the second integral):</p>
     <div class="math-scroll">
-    $$E[T \mid T > c] = \int_0^c 1\,dt + \int_c^\infty e^{-\mu(t-c)}\,dt = c + \frac{1}{\mu}.$$
+    $$E[T \mid T \gt c] = \int_0^c 1\,dt + \int_c^\infty e^{-\mu(t-c)}\,dt = c + \int_0^\infty e^{-\mu u}\,du = c + \frac{1}{\mu}.$$
     </div>
-    <p><strong>(b)</strong> Yes. Every recorded channel has $T > 0.2$ ms, so the data mean estimates $0.2\ \text{ms} + 1/\mu$. With midpoints:</p>
+    <p><strong>(b)</strong> Yes. All recorded channels satisfy $T \gt c = 0.2$ ms, so their sample mean estimates $E[T \mid T \gt 0.2] = 0.2 + 1/\mu$. Using bin midpoints $t_j$:</p>
     <div class="data-table-wrap">
       <table class="data-table">
-        <thead><tr><th>interval</th><th>$t_j$</th><th>$n_j$</th><th>$n_j t_j$</th></tr></thead>
+        <thead><tr><th>interval (ms)</th><th>midpoint $t_j$</th><th>count $n_j$</th><th>$n_j t_j$</th></tr></thead>
         <tbody>
           <tr><td>0.2 – 0.3</td><td>0.25</td><td>21</td><td>5.25</td></tr>
-          <tr><td>0.3 – 0.4</td><td>0.35</td><td>10</td><td>3.5</td></tr>
+          <tr><td>0.3 – 0.4</td><td>0.35</td><td>10</td><td>3.50</td></tr>
           <tr><td>0.4 – 0.5</td><td>0.45</td><td>5</td><td>2.25</td></tr>
           <tr><td>0.5 – 0.6</td><td>0.55</td><td>3</td><td>1.65</td></tr>
-          <tr><td>0.6 – 0.7</td><td>0.65</td><td>2</td><td>1.3</td></tr>
+          <tr><td>0.6 – 0.7</td><td>0.65</td><td>2</td><td>1.30</td></tr>
           <tr><td>0.7 – 0.8</td><td>0.75</td><td>0</td><td>0</td></tr>
           <tr><td>0.8 – 0.9</td><td>0.85</td><td>1</td><td>0.85</td></tr>
-          <tr><td>total</td><td></td><td>42</td><td>14.8</td></tr>
+          <tr><td><strong>total</strong></td><td></td><td><strong>42</strong></td><td><strong>14.80</strong></td></tr>
         </tbody>
       </table>
     </div>
+    <p>Now subtract the cutoff $c = 0.2$ ms before inverting:</p>
     <div class="math-scroll">
-    $$\bar t_{>0.2} = \frac{14.8}{42}\ \text{ms} = \frac{37}{105}\ \text{ms} \approx 0.352\ \text{ms}, \qquad \bar t_{>0.2} - 0.2 = \frac{16}{105}\ \text{ms},$$
+    $$\bar t_{\gt 0.2} = \frac{14.8}{42}\ \text{ms} = \frac{37}{105}\ \text{ms} \approx 0.352\ \text{ms}, \qquad \bar t_{\gt 0.2} - 0.2 = \frac{37}{105} - \frac{21}{105} = \frac{16}{105}\ \text{ms},$$
     </div>
     <div class="math-scroll">
-    $$\hat\mu = \frac{105}{16}\ \text{ms}^{-1} = 6.5625\ \text{ms}^{-1}.$$
+    $$\hat\mu = \frac{1}{\bar t_{\gt 0.2} - 0.2} = \frac{105}{16}\ \text{ms}^{-1} = 6.5625\ \text{ms}^{-1}.$$
     </div>
-    <p>The naive $1/\bar t_{>0.2} \approx 2.84\ \text{ms}^{-1}$ would underestimate $\mu$ by more than a factor of two.</p>
+    <p>Notice how huge the error would be without subtracting $c$: the naive estimate $1/\bar t_{\gt 0.2} \approx 2.84\text{ ms}^{-1}$ is less than half the true value.</p>
   </details>
-</div>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s1-4">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s1-4" hidden>Exercise: Sheet 1 Ex. 4 (Truncated ion channel data, A4 [01.4]).
+Sub-parts to walk me through one at a time:
+(a) Derive P(T > t | T > c) and integrate from 0 to infinity to obtain E[T | T > c] = c + 1/mu.
+(b) With c = 0.2 ms, compute midpoint mean t_bar = 14.8/42 = 37/105 ms, subtract c to get 16/105 ms, and invert to get mu_hat = 105/16 = 6.5625 ms^-1.</pre>
+</section>
 
 <div class="ai-copy-bar">
-  <button type="button" class="text-btn" data-lesson-read="1-2">Mark as read</button>
-  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson context for AI</button>
+  <button type="button" class="text-btn" data-lesson-read="1-2">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
 </div>
 
 <nav class="lesson-nav" aria-label="Lesson navigation">
@@ -342,17 +436,16 @@ $$P(T > t \mid T > c) = \frac{P(T>t)}{P(T>c)} = \frac{e^{-\mu t}}{e^{-\mu c}} = 
   <a class="next" href="1-3-many-individuals-master-eq.html"><small>Next</small>1.3 Many Individuals &amp; Master Equations →</a>
 </nav>
 
-<pre id="lesson-ai-context" hidden>MA 3601 (TUM, Mathematical Models in Biology 1) - Lesson 1.2: Random lifetimes, hazards and estimating rates
-1. Lifetime T, survival function S(t) = P(T > t). Hazard: P(T in [t, t+dt] | T > t) = mu(t) dt + o(dt).
-2. S(t+dt) = S(t)(1 - mu(t) dt - o(dt))  =>  S'(t) = -mu(t) S(t)  =>  P(T > t) = P(T > 0) exp(-int_0^t mu(s) ds).
-3. Constant hazard mu  &lt;=&gt;  P(T > t) = e^(-mu t), T ~ Exp(mu); memoryless (risk per slice is always mu dt).
-4. Sheet 1 Ex 2 (tired player, hazard mu*t): (a) P(T > t) = exp(-mu t^2 / 2); (b) with ball at start w.p. 0.5: P(T > t) = 0.5 exp(-mu t^2 / 2), point mass 0.5 at T = 0 (initial value changes, hazard does not).
-5. E[X] = -int t d/dt P(X > t) dt (since -d/dt P(X > t) is the density); for T >= 0: E[T] = int_0^inf P(T > t) dt (integration by parts, boundary term t S(t) -> 0).
-6. Exp(mu): E[T] = 1/mu. Moment estimator: set model mean = data mean, mu_hat = 1 / t_bar.
-7. Sheet 1 Ex 3: midpoints, n = 68, sum n_j t_j = 11.4 ms, t_bar = 57/340 ms ~ 0.168 ms, mu_hat = 340/57 ~ 5.96 per ms.
-8. Truncation: P(T > t | T > c) = 1 for t &lt; c and e^(-mu (t - c)) for t >= c; E[T | T > c] = c + 1/mu (block of area c plus shifted copy of area 1/mu).
-9. Sheet 1 Ex 4 (no data below c = 0.2 ms): n = 42, sum = 14.8 ms, t_bar = 37/105 ~ 0.352 ms, t_bar - 0.2 = 16/105 ms, mu_hat = 105/16 = 6.5625 per ms (naive 1/t_bar ~ 2.84 is too low).
-10. Next lesson: many individuals at once - binomial death process and master equations.</pre>
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 1.2: Random Lifetimes, Hazards &amp; Rate Estimation (Script Ch. 2.1–2.2.3).
+- Survival function S(t) = P(T > t). Hazard rate mu(t): P(T in [t, t+dt] | T > t) = mu(t) dt + o(dt).
+- S(t+dt) = S(t)(1 - mu(t)dt - o(dt)) => S'(t) = -mu(t)S(t) => P(T > t) = P(T > 0) exp(-int_0^t mu(s) ds).
+- Constant hazard mu with S(0)=1 <=> T ~ Exp(mu), memoryless.
+- Sheet 1 Ex 2 (tired football player, hazard mu*t): (a) P(T > t) = exp(-mu t^2/2); (b) S(0) = 0.5 => 0.5 exp(-mu t^2/2).
+- E[X] = -int t d/dt P(X > t) dt; for T >= 0, integration by parts gives E[T] = int_0^inf P(T > t) dt.
+- For Exp(mu): E[T] = 1/mu; moment estimator mu_hat = 1 / t_bar.
+- Sheet 1 Ex 3: midpoints give n=68, sum=11.4 ms, t_bar = 57/340 ms, mu_hat = 340/57 ~ 5.96 ms^-1.
+- Truncation at c: P(T > t | T > c) = 1 on [0,c) and exp(-mu(t-c)) for t >= c => E[T | T > c] = c + 1/mu => mu_hat = 1/(t_bar - c).
+- Sheet 1 Ex 4 (c = 0.2 ms): n=42, sum=14.8 ms, t_bar = 37/105 ms, t_bar - 0.2 = 16/105 ms, mu_hat = 105/16 = 6.5625 ms^-1.</pre>
 
 </main>
 
@@ -431,7 +524,7 @@ $$P(T > t \mid T > c) = \frac{P(T>t)}{P(T>c)} = \frac{e^{-\mu t}}{e^{-\mu c}} = 
     headEl.setAttribute("opacity", showHead ? "0.4" : "0");
     insetEl.setAttribute("d", mode === "c" ? "M252 46 L316 46" : "M252 60 L316 32");
     rangeOut.textContent = String(pr.dt);
-    readout.textContent = "Δt = " + pr.dt + ", k = " + pr.k + " slices · survival at t = 3: product " +
+    readout.textContent = "Δt = " + pr.dt + " (" + pr.k + " slices) · at t = 3: bars " +
       pr.end.toFixed(3) + ", curve " + surv[mode](TMAX).toFixed(3);
   }
 
@@ -536,8 +629,8 @@ $$P(T > t \mid T > c) = \frac{P(T>t)}{P(T>c)} = \frac{e^{-\mu t}}{e^{-\mu c}} = 
   function setLabels(cond) {
     curveLabel.textContent = cond ? "P(T > t | T > c)" : "P(T > t)";
     readout.textContent = cond
-      ? "E[T | T > c] = area = c + 1/μ"
-      : "E[T] = area under P(T > t) = 1/μ";
+      ? "E[T | T > c] = c + 1/μ"
+      : "E[T] = 1/μ";
   }
   function frame(now) {
     if (!animating) return;
