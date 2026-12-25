@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>MA 3601 · Mathematical Models in Biology 1</title>
-  <meta name="description" content="Ground-up study notes for the MA 3601 written exam at TUM, built to read on walks.">
+  <title>MA 3601 · Exam Pipelines</title>
+  <meta name="description" content="Self-contained, exercise-first exam pipelines and A4 cheat sheet for TUM MA 3601.">
   <meta name="theme-color" content="#faf9f5">
   <script>
     (function () {
@@ -24,7 +24,7 @@
   <div class="topbar-inner">
     <a class="brand" href="index.html">MA 3601</a>
     <nav class="topbar-nav" aria-label="Site">
-      <a href="cheat-sheet.html">Cheat sheet</a>
+      <a href="cheat-sheet.html">A4 Sheet</a>
       <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
     </nav>
   </div>
@@ -33,110 +33,121 @@
 <main class="page">
 
   <header class="lesson-header">
-    <p class="kicker">TUM · Winter 2026/27</p>
+    <p class="kicker">TUM · Winter 2026/27 · Pass-First Playbook</p>
     <h1>Mathematical Models in Biology&nbsp;1</h1>
-    <p class="lead">Ground-up study notes for the written exam — built to read on walks.</p>
+    <p class="lead">Self-contained exam pipelines — zero Moodle PDFs needed. Practice with the full <a href="cheat-sheet.html">A4 sheet</a> open, then verify cold in AI Examiner mode.</p>
   </header>
 
-  <ol class="toc-list">
+  <p class="tier-label">Core 6 · Pass-Lock Pipelines</p>
+  <ol class="toc-list" style="margin-top:0.4em">
 
     <li class="toc-chapter">
-      <h2><span class="num">1</span>Compartments, Lifetimes &amp; Master Equations <span class="status">ready</span></h2>
+      <h2><span class="num">P1</span>Modeling, Hazards &amp; Data Plug-Ins <span class="status">Ch. 1 notes ready · drill upgrade next</span></h2>
+      <p>Story to ODE, hazard rates, truncated moment estimators, lake ODE, early epidemic <em>R</em><sub>0</sub> from R output · Sheets 1, 6 (4), 8 (4)</p>
       <ol>
         <li class="toc-item is-ready">
           <span class="n">1.1</span>
           <a href="lessons/1-1-story-to-ode.html">From a Story to an ODE</a>
-          <span class="read-dot" data-read-dot="1-1" title="Read">✓</span>
-          <span class="toc-meta">Turning a word problem into compartments, rates, and a conservation check · Sheet 1 (1)</span>
+          <span class="read-dot" data-read-dot="1-1" title="Done">✓</span>
         </li>
         <li class="toc-item is-ready">
           <span class="n">1.2</span>
           <a href="lessons/1-2-lifetimes-and-hazards.html">Random Lifetimes &amp; Hazard Rates</a>
-          <span class="read-dot" data-read-dot="1-2" title="Read">✓</span>
-          <span class="toc-meta">Why constant hazards give exponentials, estimating rates from data, and truncated measurements · Sheet 1 (2–4)</span>
+          <span class="read-dot" data-read-dot="1-2" title="Done">✓</span>
         </li>
+      </ol>
+    </li>
+
+    <li class="toc-chapter">
+      <h2><span class="num">P2</span>Master Equations &amp; Stationary Distributions <span class="status">Ch. 1 notes ready · drill upgrade next</span></h2>
+      <p>Transition graphs, <em>p</em>' = <em>Qp</em>, boundary states, stationary <em>Qp</em>* = 0, identifiability, last death <em>E</em>[<em>D</em>] = <em>H</em><sub><em>N</em></sub>/<em>μ</em> · Sheets 2 (1–2), 4 (1), 8 (2a)</p>
+      <ol>
         <li class="toc-item is-ready">
           <span class="n">1.3</span>
           <a href="lessons/1-3-many-individuals-master-eq.html">Many Individuals &amp; Master Equations</a>
-          <span class="read-dot" data-read-dot="1-3" title="Read">✓</span>
-          <span class="toc-meta">Scaling from one to N, extinction times, transition graphs, and equilibrium distributions · Sheet 2 (1–2)</span>
+          <span class="read-dot" data-read-dot="1-3" title="Done">✓</span>
         </li>
       </ol>
     </li>
 
     <li class="toc-chapter is-planned">
-      <h2><span class="num">2</span>Population Genetics &amp; Coalescent <span class="status">coming next</span></h2>
-      <p>Moran, Wright–Fisher, looking backwards in time, estimating population size from DNA · Sheet 2 (3–4), Sheet 3</p>
+      <h2><span class="num">P3</span>Fokker–Planck &amp; Mean ODEs <span class="status">next after pilot</span></h2>
+      <p>From jump rates to drift <em>A</em> = <em>f</em><sub>+</sub> &minus; <em>f</em><sub>&minus;</sub>, diffusion <em>B</em> = <em>f</em><sub>+</sub> + <em>f</em><sub>&minus;</sub>, SDE, Fokker–Planck PDE, and mean ODE by parts · Sheets 3 (3), 4 (2–3)</p>
+    </li>
+
+    <li class="toc-chapter">
+      <h2>
+        <span class="num">P4</span><a href="pipelines/p04-characteristics-pgf.html" style="text-decoration:none;color:inherit">Characteristics &amp; PGF Transport PDEs</a>
+        <span class="pill-ready">Pilot</span>
+      </h2>
+      <ol>
+        <li class="toc-item is-ready">
+          <span class="n">P4</span>
+          <a href="pipelines/p04-characteristics-pgf.html">Open Pilot: Characteristics, Chemotaxis &amp; PGF PDEs →</a>
+          <span class="read-dot" data-read-dot="p04" title="Done">✓</span>
+          <span class="toc-meta">Ground-up on-ramp, A4 drawer, commit-then-check sub-parts, 3 Red-Pen Bug-Hunts, AI Examiner keys &amp; 48h Cold Test · Sheets 5 (1 · exam), 4 (4), 8 (2)</span>
+        </li>
+      </ol>
     </li>
 
     <li class="toc-chapter is-planned">
-      <h2><span class="num">3</span>Scaling Limits &amp; Transport Equations <span class="status">planned</span></h2>
-      <p>Diffusion approximation, Fokker–Planck, SDEs, and the method of characteristics · Sheet 4, Sheet 5 (1)</p>
+      <h2><span class="num">P5</span>1D Maps, Stability &amp; Bifurcations (incl. Ricker) <span class="status">planned</span></h2>
+      <p>Fixed points, |<em>g</em>'(<em>x</em>*)| &lt; 1, conjugacy, period-doubling sketch, log-linear Ricker fit from data · Sheet 5 (2–4)</p>
     </li>
 
     <li class="toc-chapter is-planned">
-      <h2><span class="num">4</span>Discrete-Time Dynamics &amp; Chaos <span class="status">planned</span></h2>
-      <p>Logistic &amp; Ricker maps, cobwebbing, conjugacy, and period-3 chaos · Sheet 5 (2–4)</p>
+      <h2><span class="num">P6</span>2D Planar ODEs, Bendixson–Dulac &amp; &omega;-Limit Sets <span class="status">planned</span></h2>
+      <p>Linear zoo, Hartman–Grobman, nullclines, Dulac 1/<em>x</em> trick, Poincaré–Bendixson, SIR exam pipeline · Sheets 6 (1–2, 5), 7 (1–2 · exam)</p>
+    </li>
+
+  </ol>
+
+  <p class="tier-label">Secondary · After Core 6 + Upcoming Sheets 9–12</p>
+  <ol class="toc-list" style="margin-top:0.4em">
+
+    <li class="toc-chapter is-planned">
+      <h2><span class="num">S1</span>Population Genetics: Coalescent, IBD &amp; Watterson &theta; <span class="status">planned</span></h2>
+      <p>Moran / Wright–Fisher time scale, harmonic-mean <em>N</em>, 3-lineage IBD transition graph, &theta;<sub>W</sub> vs. &theta;<sub>&pi;</sub> · Sheets 2 (3–4), 3 (1–2)</p>
     </li>
 
     <li class="toc-chapter is-planned">
-      <h2><span class="num">5</span>Continuous ODEs &amp; Phase Portraits <span class="status">planned</span></h2>
-      <p>Linear systems, linearization, nullclines, and ruling out periodic orbits · Sheet 6</p>
+      <h2><span class="num">S2</span>Consistency Equations &amp; Backward Bifurcations <span class="status">planned</span></h2>
+      <p>Freezing the force of infection &Lambda;, solving linearly for compartments, spotting subcritical branches · Sheet 8 (1)</p>
     </li>
 
     <li class="toc-chapter is-planned">
-      <h2><span class="num">6</span>Bifurcations &amp; the Chemostat <span class="status">planned</span></h2>
-      <p>Dimension reduction, tipping points, backward bifurcations, and competition · Sheet 7, Sheet 8 (1)</p>
-    </li>
-
-    <li class="toc-chapter is-planned">
-      <h2><span class="num">7</span>Birth–Death Processes &amp; Early Outbreaks <span class="status">planned</span></h2>
-      <p>Generating functions, non-explosion by coupling, and estimating R₀ · Sheet 8 (2–4)</p>
-    </li>
-
-    <li class="toc-chapter is-planned">
-      <h2><span class="num">8–10</span>Fluctuations, Slowing Down &amp; Predator–Prey <span class="status">upcoming sheets</span></h2>
-      <p>Ornstein–Uhlenbeck, quasi-steady states, critical slowing down, Lotka–Volterra &amp; Lyapunov functions</p>
+      <h2><span class="num">S3</span>Ornstein–Uhlenbeck, Slowing Down &amp; Predator–Prey <span class="status">upcoming sheets</span></h2>
+      <p>OU variance &amp; autocorrelation, harvesting tipping points, Lotka–Volterra &amp; Lyapunov functions · Ch. 5.5–7</p>
     </li>
 
   </ol>
 
   <footer class="toc-footer">
-    <p><a href="cheat-sheet.html">A4 cheat sheet</a> — the lines worth copying by hand, growing chapter by chapter.</p>
+    <p><strong>Weekly loop:</strong> Read one on-ramp &amp; run the sub-parts silently &rarr; verify in AI Examiner mode (voice or 1-line typing) &rarr; do <strong>one</strong> 20-min blank-page problem per week starting Week 2 &rarr; handwrite the <a href="cheat-sheet.html">A4 sheet</a> in Week 6.</p>
 
     <details class="disclosure">
-      <summary>Walk tutor prompt for a phone AI</summary>
-      <p>Paste it as the first message of a new chat, then ask it to explain, quiz, or check your cheat-sheet lines. <a href="tutor-prompt.md">Plain text version</a>.</p>
-      <p><button class="text-btn" type="button" data-copy-target="tutor-prompt">Copy prompt</button></p>
-      <pre id="tutor-prompt" class="wrap">Be my tutor for TUM MA 3601, Mathematical Models in Biology 1 (Prof. Johannes Müller). I'm a maths undergrad preparing for the written exam (one handwritten A4 sheet allowed). I'm usually walking and reading on a phone, sometimes by voice.
+      <summary>AI Examiner prompt (works for voice or silent 1-line typing)</summary>
+      <p>Paste once as the first message of a chat, then drop in any exercise key from a pipeline page. <a href="examiner-prompt.md">Plain text version</a>.</p>
+      <p><button class="text-btn" type="button" data-copy-target="examiner-prompt">Copy prompt</button></p>
+      <pre id="examiner-prompt" class="wrap">Be my strict examiner and blackboard for TUM MA 3601 (Mathematical Models in Biology 1, late-Feb written exam, one double-sided handwritten A4 cheat sheet allowed). I'm a 5th-semester math student aiming to pass efficiently. I'll either talk by voice or thumb-type short plain-text lines (e.g. S' = S - 3, x0 = 3 + (x-3)e^-t).
 
-How to talk to me
-- Plain, warm, direct. Short paragraphs, numbered steps, no tables wider than a phone.
-- Never skip algebra. One step per line, and name the move (chain rule, integration by parts, substitution u = 1 - e^{-mu t}, ...).
-- Write maths in plain text, e.g. p_i' = (i+1) mu p_{i+1} - i mu p_i. LaTeX only if I ask.
-- No disclaimers or filler. If you're unsure what the lecture notes say, say so in one line and carry on.
-- End each answer with one short question that checks I understood.
+Rules
+1. ONE sub-part at a time. Never show the whole solution or jump ahead.
+2. Start every session (unless I say "skip warm-up") with 2 quick cold sub-parts from older pipelines so I practice picking the right A4 box without knowing the topic in advance.
+3. I commit the actual math line (in rough plain text or voice). You act as my literal blackboard:
+   - If my move is right, write the clean resulting line onto the board and ask for the next sub-part.
+   - If my move is valid but a dead end, show what my move actually produces (don't silently fix it) and ask for my next move.
+   - If my move has a sign/index/assumption bug, flag the exact bug without giving the answer away yet.
+4. Hint ladder ONLY when I type `h` (or say "hint"):
+   - Hint 1: name the A4 box ID only (e.g. [P4.3]).
+   - Hint 2: state the exact algebraic/modeling move, not the result.
+   - Hint 3: reveal only this sub-part and move to the next.
+5. Keep replies short, plain text for phone readability (no wide tables, no meta-commentary, no fluff). At the end of a problem, list the 1–2 lines/traps I missed so I know what to sharpen on my A4 sheet.
 
-Notation (match it exactly)
-- State x, stoichiometric matrix N (bold), rate vector v(x), ODE x' = N v(x). Closed system: e^T N = 0^T. Conserved quantity w^T x whenever w^T N = 0^T.
-- Lifetime T, survival S(t) = P(T &gt; t), hazard mu(t): P(T in [t, t+dt] | T &gt; t) = mu(t) dt + o(dt), so S' = -mu(t) S and S(t) = S(0) exp(-int_0^t mu).
-- Exp(mu): mean 1/mu, memoryless. Min of independent Exp(lambda_i) is Exp(sum lambda_i).
-- N individuals dying at rate mu: Y_t ~ Bin(N, e^{-mu t}), p_i(t) = P(Y_t = i). Last death D: E[D] = H_N / mu.
-- Markov chain: p' = Q p, Q columns sum to 0, stationary Q p* = 0 with sum p* = 1.
-- Later chapters: Moran / Wright–Fisher, coalescent, Fokker–Planck u_t = -(A u)_x + (1/2N)(B u)_xx, logistic and Ricker maps, phase portraits, chemostat, birth–death generating function f(s,t) = sum s^k p_k(t), R_0, Ornstein–Uhlenbeck, Lotka–Volterra.
-
-Course order
-1 Compartments, lifetimes &amp; master equations · 2 Population genetics &amp; coalescent · 3 Diffusion limits &amp; transport equations · 4 Discrete maps &amp; chaos · 5 ODEs &amp; phase portraits · 6 Bifurcations &amp; chemostat · 7 Birth–death processes &amp; early outbreaks · 8–10 Fluctuations, slowing down &amp; predator–prey.
-
-What I'll ask for
-- EXPLAIN &lt;topic&gt;: the idea in two or three sentences, the precise statement, one tiny example worked in full, then how an exam question signals it and the usual mistake.
-- QUIZ &lt;lesson or topic&gt;: one question at a time, doable in my head. Wait for my answer, then show the right reasoning briefly. After five, tell me my weakest spot.
-- CHECK &lt;lines from my cheat sheet&gt;: find sign, factor and missing-assumption errors and suggest a tighter line.
-
-Reply first with just: "Ready — what are we looking at?"</pre>
+Reply first with just: "Board clear — paste an exercise key or tell me which pipeline to drill."</pre>
     </details>
 
-    <p style="margin-top:1.4em"><small>Safe to skip in the lecture notes: the pure biology vignettes and the measure-theoretic existence proofs.</small></p>
+    <p style="margin-top:1.4em"><small><strong>Explicit skip list (for passing):</strong> measure-theoretic convergence proofs, Li–Yorke chaos proof, quasi-steady-state edge cases, ghost coupling (Sheet 8.3b), retentostat subsolution proof (Sheet 7.3b), and long biological history essays.</small></p>
   </footer>
 
 </main>
