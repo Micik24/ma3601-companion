@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2.1 Moran, Wright–Fisher &amp; the Coalescent · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 2.1: Haploid Moran model, Wright-Fisher discrete generations, martingale fixation probabilities, tracing lineages backward (Kingman coalescent), alternating population size bottlenecks, and Sheet 2 Exercises 3-4.">
+<meta name="theme-color" content="#ffffff">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
+<script defer src="../assets/app.js"></script>
+<style>
+  .l21-svg { fill: currentColor; }
+  .l21-svg text { font-family: var(--font); }
+  .l21-hit { fill: transparent; cursor: pointer; }
+  .l21-dot-pick { fill: none; stroke: currentColor; stroke-width: 1.3; }
+  .l21-dna { font-size: 0.78rem; line-height: 1.5; letter-spacing: 0.03em; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+<header class="lesson-header">
+  <p class="kicker">Chapter 2 · Lesson 1 of 2 · Optional</p>
+  <h1>Moran, Wright–Fisher &amp; the Coalescent</h1>
+  <p class="lead">How neutral genetic variants drift forward in a fixed-size population, why running the movie backward turns ancestry into a pure death process, and why population bottlenecks shrink the family tree.</p>
+</header>
+
+<h2>1. Forward in continuous time: the haploid Moran model</h2>
+
+<p>In Chapter 1 we tracked the size of a growing or shrinking population. In population genetics we ask a different question: hold the total population size fixed at $N$, put two competing genetic types $A$ and $B$ into that population, and watch how the count of type-$A$ individuals wanders purely by chance. We assume the two types are <strong>neutral</strong>, meaning neither has any reproductive advantage over the other. We also assume individuals are <strong>haploid</strong>: each carries a single copy of its genome and inherits it from one single parent rather than from two parents. Bacteria work this way directly, and human mitochondrial DNA behaves the same way because it is passed down only from mothers to children.</p>
+
+<p>Let $X_t \in \{0, 1, \dots, N\}$ be the number of type-$A$ individuals at time $t \ge 0$, so there are $N - X_t$ individuals of type $B$. In the continuous-time <strong>Moran model</strong>, every individual dies independently at constant rate $\mu \gt 0$. The instant an individual dies, it is replaced by an exact copy of a parent chosen uniformly at random from all $N$ individuals currently present (including the dying individual itself, which keeps the algebra clean; excluding it replaces $N$ by $N-1$, making no real difference once $N$ is large).</p>
+
+<p>Suppose $X_t = k$. To find the transition rates over a short window $[t, t+\Delta t]$, we apply the same local accounting we used for death processes in Lesson 1.3:</p>
+
+<ul>
+  <li><strong>Type $A$ drops by one ($k \to k-1$):</strong> one of the $k$ type-$A$ individuals dies, which happens with probability $k\mu\Delta t + O(\Delta t^2)$, and the uniformly chosen replacement parent belongs to the $N - k$ type-$B$ individuals, which happens with probability $(N-k)/N$. Multiplying gives $P(X_{t+\Delta t} = k-1 \mid X_t = k) = \mu k \frac{N-k}{N}\Delta t + O(\Delta t^2)$.</li>
+  <li><strong>Type $A$ rises by one ($k \to k+1$):</strong> one of the $N - k$ type-$B$ individuals dies, with probability $(N-k)\mu\Delta t + O(\Delta t^2)$, and the chosen parent belongs to the $k$ type-$A$ individuals, with probability $k/N$. Multiplying gives $P(X_{t+\Delta t} = k+1 \mid X_t = k) = \mu (N-k)\frac{k}{N}\Delta t + O(\Delta t^2)$.</li>
+  <li><strong>Larger jumps ($|\Delta X| \ge 2$):</strong> require at least two deaths inside $[t, t+\Delta t]$, so their probability is $O(\Delta t^2)$.</li>
+</ul>
+
+<p>Notice what just happened to those two rates. They are identical:</p>
+
+<div class="math-scroll">
+$$X_t \to X_t + 1 \;\;\text{at rate}\;\; \mu\,\frac{X_t(N - X_t)}{N}, \qquad X_t \to X_t - 1 \;\;\text{at rate}\;\; \mu\,\frac{X_t(N - X_t)}{N}.$$
+</div>
+
+<p>That symmetry reflects neutrality. At any interior state $1 \le k \le N-1$, type $A$ is just as likely to step up as to step down. At the endpoints $k = 0$ and $k = N$, the product $k(N-k)$ vanishes, so both rates drop to zero. Once all individuals share the same type, no other type exists to replace them, and the chain stops moving forever.</p>
+
+<h2>2. Discrete generations: the Wright–Fisher model</h2>
+
+<p>The Moran model updates the population one birth-death replacement at a time. A classic alternative replaces the entire population in one synchronous sweep at each discrete generation $n = 0, 1, 2, \dots$. This is the haploid <strong>Wright–Fisher model</strong>: we still have fixed size $N$ and two neutral types $A$ and $B$, and generations do not overlap. Even though there is only one parent per individual, we call the parents in generation $n$ "mothers" and the offspring in generation $n+1$ "daughters."</p>
+
+<p>Each of the $N$ daughters in generation $n+1$ picks one mother uniformly at random from the $N$ individuals in generation $n$, independently of every other daughter, and copies her mother's type faithfully. Let $X_n$ count the type-$A$ individuals in generation $n$. Conditioned on $X_n$, each daughter independently draws a type-$A$ mother with probability $X_n/N$. Counting how many of the $N$ independent Bernoulli trials land on type $A$ gives the one-step transition law immediately:</p>
+
+<div class="math-scroll">
+$$X_{n+1} \mid X_n \sim \mathrm{Bin}\!\left(N,\, \frac{X_n}{N}\right).$$
+</div>
+
+<p>Because the mean of $\mathrm{Bin}(N, p)$ is $Np$, the expected number of type-$A$ individuals in the next generation equals the current count: $E[X_{n+1} \mid X_n] = N \cdot \frac{X_n}{N} = X_n$. Repeating this step forward by induction with the tower property gives $E[X_{n'} \mid X_n] = X_n$ for every future generation $n' \gt n$. A stochastic process whose expected future value always equals its present value is called a <strong>martingale</strong>.</p>
+
+<p>That martingale identity gives us the ultimate fate of type $A$ without solving a linear system. The states $0$ and $N$ are <strong>absorbing states</strong>: if $X_n = 0$, then $X_{n+1} \sim \mathrm{Bin}(N, 0)$ stays at $0$ forever, and if $X_n = N$, then $X_{n+1} \sim \mathrm{Bin}(N, 1)$ stays at $N$ forever. From any interior state $1 \le k \le N-1$, there is strictly positive probability of jumping straight to $0$ or $N$ in one step, so the chain eventually gets trapped at one of the two boundaries with probability $1$. Let $p_A = P(\text{type } A \text{ fixes} \mid X_0)$ be the probability of hitting $N$. Since $0 \le X_n \le N$ is bounded and $E[X_n \mid X_0] = X_0$ for all $n$, passing to the limit $n \to \infty$ yields</p>
+
+<div class="math-scroll">
+$$X_0 = \lim_{n \to \infty} E[X_n \mid X_0] = N \cdot p_A + 0 \cdot (1 - p_A) = N p_A \quad\Longrightarrow\quad p_A = \frac{X_0}{N}.$$
+</div>
+
+<p>A neutral variant starting at $X_0$ copies out of $N$ fixes with probability equal to its initial frequency $X_0/N$, and goes extinct (so type $B$ fixes) with probability $(N - X_0)/N$. In particular, a fresh neutral mutation arising in a single individual ($X_0 = 1$) has probability $1/N$ of taking over the whole population.</p>
+
+<figure class="ink-figure" id="fig-wf-lattice">
+  <svg class="l21-svg" viewBox="0 0 360 236" width="100%" role="img" aria-label="Wright-Fisher generation lattice of 8 individuals over 6 generations showing parent arrows and two lineages traced backward to their most recent common ancestor.">
+    <g font-size="10.5" opacity="0.65">
+      <text x="16" y="32">g = 5</text>
+      <text x="16" y="68">g = 4</text>
+      <text x="16" y="104">g = 3</text>
+      <text x="16" y="140">g = 2</text>
+      <text x="16" y="176">g = 1</text>
+      <text x="16" y="212">g = 0</text>
+    </g>
+    <g opacity="0.58">
+      <line x1="334" y1="206" x2="334" y2="34" stroke="currentColor" stroke-width="1.1"/>
+      <polygon points="334,28 330.5,36 337.5,36" fill="currentColor"/>
+      <text x="334" y="20" font-size="10" text-anchor="middle">past</text>
+    </g>
+    <g data-wf-bg></g>
+    <g data-wf-trace></g>
+    <g data-wf-nodes></g>
+    <g data-wf-hits></g>
+  </svg>
+  <p class="ink-readout" data-readout></p>
+  <div class="ink-controls" role="group" aria-label="Wright-Fisher lattice controls">
+    <button type="button" data-wf-new>New sample</button>
+    <button type="button" data-wf-replay>Replay trace</button>
+  </div>
+  <figcaption>A Wright–Fisher population with $N = 8$. Faint edges connect each daughter upward to her uniformly chosen mother. Tap any dot in the bottom row ($g = 0$) to move the pair of traced lineages and follow them backward until they meet at their <strong>MRCA</strong> (marked in red).</figcaption>
+</figure>
+
+<h2>3. Reversing the movie: lineages and coalescence</h2>
+
+<p>In the lattice above, set aside the labels $A$ and $B$ and follow individuals backward from today ($g = 0$) into the past. Each individual has a unique chain of parents stretching back through time, called its <strong>lineage</strong>. Whenever two lineages pick the same parent in an earlier generation, they fuse into one shared ancestral lineage. That merger is called a <strong>coalescence event</strong>, and the first individual shared by all sampled lineages is their <strong>most recent common ancestor (MRCA)</strong>.</p>
+
+<h3>Two lineages in the Wright–Fisher model</h3>
+
+<p>Pick two distinct individuals alive today in a Wright–Fisher population of constant size $N$. Look one generation back: the first individual has some mother among the $N$ individuals in the previous generation, and because the second individual chooses her mother independently and uniformly from those same $N$ candidates, the chance that both share the exact same mother is $1/N$. If they miss each other (probability $1 - 1/N$), they remain two distinct lineages in generation $1$ back, and the next step faces the exact same independent $1/N$ trial.</p>
+
+<p>Let $T \in \{1, 2, 3, \dots\}$ be the number of generations backward until the two lineages coalesce. To coalesce at generation $n$, they must miss in the first $n - 1$ generations and hit on generation $n$, so $T$ follows a geometric distribution $\mathrm{Geom}(1/N)$:</p>
+
+<div class="math-scroll">
+$$P(T = n) = \left(1 - \frac{1}{N}\right)^{n-1}\frac{1}{N}, \qquad n = 1, 2, 3, \dots$$
+</div>
+
+<p>When $N$ is large, coalescence takes on the order of $N$ generations, so it is natural to measure time in units of $N$ generations by setting $t = n/N$ (keeping $t$ fixed as $N \to \infty$, so $n = Nt$ grows proportionally with $N$). The event $\{T \gt n\}$ simply means the two lineages missed each other in all $n$ generations, so $P(T \gt n) = (1 - 1/N)^n$. Therefore</p>
+
+<div class="math-scroll">
+$$P\!\left(\frac{T}{N} \le \frac{n}{N}\right) = 1 - P(T \gt n) = 1 - \left(1 - \frac{1}{N}\right)^{Nt} \xrightarrow{N \to \infty} 1 - e^{-t} = \int_0^t e^{-\tau}\,d\tau.$$
+</div>
+
+<p>In units of $N$ generations, the rescaled coalescence time $T/N$ converges in distribution to an exponential random variable $\mathrm{Exp}(1)$.</p>
+
+<h3>Any $k$ lineages in the Moran model</h3>
+
+<p>Now run the continuous-time Moran model backward in time, starting from a sample of $n$ individuals today, and let $A_t$ count how many distinct ancestral lineages still exist at time $t$ in the past (so $A_0 = n$, and $A_t$ steps down toward $1$). Forward in time, each individual experiences replacement events as a Poisson process of rate $\mu$. Because the exponential distribution is memoryless, looking backward from any point in time leaves the same rate: each of the $k$ tracked individuals hits its birth event at rate $\mu$, independently of the others, so <em>some</em> tracked lineage hits a birth event at total rate $k\mu$.</p>
+
+<p>When that tracked individual is born, its parent is drawn uniformly from all $N$ individuals in the population. If that parent happens to be one of the other $k - 1$ tracked lineages, two lineages merge and $A_t$ drops from $k$ to $k - 1$; otherwise the lineage simply switches to an untracked individual and $A_t$ stays at $k$. Since the chance of hitting one of the other $k - 1$ lineages is $(k-1)/N$, the transition probability over a small backward slice $\Delta t$ is</p>
+
+<div class="math-scroll">
+$$P(A_{t+\Delta t} = k - 1 \mid A_t = k) = k\mu\Delta t \cdot \frac{k-1}{N} + O(\Delta t^2) = \binom{k}{2}\frac{2\mu}{N}\,\Delta t + O(\Delta t^2).$$
+</div>
+
+<p>That factor $\binom{k}{2}\frac{2\mu}{N}$ has a direct combinatorial meaning: among $k$ lineages there are $\binom{k}{2} = \frac{k(k-1)}{2}$ unordered pairs, and each pair coalesces at rate $\frac{2\mu}{N}$. The factor of $2$ in $2\mu/N$ is easy to check on a single pair, say lineages $1$ and $2$: either $1$ is born with $2$ as its parent (rate $\mu \cdot \frac{1}{N}$), or $2$ is born with $1$ as its parent (rate $\mu \cdot \frac{1}{N}$). Both events merge the same pair, so their rates add to $\frac{2\mu}{N}$.</p>
+
+<p>Reading the inflow and outflow straight off the chain $n \to n-1 \to \dots \to 2 \to 1$ gives the master equation for $p_k(t) = P(A_t = k)$:</p>
+
+<div class="math-scroll">
+$$\dot p_1 = \frac{2\mu}{N}\,p_2, \qquad \dot p_k = -\binom{k}{2}\frac{2\mu}{N}\,p_k + \binom{k+1}{2}\frac{2\mu}{N}\,p_{k+1} \quad (2 \le k \le n, \;\; p_{n+1} \equiv 0).$$
+</div>
+
+<p>Because $A_t$ can only step downward by $1$, the ancestral process behaves like a pure death process whose rate $\binom{k}{2}\frac{2\mu}{N}$ grows quadratically in $k$ (rather than linearly like the $k\mu$ death process in Lesson 1.3). The waiting time $t_k$ that the process spends with exactly $k$ lineages is exponential with rate $\binom{k}{2}\frac{2\mu}{N}$, and by the Markov property the waiting times $t_n, t_{n-1}, \dots, t_2$ are mutually independent.</p>
+
+<h3>Evolutionary time and the universal coalescent</h3>
+
+<p>Ordinary clock time $t$ (days, years) is called <strong>ecological time</strong>. To remove both the population size $N$ and the death rate $\mu$ from the coalescent rates, we switch to <strong>evolutionary time</strong> by setting</p>
+
+<div class="math-scroll">
+$$T = \frac{2\mu}{N}\,t \quad\Longleftrightarrow\quad t = \frac{N}{2\mu}\,T.$$
+</div>
+
+<p>Check how rescaling time affects an exponential rate. If $X \sim \mathrm{Exp}(\lambda)$ and we multiply it by a positive constant $a$ to form $\tilde X = a X$, then $P(\tilde X \gt \tilde t) = P(X \gt \tilde t / a) = e^{-(\lambda / a)\tilde t}$, which means $\tilde X \sim \mathrm{Exp}(\lambda / a)$: multiplying time by $a$ divides the rate by $a$. Here $a = 2\mu/N$, so the rescaled waiting time $T_k = \frac{2\mu}{N}\,t_k$ spent with $k$ lineages satisfies</p>
+
+<div class="math-scroll">
+$$T_k \sim \mathrm{Exp}\!\left(\binom{k}{2}\right), \qquad E[T_k] = \frac{1}{\binom{k}{2}} = \frac{2}{k(k-1)}.$$
+</div>
+
+<p>Compare this with the Wright–Fisher limit from earlier. In the Moran model, one mean individual lifetime (one "generation") is $1/\mu$, so one unit of evolutionary time $T = 1$ lasts $\frac{N}{2\mu} = \frac{N}{2}$ lifetimes. In the Wright–Fisher model, one unit of evolutionary time $T = 1$ lasts $N$ generations, exactly twice as long; that factor of $2$ comes from the larger variance in lifetime offspring count under Moran's overlapping replacements compared with Wright–Fisher's synchronous draws. Once each model is placed on its own evolutionary clock, both produce the same limiting tree: the <strong>Kingman coalescent</strong>.</p>
+
+<figure class="ink-figure" id="fig-scaling-compare">
+  <svg class="l21-svg" viewBox="0 0 360 228" width="100%" role="img" aria-label="Comparison of Wright-Fisher discrete 1/N step and Moran continuous 2 mu/N pair rate both rescaling to the universal Kingman coalescent ladder with rates 6, 3, and 1.">
+    <defs>
+      <marker id="l21-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0,0 L8,4 L0,8 z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-width="1.2">
+      <rect x="18" y="16" width="150" height="88" rx="5"/>
+      <rect x="192" y="16" width="150" height="88" rx="5"/>
+    </g>
+    <g font-size="11" font-weight="600" text-anchor="middle">
+      <text x="93" y="34">Wright–Fisher</text>
+      <text x="267" y="34">Moran</text>
+    </g>
+    <!-- WF discrete levels -->
+    <g stroke="currentColor" stroke-width="1.1" opacity="0.35">
+      <line x1="34" y1="49" x2="104" y2="49"/>
+      <line x1="34" y1="64" x2="104" y2="64"/>
+      <line x1="34" y1="79" x2="104" y2="79"/>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+      <polyline points="50,79 58,64 69,49"/>
+      <polyline points="88,79 80,64 69,49"/>
+    </g>
+    <circle cx="69" cy="49" r="3" fill="var(--signal)"/>
+    <g stroke="currentColor" stroke-width="1">
+      <line x1="115" y1="78" x2="115" y2="52"/>
+      <polygon points="115,48 112.5,54 117.5,54" fill="currentColor"/>
+    </g>
+    <text x="123" y="67" font-size="10.5">1/N</text>
+    <text x="93" y="96" font-size="10" text-anchor="middle" opacity="0.72">T = n / N</text>
+
+    <!-- Moran continuous lineages -->
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M 224,79 L 224,54 L 244,54 L 244,46"/>
+      <path d="M 264,79 L 264,54 L 244,54"/>
+    </g>
+    <circle cx="244" cy="54" r="3" fill="var(--signal)"/>
+    <g stroke="currentColor" stroke-width="1">
+      <line x1="278" y1="78" x2="278" y2="50"/>
+      <polygon points="278,46 275.5,52 280.5,52" fill="currentColor"/>
+    </g>
+    <text x="285" y="67" font-size="10.5">2μ/N</text>
+    <text x="267" y="96" font-size="10" text-anchor="middle" opacity="0.72">T = (2μ/N) t</text>
+
+    <!-- Converging arrows to universal coalescent -->
+    <g fill="none" stroke="currentColor" stroke-width="1.15" opacity="0.65">
+      <path d="M 93,104 L 93,116 L 166,127" marker-end="url(#l21-arrow)"/>
+      <path d="M 267,104 L 267,116 L 194,127" marker-end="url(#l21-arrow)"/>
+    </g>
+    <text x="180" y="142" font-size="11" font-weight="600" text-anchor="middle">Tₖ ~ Exp(k(k−1)/2)</text>
+
+    <!-- Universal k-lineage ladder -->
+    <g font-size="9.5" opacity="0.65">
+      <text x="18" y="169">rate</text>
+      <text x="18" y="213">E[Tₖ]</text>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="1.25">
+      <circle cx="78" cy="184" r="14"/>
+      <circle cx="156" cy="184" r="14"/>
+      <circle cx="234" cy="184" r="14"/>
+      <circle cx="312" cy="184" r="14" stroke="var(--signal)" stroke-width="1.8"/>
+      <line x1="95" y1="184" x2="134" y2="184"/>
+      <line x1="173" y1="184" x2="212" y2="184"/>
+      <line x1="251" y1="184" x2="290" y2="184" stroke="var(--signal)" stroke-width="1.7"/>
+    </g>
+    <g fill="currentColor">
+      <polygon points="139,184 132,180.5 132,187.5"/>
+      <polygon points="217,184 210,180.5 210,187.5"/>
+      <polygon points="295,184 288,180.5 288,187.5" fill="var(--signal)"/>
+    </g>
+    <g font-size="11.5" font-weight="600" text-anchor="middle">
+      <text x="78" y="188">4</text>
+      <text x="156" y="188">3</text>
+      <text x="234" y="188">2</text>
+      <text x="312" y="188" fill="var(--signal)">1</text>
+    </g>
+    <g font-size="10.5" text-anchor="middle">
+      <text x="117" y="169">6</text>
+      <text x="195" y="169">3</text>
+      <text x="273" y="169" fill="var(--signal)" font-weight="600">1</text>
+      <text x="117" y="213" opacity="0.78">1/6</text>
+      <text x="195" y="213" opacity="0.78">1/3</text>
+      <text x="273" y="213" fill="var(--signal)" font-weight="600">1</text>
+    </g>
+  </svg>
+  <figcaption>Different microscopic clocks, identical universal tree. Wright–Fisher merges a pair at probability $1/N$ per generation ($T = n/N$), while Moran merges a pair at continuous rate $2\mu/N$ ($T = \frac{2\mu}{N}t$). Both rescale to the same ladder of rates $\binom{k}{2}$, where the final step $2 \to 1$ alone dominates the total waiting time.</figcaption>
+</figure>
+
+<h3>Two key expectations: tree height vs. total branch length</h3>
+
+<p>From the waiting times $T_k \sim \mathrm{Exp}\!\left(\binom{k}{2}\right)$ in evolutionary time, two numbers control almost everything we do with coalescent trees. The first is the <strong>time to the MRCA</strong> (the height of the tree), $T_{\mathrm{MRCA};n} = \sum_{k=2}^n T_k$. Splitting $\frac{1}{k(k-1)} = \frac{1}{k-1} - \frac{1}{k}$ makes the sum telescope cleanly:</p>
+
+<div class="math-scroll">
+$$E[T_{\mathrm{MRCA};n}] = \sum_{k=2}^n E[T_k] = \sum_{k=2}^n \frac{2}{k(k-1)} = 2\sum_{k=2}^n \left(\frac{1}{k-1} - \frac{1}{k}\right) = 2\left(1 - \frac{1}{n}\right).$$
+</div>
+
+<p>The second is the <strong>total branch length</strong> $T_{\mathrm{total};n}$, which adds up the lengths of every branch in the tree. While the ancestral process sits in state $k$, there are $k$ parallel branches all running backward for duration $T_k$, contributing $k T_k$ to the total length. Summing over $k = 2, \dots, n$ and shifting the index $j = k - 1$ gives</p>
+
+<div class="math-scroll">
+$$E[T_{\mathrm{total};n}] = \sum_{k=2}^n k\,E[T_k] = \sum_{k=2}^n k \cdot \frac{2}{k(k-1)} = 2\sum_{k=2}^n \frac{1}{k-1} = 2\sum_{j=1}^{n-1}\frac{1}{j} = 2 H_{n-1}.$$
+</div>
+
+<p>Compare those two formulas side by side. No matter how large a sample $n$ you collect, $E[T_{\mathrm{MRCA};n}] = 2(1 - 1/n)$ never exceeds $2$ evolutionary time units: for $n = 2$ it is $1$, for $n = 10$ it is $1.8$, and for $n = 100$ it is $1.98$. Most merges happen quickly near the bottom while $k$ is large and $\binom{k}{2}$ is huge, leaving the final merge $2 \to 1$ to consume half the entire tree height on average. Meanwhile, $E[T_{\mathrm{total};n}] = 2 H_{n-1} \approx 2(\ln n + 0.577)$ grows logarithmically without bound as you add more tips.</p>
+
+<p>Keep in mind that individual realizations fluctuate widely around these means: because $T_2 \sim \mathrm{Exp}(1)$ has variance $1$, the limiting variance as $n \to \infty$ is $\mathrm{Var}(T_{\mathrm{MRCA};\infty}) = \frac{4}{3}\pi^2 - 12 \approx 1.16$, giving a standard deviation of about $1.08$ next to a mean of $2$.</p>
+
+<p>To make those evolutionary units concrete, consider an isolated mountain village of $N = 100$ women (about $200$ people in total) with a generation time of $1/\mu = 20$ years, tracking maternal mitochondrial DNA. One unit of Moran evolutionary time is $\frac{N}{2\mu} = \frac{100 \cdot 20}{2} = 1000$ years. A sample of $n = 10$ villagers has expected MRCA age $2(1 - 1/10)\cdot 1000 = 1800$ years, and sampling all $n = 100$ villagers raises that only slightly, to $1980$ years.</p>
+
+<div class="key-idea">
+  <p><strong>Coalescent core (A4 [07.1] &amp; [07.3]):</strong> In Moran, $k$ lineages merge at rate $\binom{k}{2}\frac{2\mu}{N}$; evolutionary time is $T = \frac{2\mu}{N}t$. In Wright–Fisher, $2$ lineages merge with probability $1/N$ per generation; evolutionary time is $T = n/N$. On either evolutionary clock, $T_k \sim \mathrm{Exp}\!\left(\binom{k}{2}\right)$, $E[T_{\mathrm{MRCA};n}] = 2(1 - 1/n)$, and $E[T_{\mathrm{total};n}] = 2 H_{n-1}$.</p>
+</div>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: you increase your sample size from $n = 2$ individuals to $n = 100$ individuals from the same population. By roughly what factor does the expected time to the MRCA increase?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Not fifty-fold. With 100 lineages, there are 4950 pairs competing to merge right away, so the early collapses happen almost instantaneously.">Roughly 50 times longer</button>
+    <button type="button" data-answer="wrong" data-feedback="That logarithmic scaling describes the total branch length $2H_{n-1}$, not the tree height $E[T_{\mathrm{MRCA}}]$.">Roughly $\ln(100) \approx 4.6$ times longer</button>
+    <button type="button" data-answer="correct" data-feedback="Right. For $n = 2$, $E[T_{\mathrm{MRCA}}] = 1$; for $n = 100$, $E[T_{\mathrm{MRCA}}] = 2(1 - 1/100) = 1.98$. Even sampling the whole planet stays below twice the two-lineage mean.">Less than 2 times longer</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<section class="exercise" id="ex-s2-3">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 2 · Exercise 3 · A4 [07.1]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">The Wright–Fisher model and two-lineage coalescence</h3>
+  <p class="ex-cue">Work through both forward parts (a.1–a.3) and backward parts (b.1–b.3) on paper first; pay extra attention to the induction in (a.2) and the limit in (b.3).</p>
+  <p>The Wright–Fisher model is a time-discrete version of the Moran model: we have a fixed population size $N$, two haplotypes $A$ and $B$, and non-overlapping generations. The population is haploid, so each individual has only one parent (not two parents as for diploid individuals reproducing sexually). We nevertheless speak of "mother" and "daughter." Each daughter in generation $n + 1$ selects a mother in generation $n$, independently of all other sisters. Daughters copy the genome of the mother faithfully. We can also follow the genetic material backward in time, that is, follow lineages.</p>
+  <ul>
+    <li><strong>(a.1)</strong> Let $X_n$ denote the number of type-$A$ individuals in generation $n$. Show that $X_{n+1} \mid X_n \sim \mathrm{Bin}(N, X_n/N)$.</li>
+    <li><strong>(a.2)</strong> Show $E[X_{n'} \mid X_n] = X_n$ for $n' \gt n$.</li>
+    <li><strong>(a.3)</strong> Identify absorbing states (what is an absorbing state for a Markov chain?). With which probability does type $A$ (type $B$) go to fixation?</li>
+    <li><strong>(b.1)</strong> Consider two different lineages. How likely is a coalescent event in one generation (that is, that the two individuals have the same mother)?</li>
+    <li><strong>(b.2)</strong> Let $T$ denote the number of generations until coalescence of the two lineages. Work out the distribution of $T$, that is, $P(T = n)$.</li>
+    <li><strong>(b.3)</strong> Consider $t = n/N$, and show that
+      $$P\!\left(\frac{T}{N} \le \frac{n}{N}\right) = P\!\left(\frac{T}{N} \le t\right) \to \int_0^t e^{-\tau}\,d\tau$$
+      as $N \to \infty$ while we keep $t$ in $t = n/N$ fixed. Compare the result with the Moran model.</li>
+  </ul>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>For <strong>(a.1)</strong>, write $X_{n+1} = \sum_{j=1}^N Z_j$ as a sum of independent indicator variables. For <strong>(a.2)</strong>, get the one-step mean from $\mathrm{Bin}(N, X_n/N)$, then iterate using the tower property $E[E[X_{k+1} \mid X_k, X_n] \mid X_n]$ and the Markov property. For <strong>(a.3)</strong>, take $n' \to \infty$ in $E[X_{n'} \mid X_0] = X_0$. For <strong>(b.1)–(b.3)</strong>, condition on the first lineage's mother to get $1/N$, use $P(T \le n) = 1 - P(T \gt n)$ so you avoid summing a geometric series, and apply $(1 - 1/N)^N \to e^{-1}$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a.1) One-step binomial law.</strong> Given $X_n = k$, generation $n$ contains $k$ mothers of type $A$ and $N - k$ mothers of type $B$. For each daughter $j \in \{1, \dots, N\}$ in generation $n + 1$, define the indicator $Z_j = 1$ if daughter $j$ picks a type-$A$ mother and $Z_j = 0$ otherwise. Because mothers are chosen uniformly and independently across all $N$ daughters, $Z_1, \dots, Z_N$ are independent $\mathrm{Bernoulli}(k/N)$ random variables, and $X_{n+1} = \sum_{j=1}^N Z_j$. The sum of $N$ independent $\mathrm{Bernoulli}(X_n/N)$ variables is binomial:</p>
+    <div class="math-scroll">
+    $$X_{n+1} \mid X_n \sim \mathrm{Bin}\!\left(N, \frac{X_n}{N}\right), \qquad P(X_{n+1} = j \mid X_n = k) = \binom{N}{j}\left(\frac{k}{N}\right)^j\left(1 - \frac{k}{N}\right)^{N-j}.$$
+    </div>
+
+    <p><strong>(a.2) Martingale property $E[X_{n'} \mid X_n] = X_n$ for $n' \gt n$.</strong> First check a single step ($m = 1$): since $X_{n+1} \mid X_n \sim \mathrm{Bin}(N, X_n/N)$, its expectation is</p>
+    <div class="math-scroll">
+    $$E[X_{n+1} \mid X_n] = N \cdot \frac{X_n}{N} = X_n.$$
+    </div>
+    <p>Now induct on $m = n' - n \ge 1$. Assume $E[X_{n+m} \mid X_n] = X_n$. Using the law of iterated expectations (tower property) and the Markov property ($X_{n+m+1}$ depends on the past only through $X_{n+m}$), we get</p>
+    <div class="math-scroll">
+    $$E[X_{n+m+1} \mid X_n] = E\big[E[X_{n+m+1} \mid X_{n+m}, X_n] \mid X_n\big] = E\big[E[X_{n+m+1} \mid X_{n+m}] \mid X_n\big] = E[X_{n+m} \mid X_n] = X_n.$$
+    </div>
+    <p>By induction, $E[X_{n'} \mid X_n] = X_n$ holds for all integers $n' \gt n$.</p>
+
+    <p><strong>(a.3) Absorbing states and fixation probabilities.</strong> A state $i$ of a Markov chain is <strong>absorbing</strong> if once the chain enters $i$, it stays in $i$ forever: $P(X_{n+1} = i \mid X_n = i) = 1$. Substituting $k = 0$ and $k = N$ into the binomial transition probabilities gives $P(X_{n+1} = 0 \mid X_n = 0) = 1$ and $P(X_{n+1} = N \mid X_n = N) = 1$, so $0$ and $N$ are absorbing. For any interior state $1 \le k \le N-1$, the one-step probability of hitting $0$ is $(1 - k/N)^N \gt 0$ and of hitting $N$ is $(k/N)^N \gt 0$, so no interior state is absorbing and the chain is absorbed in $\{0, N\}$ with probability $1$ as $n \to \infty$.</p>
+    <p>Let $X_\infty = \lim_{n \to \infty} X_n \in \{0, N\}$, and let $p_A = P(X_\infty = N \mid X_0)$ and $p_B = P(X_\infty = 0 \mid X_0) = 1 - p_A$. Because $X_n$ is bounded between $0$ and $N$, we may pass the limit inside the expectation in (a.2):</p>
+    <div class="math-scroll">
+    $$X_0 = \lim_{n \to \infty} E[X_n \mid X_0] = E[X_\infty \mid X_0] = N \cdot p_A + 0 \cdot p_B = N p_A.$$
+    </div>
+    <p>Solving gives the fixation probabilities</p>
+    <div class="math-scroll">
+    $$P(\text{type } A \text{ fixes} \mid X_0) = \frac{X_0}{N}, \qquad P(\text{type } B \text{ fixes} \mid X_0) = 1 - \frac{X_0}{N} = \frac{N - X_0}{N}.$$
+    </div>
+
+    <p><strong>(b.1) One-generation coalescence probability.</strong> Look at two distinct daughters in generation $n + 1$. There are $N^2$ equally likely ordered pairs of mothers in generation $n$, of which $N$ pairs choose the exact same mother. Equivalently, fix whichever mother the first daughter picks; the second daughter independently hits that same mother with probability</p>
+    <div class="math-scroll">
+    $$P(\text{coalesce in 1 generation}) = \frac{N}{N^2} = \frac{1}{N}.$$
+    </div>
+
+    <p><strong>(b.2) Distribution of coalescence time $T$.</strong> Each generation backward is an independent trial with coalescence probability $1/N$ and non-coalescence probability $1 - 1/N$. For the first merger to occur in generation $n$, the two lineages must avoid sharing a mother in generations $1, 2, \dots, n - 1$ and then merge in generation $n$:</p>
+    <div class="math-scroll">
+    $$P(T = n) = \left(1 - \frac{1}{N}\right)^{n-1}\frac{1}{N}, \qquad n \in \{1, 2, 3, \dots\},$$
+    </div>
+    <p>that is, $T \sim \mathrm{Geom}(1/N)$.</p>
+
+    <p><strong>(b.3) Large-$N$ limit and comparison with Moran.</strong> The complementary event $\{T \gt n\}$ requires $n$ consecutive misses, so $P(T \gt n) = (1 - 1/N)^n$. With $t = n/N$ fixed (hence $n = Nt$), we get</p>
+    <div class="math-scroll">
+    $$P\!\left(\frac{T}{N} \le \frac{n}{N}\right) = 1 - P(T \gt n) = 1 - \left(1 - \frac{1}{N}\right)^n = 1 - \left[\left(1 - \frac{1}{N}\right)^N\right]^t.$$
+    </div>
+    <p>Since $\lim_{N \to \infty}(1 - 1/N)^N = e^{-1}$, letting $N \to \infty$ with $t$ fixed yields</p>
+    <div class="math-scroll">
+    $$\lim_{N \to \infty} P\!\left(\frac{T}{N} \le t\right) = 1 - e^{-t} = \int_0^t e^{-\tau}\,d\tau,$$
+    </div>
+    <p>so $T/N \xrightarrow{d} \mathrm{Exp}(1)$. Comparing with the Moran model: for two lineages in Moran, the coalescence time is already exact exponential $t_2 \sim \mathrm{Exp}(2\mu/N)$, which rescales to $\mathrm{Exp}(1)$ under $T_{\text{Moran}} = \frac{2\mu}{N} t$. Since $1/\mu$ is one mean lifetime (one generation) in Moran, Moran merges twice as fast per generation (mean $N/2$ lifetimes) as Wright–Fisher (mean $N$ generations), but once each model is measured in its own evolutionary time unit, both yield the exact same $\mathrm{Exp}(1)$ coalescent law.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s2-3">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s2-3" hidden>Exercise: Sheet 2 Ex. 3 (Wright-Fisher model & two-lineage coalescent, A4 [07.1]).
+Sub-parts to walk me through one at a time:
+(a.1) Show X_{n+1}|X_n ~ Bin(N, X_n/N) from independent uniform mother choices.
+(a.2) Show E[X_{n'}|X_n] = X_n for n' > n using one-step binomial mean + induction with tower & Markov properties.
+(a.3) Define absorbing state, identify 0 and N, and derive fixation probs p_A = X_0/N and p_B = (N - X_0)/N via limit of E[X_n|X_0].
+(b.1) Find 1-generation coalescence prob 1/N for two lineages.
+(b.2) Find P(T = n) = (1 - 1/N)^{n-1} (1/N) for n >= 1.
+(b.3) Show P(T/N <= t) -> 1 - e^{-t} = int_0^t e^{-tau} d tau as N -> inf with t = n/N fixed, and compare the evolutionary time unit N vs Moran's N/(2 mu).</pre>
+</section>
+
+<h2>4. Varying population size and bottlenecks</h2>
+
+<p>Everything so far assumed a flat, constant population size $N$ stretching endlessly into the past. Real populations expand and crash with seasons, ice ages, or famines. To see how population swings change ancestry, compare a constant Wright–Fisher population of size $N$ against one whose size alternates every generation between a tight bottleneck $N/2$ and an expanded boom $3N/2$ (with $N$ even). The arithmetic mean size of the alternating population is $\frac{1}{2}(N/2 + 3N/2) = N$, identical to the constant model.</p>
+
+<p>Yet two lineages do not see the arithmetic mean. They see the <em>coalescence probability</em> $1/N_g$ in each generation $g$. In a narrow generation of size $N/2$, two lineages share a mother with probability $\frac{1}{N/2} = \frac{2}{N}$, twice the constant-$N$ chance. In a wide generation of size $3N/2$, they coalesce with probability $\frac{1}{3N/2} = \frac{2}{3N}$. Over one two-generation cycle, the chance of missing coalescence in both steps is</p>
+
+<div class="math-scroll">
+$$\left(1 - \frac{2}{N}\right)\left(1 - \frac{2}{3N}\right) = 1 - \frac{8}{3N} + \frac{4}{3N^2}.$$
+</div>
+
+<p>For large $N$, the $O(1/N^2)$ term is negligible, so the coalescence probability over two generations is $\frac{8}{3N}$, giving an average coalescence probability per generation of</p>
+
+<div class="math-scroll">
+$$\bar p = \frac{1}{2}\left(\frac{1}{N/2} + \frac{1}{3N/2}\right) = \frac{1}{2}\left(\frac{2}{N} + \frac{2}{3N}\right) = \frac{4}{3N} = \frac{1}{\frac{3}{4}N}.$$
+</div>
+
+<p>The alternating population behaves just like a constant population of smaller <strong>effective population size</strong> $N_e = \frac{3}{4}N \lt N$. Notice that $N_e$ is the <strong>harmonic mean</strong> of $N/2$ and $3N/2$. More generally, if the population alternates between $N(1 - \delta)$ and $N(1 + \delta)$ for $0 \le \delta \lt 1$, the average coalescence probability per generation is</p>
+
+<div class="math-scroll">
+$$\bar p = \frac{1}{2}\left(\frac{1}{N(1-\delta)} + \frac{1}{N(1+\delta)}\right) = \frac{1}{N(1 - \delta^2)} \quad\Longrightarrow\quad N_e = N(1 - \delta^2).$$
+</div>
+
+<p>The harmonic mean is always strictly smaller than the arithmetic mean whenever sizes fluctuate, because the reciprocal $1/x$ shoots up sharply as $x$ gets small. A narrow bottleneck forces lineages into a tiny pool where collisions spike dramatically, while a wide boom can at best lower the collision probability toward zero and never pays back the lost time. That shorter expected MRCA time leaves a direct genetic footprint: if neutral mutations tick steadily along branches at a fixed rate, a shorter family tree collects <strong>fewer</strong> mutations, so two individuals from an oscillating or bottlenecked population tend to have more similar DNA than two individuals from a constant population of the same average size.</p>
+
+<figure class="ink-figure" id="fig-bottleneck">
+  <svg class="l21-svg" viewBox="0 0 360 232" width="100%" role="img" aria-label="Comparison of a constant-width N population corridor and an alternating bottleneck corridor showing why narrow generations dominate coalescence probability.">
+    <g font-size="11" font-weight="600" text-anchor="middle">
+      <text x="84" y="20">Constant N</text>
+      <text x="264" y="20" data-bn-title>N/2 ↔ 3N/2</text>
+    </g>
+
+    <!-- Constant N corridor: center 84, half-width 40 -> x=44..124, y=32..182 (5 bands of 30) -->
+    <rect x="44" y="32" width="80" height="150" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-width="1.2"/>
+    <g stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.32">
+      <line x1="44" y1="62" x2="124" y2="62"/>
+      <line x1="44" y1="92" x2="124" y2="92"/>
+      <line x1="44" y1="122" x2="124" y2="122"/>
+      <line x1="44" y1="152" x2="124" y2="152"/>
+    </g>
+    <!-- Two lineages in constant corridor (wide, still separate until near top) -->
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+      <polyline points="62,182 58,152 67,122 61,92 78,62 84,32"/>
+      <polyline points="106,182 110,152 100,122 104,92 92,62 84,32"/>
+    </g>
+    <circle cx="62" cy="182" r="3.2" fill="currentColor"/>
+    <circle cx="106" cy="182" r="3.2" fill="currentColor"/>
+    <circle cx="84" cy="32" r="3.5" fill="currentColor"/>
+    <text x="131" y="110" font-size="9.5" opacity="0.7">1/N</text>
+
+    <!-- Alternating corridor: dynamic SVG group -->
+    <g data-bn-alt></g>
+
+    <!-- Bottom summary readouts inside SVG -->
+    <g font-size="10.5" text-anchor="middle">
+      <text x="84" y="204" font-weight="600">Nₑ = N</text>
+      <text x="84" y="220" opacity="0.7">p̄ = 1 / N</text>
+      <text x="264" y="204" font-weight="600" fill="var(--signal)" data-bn-ne>Nₑ = 3/4 · N</text>
+      <text x="264" y="220" opacity="0.78" data-bn-rate>p̄ = 4 / (3N)</text>
+    </g>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Alternating amplitude delta">
+    <button type="button" data-delta="0" aria-pressed="false">δ = 0</button>
+    <button type="button" data-delta="0.25" aria-pressed="false">δ = 1/4</button>
+    <button type="button" data-delta="0.5" aria-pressed="true">δ = 1/2 (Ex. 4)</button>
+    <button type="button" data-delta="0.75" aria-pressed="false">δ = 3/4</button>
+  </div>
+  <figcaption>A corridor alternating between $N(1-\delta)$ and $N(1+\delta)$ always has arithmetic mean $N$, yet its effective size drops to the harmonic mean $N_e = N(1-\delta^2)$. Pinching the bottleneck bands (shaded red) forces lineages together far faster than the wide boom bands can separate them.</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: suppose a population alternates between $N/4$ and $7N/4$ (arithmetic mean still $N$). Compared with the $N/2 \leftrightarrow 3N/2$ case ($N_e = \frac{3}{4}N$), what happens to the effective size $N_e$?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="The arithmetic mean is still N, but the harmonic mean shrinks sharply whenever the bottleneck tightens.">It stays at $\frac{3}{4}N$</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Here $\delta = 3/4$, so $N_e = N(1 - 9/16) = \frac{7}{16}N \approx 0.44 N$. The narrow $N/4$ generations drive the coalescence probability up to $4/N$ every other step.">It drops further, to $\frac{7}{16}N$</button>
+    <button type="button" data-answer="wrong" data-feedback="The wider 7N/4 generations only lower their collision probability from 2/(3N) to 4/(7N), which barely offsets the huge jump from 2/N to 4/N in the bottleneck.">It grows closer to $N$</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<section class="exercise" id="ex-s2-4">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 2 · Exercise 4 · A4 [07.1–07.2]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">Alternating population size and the coffee-stained lab journal</h3>
+  <p class="ex-cue">Compute the expected MRCA times for (a) and (b) on paper, then count the pairwise differences across the 4 sequences in (c) before checking the matrix.</p>
+  <p>We return to the Wright–Fisher model from Exercise 3.</p>
+  <ul>
+    <li><strong>(a)</strong> If we pick two randomly selected individuals, what is the expected time to their MRCA?</li>
+    <li><strong>(b)</strong> Now we look at a new variant of the model: from generation to generation, the population size alternates between $N/2$ and $3N/2$, so that the mean population size is again $N$ (we assume $N$ to be even, so $N/2$ is a natural number). Again we consider a sample of size $2$. Will the expected time to the first common ancestor be longer, smaller, or equal compared with the model from (a) (constant population size)? You may assume $N$ is large for your answer.</li>
+    <li><strong>(c)</strong> We have the DNA sequence of four individuals, one pair from the population with constant population size, and one pair from the population with alternating population size. Here are the sequences:</li>
+  </ul>
+
+<pre class="l21-dna">1: CAAGCAGGTCGAACGAGACTCAGCGCAGCCGCGTCCATACACCCGGTGCT
+2: .G.T......CTCA.TC..G..C.C...ATT.TCA..AC.G.....C..C
+3: .....T.TA.A.....CC.......T...G.....G...T.....T.AA.
+4: .G.T......CCCA.TC..GG.C.C....TT.T.A..AC.G.....C..C</pre>
+
+  <p>Herein, the first sequence is used as a reference, and at locations of the second, third, or fourth sequence agreeing with the first one, we simply write a period. Unfortunately, we poured coffee over the laboratory journal and are not able to read the files any more. In particular, we do not know which individual belongs to which sample. Can you reconstruct this information from the sequence data?</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>For <strong>(a)</strong>, use $E[T] = 1/p$ for $T \sim \mathrm{Geom}(p)$, or write the one-step recursion $E[T] = 1 \cdot \frac{1}{N} + (1 - \frac{1}{N})(1 + E[T])$. For <strong>(b)</strong>, compute the two-step survival probability $(1 - \frac{2}{N})(1 - \frac{2}{3N})$ or write a two-step recursion, watching how the average rate per generation becomes the reciprocal of the harmonic mean. For <strong>(c)</strong>, compare sequences 2 and 4 character by character first (you will spot the close pair right away), then link shorter MRCA time to fewer accumulated mutations.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Expected MRCA time for constant size $N$.</strong> From Exercise 3(b.2), $T \sim \mathrm{Geom}(1/N)$ with $P(T = n) = (1 - 1/N)^{n-1}(1/N)$ for $n \ge 1$. Using the geometric-series derivative $\sum_{n=1}^\infty n q^{n-1} = \frac{1}{(1-q)^2}$ with $q = 1 - 1/N$ gives</p>
+    <div class="math-scroll">
+    $$E[T] = \sum_{n=1}^\infty n\left(1 - \frac{1}{N}\right)^{n-1}\frac{1}{N} = \frac{1}{N}\cdot \frac{1}{\big(1 - (1 - 1/N)\big)^2} = \frac{1}{N}\cdot N^2 = N \text{ generations.}$$
+    </div>
+    <p>(Alternatively, by first-step conditioning: $E[T] = 1 \cdot \frac{1}{N} + (1 - \frac{1}{N})(1 + E[T]) \implies \frac{1}{N}E[T] = 1 \implies E[T] = N$.)</p>
+
+    <p><strong>(b) Alternating size $N/2 \leftrightarrow 3N/2$.</strong> Over two consecutive generations backward, one generation has size $a$ and the next has size $b$, where $\{a, b\} = \{N/2, 3N/2\}$. We can compute $E[T]$ both asymptotically and exactly.</p>
+    <p><em>Direct large-$N$ argument:</em> over one 2-generation cycle, the probability of not coalescing in either generation is</p>
+    <div class="math-scroll">
+    $$\left(1 - \frac{1}{N/2}\right)\left(1 - \frac{1}{3N/2}\right) = \left(1 - \frac{2}{N}\right)\left(1 - \frac{2}{3N}\right) = 1 - \frac{8}{3N} + \frac{4}{3N^2}.$$
+    </div>
+    <p>Hence the coalescence probability over $2$ generations is $\frac{8}{3N} + O(1/N^2)$, so the average coalescence probability per generation is $\bar p = \frac{4}{3N} + O(1/N^2)$. Treating $t = n/N$ for large $N$, after $n = 2m$ generations the survival probability is</p>
+    <div class="math-scroll">
+    $$P(T \gt 2m) = \left[\left(1 - \frac{2}{N}\right)\left(1 - \frac{2}{3N}\right)\right]^{Nt/2} = \left(1 - \frac{8}{3N} + O(N^{-2})\right)^{Nt/2} \xrightarrow{N \to \infty} e^{-(4/3)t}.$$
+    </div>
+    <p>Thus $T/N \xrightarrow{d} \mathrm{Exp}(4/3)$, whose mean is $\frac{3}{4}$, giving $E[T] \approx \frac{3}{4}N \lt N$.</p>
+    <p><em>Exact check for any even $N \ge 4$:</em> conditioning on the first two generations (size $a$ first, then size $b$) gives</p>
+    <div class="math-scroll">
+    $$E[T] = 1 \cdot \frac{1}{a} + 2\left(1 - \frac{1}{a}\right)\frac{1}{b} + \left(1 - \frac{1}{a}\right)\left(1 - \frac{1}{b}\right)(2 + E[T]).$$
+    </div>
+    <p>Collecting the $E[T]$ terms on the left gives coefficient $1 - (1 - \frac{1}{a})(1 - \frac{1}{b}) = \frac{1}{a} + \frac{1}{b} - \frac{1}{ab}$, and simplifying $\frac{1}{a} + 2(1 - \frac{1}{a})\big(\frac{1}{b} + 1 - \frac{1}{b}\big) = 2 - \frac{1}{a}$ on the right yields</p>
+    <div class="math-scroll">
+    $$E[T] = \frac{2 - \frac{1}{a}}{\frac{1}{a} + \frac{1}{b} - \frac{1}{ab}} = \begin{cases} \dfrac{3N}{4}\cdot\dfrac{1 - 1/N}{1 - 1/(2N)} &amp; \text{if } a = N/2 \text{ first}, \\[10pt] \dfrac{3N}{4}\cdot\dfrac{1 - 1/(3N)}{1 - 1/(2N)} &amp; \text{if } a = 3N/2 \text{ first}. \end{cases}$$
+    </div>
+    <p>Regardless of which phase we start in, $E[T]/N \to \frac{3}{4}$ as $N \to \infty$. The expected time to the MRCA is <strong>smaller</strong> ($25\%$ shorter) than in the constant-$N$ model.</p>
+
+    <p><strong>(c) Reconstructing the two pairs from the DNA data.</strong> All four sequences have length $50$. Remember that a dot in sequences $2, 3, 4$ means agreement with sequence $1$ at that position, so two sequences both showing a dot agree with each other, whereas a dot and a letter (or two different letters) count as a difference. Counting every mismatch across all $\binom{4}{2} = 6$ pairs yields:</p>
+
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Pair</th><th>Differences</th><th>Mismatch positions (1-indexed)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>(2, 4)</strong></td><td><strong>4</strong></td><td>12, 21, 29, 34</td></tr>
+          <tr><td><strong>(1, 3)</strong></td><td><strong>13</strong></td><td>6, 8, 9, 11, 17, 18, 26, 30, 36, 40, 46, 48, 49</td></tr>
+          <tr><td>(1, 4)</td><td>21</td><td>2, 4, 11–14, 16, 17, 20, 21, 23, 25, 30, 31, 33, 35, 38, 39, 41, 47, 50</td></tr>
+          <tr><td>(1, 2)</td><td>22</td><td>2, 4, 11–14, 16, 17, 20, 23, 25, 29–31, 33–35, 38, 39, 41, 47, 50</td></tr>
+          <tr><td>(3, 4)</td><td>30</td><td>30 positions across the two divergent clusters</td></tr>
+          <tr><td>(2, 3)</td><td>31</td><td>31 positions across the two divergent clusters</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>This distance table settles both questions:</p>
+    <ol>
+      <li><strong>Which individuals belong to the same sample:</strong> Sequences $2$ and $4$ share $19$ identical deviations from sequence $1$ and differ at only $4$ sites, while sequences $1$ and $3$ differ at $13$ sites. Every cross-comparison between $\{1, 3\}$ and $\{2, 4\}$ has $21$ to $31$ differences. Thus the two samples are clearly <strong>$\{1, 3\}$</strong> and <strong>$\{2, 4\}$</strong>.</li>
+      <li><strong>Which sample came from the alternating population:</strong> Neutral mutations accumulate along the two branches separating a pair at a steady rate, so the expected number of pairwise differences is proportional to $E[T_{\mathrm{MRCA}}]$. From part (b), the alternating population has a shorter expected MRCA time ($\frac{3}{4}N$ vs. $N$), so pairs drawn from it accumulate fewer mutations on average. Therefore, <strong>$\{2, 4\}$ ($4$ differences) most likely came from the alternating-$N$ population</strong>, and <strong>$\{1, 3\}$ ($13$ differences) most likely came from the constant-$N$ population</strong>.</li>
+    </ol>
+    <p><em>Statistical caveat:</em> because $T_{\mathrm{MRCA}}$ is roughly exponential (its standard deviation equals its mean), a single pair carries substantial randomness. Identifying $\{2, 4\}$ as the alternating sample is the best statistical inference from these four sequences, not a mathematical certainty.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s2-4">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s2-4" hidden>Exercise: Sheet 2 Ex. 4 (Alternating Wright-Fisher & DNA reconstruction, A4 [07.1-07.2]).
+Sub-parts to walk me through one at a time:
+(a) Compute E[T] = N for two lineages in constant-N Wright-Fisher.
+(b) For N alternating between N/2 and 3N/2, show E[T] ~ (3/4)N < N (harmonic mean N_e = 3N/4), using either the 2-step survival prob or exact 2-step recursion.
+(c) From the 4 length-50 DNA sequences, compute the pairwise differences (d(2,4)=4, d(1,3)=13, cross-pairs 21-31), group into {1,3} and {2,4}, and assign {2,4} to alternating N and {1,3} to constant N (noting exponential variance).</pre>
+</section>
+
+<h2>5. Looking ahead</h2>
+
+<p>In Exercise 4(c) we only ranked two populations qualitatively by counting DNA differences. In Lesson 2.2 we put an explicit mutation clock onto the coalescent tree so we can turn raw sequence counts into numerical estimates of the hidden population size $N$.</p>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="2-1">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="1-3-many-individuals-master-eq.html"><small>Previous</small>← 1.3 Many Individuals &amp; Master Equations</a>
+  <a class="next" href="2-2-ibd-dna-estimators.html"><small>Next</small>2.2 IBD &amp; DNA Estimators →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 2.1: Moran, Wright-Fisher &amp; the Coalescent (Optional).
+- Neutral haploid Moran model (fixed size N, death rate mu): X_t -> X_t +/- 1 at symmetric rate mu X_t(N - X_t)/N.
+- Wright-Fisher discrete model: X_{n+1}|X_n ~ Bin(N, X_n/N); martingale E[X_{n'}|X_n] = X_n; absorbing states 0 and N; fixation prob P(A fixes|X_0) = X_0/N.
+- Backward coalescence (2 lineages): WF gives P(coal in 1 gen) = 1/N, T ~ Geom(1/N), E[T] = N, T/N -> Exp(1); Moran gives pair rate 2 mu/N, k-lineage rate C(k,2) * (2 mu/N).
+- Evolutionary time: T = n/N (WF) vs T = (2 mu/N) t (Moran, 1 unit = N/2 lifetimes). Universal Kingman coalescent: T_k ~ Exp(k(k-1)/2), E[T_MRCA;n] = 2(1 - 1/n), E[T_total;n] = 2 H_{n-1}.
+- Alternating N (N/2 <-> 3N/2): effective size is harmonic mean N_e = [0.5(2/N + 2/(3N))]^{-1} = (3/4)N < N; general N(1-delta) <-> N(1+delta) gives N_e = N(1 - delta^2). Shorter trees collect fewer mutations.
+- Sheet 2 Ex 3: full WF binomial, martingale, absorption/fixation, Geom(1/N), T/N -> Exp(1).
+- Sheet 2 Ex 4: E[T]=N vs (3/4)N; 4 DNA seqs have d(2,4)=4, d(1,3)=13, cross-pairs 21..31 => pairs {2,4} (alternating N) and {1,3} (constant N).</pre>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function el(tag, attrs, parent) {
+    var node = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) node.setAttribute(k, attrs[k]);
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  /* ---------- Figure 1: Interactive Wright-Fisher Lattice ---------- */
+  (function () {
+    var fig = document.getElementById("fig-wf-lattice");
+    if (!fig) return;
+    var bgLayer = fig.querySelector("[data-wf-bg]");
+    var traceLayer = fig.querySelector("[data-wf-trace]");
+    var nodeLayer = fig.querySelector("[data-wf-nodes]");
+    var hitLayer = fig.querySelector("[data-wf-hits]");
+    var readout = fig.querySelector("[data-readout]");
+    var btnNew = fig.querySelector("[data-wf-new]");
+    var btnReplay = fig.querySelector("[data-wf-replay]");
+
+    var N = 8, G = 5;
+    var xs = [];
+    for (var j = 0; j < N; j++) xs.push(68 + j * 34);
+    var ys = [];
+    for (var g = 0; g <= G; g++) ys.push(208 - g * 36);
+
+    // Clean initial realization where individuals 2 & 5 (0-based) coalesce at g = 3
+    var parents = [
+      [0, 1, 2, 4, 4, 6, 5, 7], // g=0 -> g=1
+      [1, 1, 3, 3, 5, 4, 4, 6], // g=1 -> g=2
+      [0, 2, 2, 4, 4, 5, 6, 7], // g=2 -> g=3 (path 2->2->3->4, path 5->6->4->4: MRCA at g=3, idx=4!)
+      [1, 1, 3, 4, 3, 6, 6, 7], // g=3 -> g=4
+      [0, 2, 2, 4, 4, 5, 7, 7]  // g=4 -> g=5
+    ];
+    var pick = [2, 5];
+    var nextSlot = 0;
+    var animTimer = 0;
+
+    function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+    function randomParents() {
+      var p = [];
+      for (var g = 0; g < G; g++) {
+        var row = [];
+        for (var j = 0; j < N; j++) row.push(Math.floor(Math.random() * N));
+        p.push(row);
+      }
+      return p;
+    }
+
+    function tracePair() {
+      var a = [pick[0]], b = [pick[1]], mrca = -1;
+      for (var g = 0; g < G; g++) {
+        var na = parents[g][a[g]];
+        var nb = parents[g][b[g]];
+        a.push(na);
+        b.push(nb);
+        if (mrca < 0 && na === nb) mrca = g + 1;
+      }
+      return { a: a, b: b, mrca: mrca };
+    }
+
+    function drawEdge(parentEl, g, cIdx, pIdx, attrs) {
+      var x1 = xs[cIdx], y1 = ys[g], x2 = xs[pIdx], y2 = ys[g + 1];
+      var dx = x2 - x1, dy = y2 - y1;
+      var len = Math.hypot(dx, dy) || 1;
+      var pad = 5.5;
+      var sx = x1 + dx * pad / len, sy = y1 + dy * pad / len;
+      var ex = x2 - dx * pad / len, ey = y2 - dy * pad / len;
+      var lineAttrs = { x1: sx.toFixed(1), y1: sy.toFixed(1), x2: ex.toFixed(1), y2: ey.toFixed(1) };
+      for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) lineAttrs[k] = attrs[k];
+      return el("line", lineAttrs, parentEl);
+    }
+
+    function render(maxStep) {
+      clear(bgLayer);
+      clear(traceLayer);
+      clear(nodeLayer);
+      clear(hitLayer);
+
+      // Background lattice edges
+      for (var g = 0; g < G; g++) {
+        for (var j = 0; j < N; j++) {
+          drawEdge(bgLayer, g, j, parents[g][j], {
+            stroke: "currentColor", "stroke-width": "1", "stroke-opacity": "0.18"
+          });
+        }
+      }
+
+      // Base lattice dots
+      for (var gg = 0; gg <= G; gg++) {
+        for (var jj = 0; jj < N; jj++) {
+          el("circle", {
+            cx: xs[jj], cy: ys[gg], r: gg === 0 ? "4.4" : "3.2",
+            fill: "currentColor", "fill-opacity": gg === 0 ? "0.45" : "0.28"
+          }, nodeLayer);
+        }
+      }
+
+      var tr = tracePair();
+      var lim = Math.min(G, maxStep);
+
+      // Highlight traced edges up to lim
+      for (var s = 0; s < lim; s++) {
+        if (tr.mrca > 0 && s >= tr.mrca) {
+          drawEdge(traceLayer, s, tr.a[s], tr.a[s + 1], {
+            stroke: "var(--signal)", "stroke-width": "2.3", "stroke-linecap": "round"
+          });
+        } else {
+          drawEdge(traceLayer, s, tr.a[s], tr.a[s + 1], {
+            stroke: "currentColor", "stroke-width": "2.2", "stroke-linecap": "round"
+          });
+          drawEdge(traceLayer, s, tr.b[s], tr.b[s + 1], {
+            stroke: "currentColor", "stroke-width": "2.2", "stroke-linecap": "round"
+          });
+        }
+      }
+
+      // Highlight traced nodes up to lim
+      var mrcaTag = null;
+      for (var t = 0; t <= lim; t++) {
+        if (tr.mrca > 0 && t === tr.mrca) {
+          var mx = xs[tr.a[t]], my = ys[t];
+          el("circle", { cx: mx, cy: my, r: "8.5", fill: "none", stroke: "var(--signal)", "stroke-width": "1.5" }, nodeLayer);
+          el("circle", { cx: mx, cy: my, r: "4.6", fill: "var(--signal)" }, nodeLayer);
+          mrcaTag = { x: mx, y: (t === G ? my + 18 : my - 12) };
+        } else if (tr.mrca > 0 && t > tr.mrca) {
+          el("circle", { cx: xs[tr.a[t]], cy: ys[t], r: "4.0", fill: "var(--signal)" }, nodeLayer);
+        } else {
+          el("circle", { cx: xs[tr.a[t]], cy: ys[t], r: t === 0 ? "5.0" : "4.0", fill: "currentColor" }, nodeLayer);
+          el("circle", { cx: xs[tr.b[t]], cy: ys[t], r: t === 0 ? "5.0" : "4.0", fill: "currentColor" }, nodeLayer);
+        }
+      }
+      if (mrcaTag) {
+        el("rect", {
+          x: (mrcaTag.x - 18).toFixed(1), y: (mrcaTag.y - 9.2).toFixed(1),
+          width: "36", height: "11.5", rx: "2.5",
+          fill: "var(--bg)", "fill-opacity": "0.92"
+        }, nodeLayer);
+        var lbl = el("text", {
+          x: mrcaTag.x, y: mrcaTag.y, "font-size": "10", "font-weight": "650",
+          fill: "var(--signal)", "text-anchor": "middle"
+        }, nodeLayer);
+        lbl.textContent = "MRCA";
+      }
+
+      // Selection rings and click targets on bottom row g = 0
+      for (var k = 0; k < N; k++) {
+        if (k === pick[0] || k === pick[1]) {
+          el("circle", { cx: xs[k], cy: ys[0], r: "9", "class": "l21-dot-pick" }, nodeLayer);
+        }
+        (function (idx) {
+          var hit = el("circle", { cx: xs[idx], cy: ys[0], r: "14", "class": "l21-hit" }, hitLayer);
+          hit.setAttribute("role", "button");
+          hit.setAttribute("aria-label", "Select individual " + (idx + 1));
+          hit.addEventListener("click", function () {
+            if (idx === pick[0] || idx === pick[1]) return;
+            pick[nextSlot] = idx;
+            nextSlot = 1 - nextSlot;
+            if (pick[0] > pick[1]) pick.sort(function (u, v) { return u - v; });
+            playTrace();
+          });
+        })(k);
+      }
+
+      var pairLabel = "Lineages " + (pick[0] + 1) + " & " + (pick[1] + 1);
+      if (lim < G) {
+        readout.textContent = pairLabel + " · tracing generation g = " + lim + " …";
+      } else if (tr.mrca > 0) {
+        readout.textContent = pairLabel + " · coalesced at T = " + tr.mrca + " gen (E[T] = N = " + N + ")";
+      } else {
+        readout.textContent = pairLabel + " · not yet coalesced after " + G + " gen (E[T] = N = " + N + ")";
+      }
+    }
+
+    function playTrace() {
+      if (animTimer) { clearInterval(animTimer); animTimer = 0; }
+      if (reduce) { render(G); return; }
+      var step = 0;
+      render(0);
+      animTimer = setInterval(function () {
+        step += 1;
+        render(step);
+        if (step >= G) { clearInterval(animTimer); animTimer = 0; }
+      }, 240);
+    }
+
+    btnNew.addEventListener("click", function () {
+      parents = randomParents();
+      playTrace();
+    });
+    btnReplay.addEventListener("click", playTrace);
+
+    render(G);
+  })();
+
+  /* ---------- Figure 3: Alternating-N Bottleneck Diagram ---------- */
+  (function () {
+    var fig = document.getElementById("fig-bottleneck");
+    if (!fig) return;
+    var altLayer = fig.querySelector("[data-bn-alt]");
+    var titleEl = fig.querySelector("[data-bn-title]");
+    var neEl = fig.querySelector("[data-bn-ne]");
+    var rateEl = fig.querySelector("[data-bn-rate]");
+    var btns = fig.querySelectorAll("[data-delta]");
+
+    var CASES = {
+      "0":    { title: "N ↔ N",       pinch: "1/N",    boom: "1/N",    ne: "Nₑ = N",          rate: "p̄ = 1 / N" },
+      "0.25": { title: "3N/4 ↔ 5N/4", pinch: "4/(3N)", boom: "4/(5N)", ne: "Nₑ = 15/16 · N",  rate: "p̄ = 16 / (15N)" },
+      "0.5":  { title: "N/2 ↔ 3N/2",  pinch: "2/N",    boom: "2/(3N)", ne: "Nₑ = 3/4 · N",    rate: "p̄ = 4 / (3N)" },
+      "0.75": { title: "N/4 ↔ 7N/4",  pinch: "4/N",    boom: "4/(7N)", ne: "Nₑ = 7/16 · N",   rate: "p̄ = 16 / (7N)" }
+    };
+
+    var CX = 264, BASE_HW = 40, TOP = 32, BAND_H = 30, BANDS = 5;
+
+    function drawAlt(deltaStr) {
+      var d = parseFloat(deltaStr);
+      var info = CASES[deltaStr] || CASES["0.5"];
+      while (altLayer.firstChild) altLayer.removeChild(altLayer.firstChild);
+
+      var hwSmall = BASE_HW * (1 - d);
+      var hwBig = BASE_HW * (1 + d);
+
+      // Draw 5 alternating generation bands (top band 0 = wide, 1 = pinch, 2 = wide, 3 = pinch, 4 = wide)
+      for (var b = 0; b < BANDS; b++) {
+        var isPinch = (b % 2 === 1);
+        var hw = isPinch ? hwSmall : hwBig;
+        var y = TOP + b * BAND_H;
+        el("rect", {
+          x: (CX - hw).toFixed(1), y: y, width: (2 * hw).toFixed(1), height: BAND_H,
+          fill: isPinch && d > 0 ? "var(--signal)" : "currentColor",
+          "fill-opacity": isPinch && d > 0 ? "0.10" : "0.04",
+          stroke: isPinch && d > 0 ? "var(--signal)" : "currentColor",
+          "stroke-width": isPinch && d > 0 ? "1.35" : "1.1",
+          "stroke-opacity": isPinch && d > 0 ? "0.85" : "0.75"
+        }, altLayer);
+      }
+
+      // Minimal rate tags for one pinch band (b=1, y=62..92) and one boom band (b=2, y=92..122)
+      var pinchLabelX = CX - hwSmall - 6;
+      var tPinch = el("text", {
+        x: pinchLabelX.toFixed(1), y: 80, "font-size": "9.5", "text-anchor": "end",
+        fill: d > 0 ? "var(--signal)" : "currentColor", "font-weight": d > 0 ? "600" : "400"
+      }, altLayer);
+      tPinch.textContent = info.pinch;
+
+      var boomLabelX = CX - hwBig - 6;
+      var tBoom = el("text", {
+        x: Math.max(158, boomLabelX).toFixed(1), y: 110, "font-size": "9.5", "text-anchor": "end",
+        opacity: "0.7"
+      }, altLayer);
+      tBoom.textContent = info.boom;
+
+      // Two lineages entering at bottom (y=182) and coalescing earlier as delta increases
+      var yBottom = TOP + BANDS * BAND_H; // 182
+      var mergeY = d === 0 ? 32 : (d <= 0.25 ? 62 : (d <= 0.5 ? 77 : 137));
+      var off0 = d > 0.5 ? 22 : Math.min(28, hwBig * 0.52);
+      var offPinch = Math.max(4, hwSmall * 0.42);
+      var ptsL, ptsR;
+      if (d === 0) {
+        ptsL = [[CX - 22, 182], [CX - 26, 152], [CX - 17, 122], [CX - 23, 92], [CX - 6, 62], [CX, 32]];
+        ptsR = [[CX + 22, 182], [CX + 26, 152], [CX + 16, 122], [CX + 20, 92], [CX + 8, 62], [CX, 32]];
+      } else if (d <= 0.25) {
+        ptsL = [[CX - off0, 182], [CX - offPinch, 137], [CX - off0 * 0.72, 107], [CX - offPinch * 0.7, 77], [CX, 62], [CX, 32]];
+        ptsR = [[CX + off0, 182], [CX + offPinch, 137], [CX + off0 * 0.72, 107], [CX + offPinch * 0.7, 77], [CX, 62], [CX, 32]];
+      } else if (d <= 0.5) {
+        ptsL = [[CX - off0, 182], [CX - offPinch, 137], [CX - off0 * 0.55, 107], [CX, 77], [CX, 32]];
+        ptsR = [[CX + off0, 182], [CX + offPinch, 137], [CX + off0 * 0.55, 107], [CX, 77], [CX, 32]];
+      } else {
+        ptsL = [[CX - off0, 182], [CX, 137], [CX, 32]];
+        ptsR = [[CX + off0, 182], [CX, 137], [CX, 32]];
+      }
+
+      function toStr(pts) {
+        return pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+      }
+      el("polyline", { points: toStr(ptsL), fill: "none", stroke: "currentColor", "stroke-width": "1.6" }, altLayer);
+      el("polyline", { points: toStr(ptsR), fill: "none", stroke: "currentColor", "stroke-width": "1.6" }, altLayer);
+      if (d > 0) {
+        el("line", {
+          x1: CX, y1: mergeY, x2: CX, y2: TOP,
+          stroke: "var(--signal)", "stroke-width": "2"
+        }, altLayer);
+      }
+      el("circle", { cx: ptsL[0][0].toFixed(1), cy: yBottom, r: "3.2", fill: "currentColor" }, altLayer);
+      el("circle", { cx: ptsR[0][0].toFixed(1), cy: yBottom, r: "3.2", fill: "currentColor" }, altLayer);
+      el("circle", { cx: CX, cy: mergeY, r: "4", fill: d > 0 ? "var(--signal)" : "currentColor" }, altLayer);
+
+      titleEl.textContent = info.title;
+      neEl.textContent = info.ne;
+      neEl.setAttribute("fill", d > 0 ? "var(--signal)" : "currentColor");
+      rateEl.textContent = info.rate;
+
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-delta") === deltaStr ? "true" : "false");
+      }
+    }
+
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function (ev) {
+        drawAlt(ev.currentTarget.getAttribute("data-delta"));
+      });
+    }
+    drawAlt("0.5");
+  })();
+})();
+</script>
+</body>
+</html>

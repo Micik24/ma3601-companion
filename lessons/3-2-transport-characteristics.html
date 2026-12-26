@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3.2 Transport PDEs &amp; Characteristics · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 3.2: infinite-population limit of Fokker–Planck, homogeneous transport equations, 4-step method of characteristics, divergence form, chemotaxis, general linear RHS, Sheet 5 Ex. 1 (past exam), and Sheet 4 Ex. 4.">
+<meta name="theme-color" content="#ffffff">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+<header class="lesson-header">
+  <p class="kicker">Chapter 3 · Lesson 2 of 2</p>
+  <h1>Transport PDEs &amp; Characteristics</h1>
+  <p class="lead">Sending $N \to \infty$ in the Fokker–Planck equation drops the diffusion term and leaves a first-order transport PDE. Tracking the solution along moving characteristic curves turns that PDE into ordinary differential equations you can solve in four clean steps.</p>
+</header>
+
+<h2>1. Sending $N \to \infty$: from diffusion to transport</h2>
+
+<p>Look back at the Fokker–Planck PDE from Lesson 3.1:</p>
+
+<div class="math-scroll">
+$$u_t(x,t) = -\partial_x\big(A(x)\,u(x,t)\big) + \frac{1}{2N}\,\partial_{xx}\big(B(x)\,u(x,t)\big).$$
+</div>
+
+<p>When we keep ecological time $t$ fixed and let $N \to \infty$, the $\frac{1}{2N}$ factor sends the second-derivative diffusion term to zero. What survives is a first-order partial differential equation in <strong>divergence form</strong>, with velocity field $f(x) = A(x)$:</p>
+
+<div class="math-scroll">
+$$\partial_t u(x,t) + \partial_x\big(f(x)\,u(x,t)\big) = 0, \qquad u(x, 0) = u_0(x).$$
+</div>
+
+<p>In the matching SDE $dx_t = A(x_t)\,dt + \sqrt{B(x_t)/N}\,dW_t$, sending $N \to \infty$ kills the noise and leaves the ordinary differential equation $x'(t) = A(x(t))$. It is not obvious at first glance how a PDE for a density $u(x,t)$ connects back to that ODE for a single trajectory. Expanding $\partial_x(f u) = f'(x)u + f(x)u_x$ turns the divergence equation into $u_t + f(x)u_x = -f'(x)u$, a member of the broader family $u_t + f(x)u_x = h(x)u$. We start with the cleanest case $h(x) = 0$ so the geometry stands out completely, then bring back the divergence and right-hand-side terms right after.</p>
+
+<h2>2. Homogeneous transport and the 4-step Method of Characteristics</h2>
+
+<p>Consider the homogeneous transport equation</p>
+
+<div class="math-scroll">
+$$\partial_t u(x, t) + f(x)\,\partial_x u(x, t) = 0, \qquad u(x, 0) = u_0(x).$$
+</div>
+
+<p>Imagine an observer gliding along a curve $x = S(t)$ in space-time and measuring the height of the solution directly beneath them, $v(t) = u(S(t), t)$. By the multivariable chain rule, the rate of change that observer sees is</p>
+
+<div class="math-scroll">
+$$\frac{d}{dt}v(t) = \frac{d}{dt}u\big(S(t), t\big) = u_t\big(S(t), t\big) + S'(t)\,u_x\big(S(t), t\big).$$
+</div>
+
+<p>Place that line directly above the PDE evaluated along the same curve $x = S(t)$:</p>
+
+<div class="math-scroll">
+$$\begin{aligned}
+v'(t) &= u_t\big(S(t), t\big) + S'(t)\,u_x\big(S(t), t\big), \\
+0 &= u_t\big(S(t), t\big) + f\big(S(t)\big)\,u_x\big(S(t), t\big).
+\end{aligned}$$
+</div>
+
+<p>The two right-hand sides match term for term as soon as we choose the curve $S(t)$ to satisfy the <strong>characteristic ODE</strong> $S'(t) = f(S(t))$. Along any such <strong>characteristic curve</strong>, we get $v'(t) = 0$, which means $u(S(t), t) = u(S(0), 0) = u_0(x_0)$ stays completely constant as time runs forward.</p>
+
+<p>That gives us the entire strategy for finding $u(x, t)$ at any target point $(x, t)$. We do not want the value at $(S(t), t)$; we want the value at our chosen $(x, t)$. So we solve the characteristic ODE starting from an unknown footpoint $S(0) = x_0$, and then we trace backward along the curve to find which starting point $x_0 = g(x, t)$ lands at $x$ at time $t$. Because $u$ never changes along that curve, the height at $(x, t)$ is simply $u_0(x_0) = u_0(g(x, t))$.</p>
+
+<div class="key-idea">
+  <p><strong>Four-step Method of Characteristics for $u_t + f(x)u_x = 0$ (A4 [04.1]–[04.2]):</strong></p>
+  <ol>
+    <li>Write down the characteristic ODE $S'(t) = f(S(t))$ with $S(0) = x_0$.</li>
+    <li>Solve this ODE to get the forward curve $S(t; x_0)$.</li>
+    <li>Invert the equation $S(t; x_0) = x$ for $x_0$ in terms of $x$ and $t$, defining the pullback map $x_0 = g(x, t)$.</li>
+    <li>Read off $u(x, t) = u_0\big(g(x, t)\big)$, and check your algebra via the chain rule: $u_t + f u_x = u_0'(g)\big(g_t + f(x)g_x\big) = 0$.</li>
+  </ol>
+</div>
+
+<p>Test those four steps on the simplest velocity of all: a constant wind $f(x) = c \gt 0$, giving $u_t + c u_x = 0$. Step 1 gives $S' = c$, $S(0) = x_0$. Step 2 gives $S(t; x_0) = x_0 + c t$. Step 3 solves $x_0 + c t = x$ to obtain the pullback $x_0 = g(x, t) = x - c t$. Step 4 gives $u(x, t) = u_0(x - c t)$. Pause on that minus sign for a second: particles drift <em>rightward</em> at speed $+c$, so whoever stands at position $x$ at time $t$ had to start $c t$ units to the <em>left</em> at $x - c t$. Every inversion flips the sign of time in exactly that way.</p>
+
+<p>Now try a velocity that depends on position: $u_t + (x - 3)u_x = 0$, where $S' = S - 3$ pushes points exponentially away from the vertical line $x = 3$ along $S(t; x_0) = 3 + (x_0 - 3)e^t$. Move the sliders below, or tap anywhere inside the $(x, t)$ plane, to watch the red trace-back curve carry your target point $(x, t)$ down to its origin $x_0 = 3 + (x - 3)e^{-t}$ on the $t = 0$ axis.</p>
+
+<figure class="ink-figure" id="fig-char-trace">
+  <svg viewBox="0 0 368 250" width="100%" role="img" aria-label="Interactive space-time characteristic diagram for u_t + (x-3)u_x = 0 showing a target point (x,t) traced backward along S(tau; x0) to x0 = 3 + (x-3)e^(-t) at t=0." style="cursor:crosshair">
+    <defs>
+      <marker id="tr-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M1,1 L7,4 L1,7 z" fill="var(--signal)"/>
+      </marker>
+    </defs>
+
+    <!-- Plot click hit area -->
+    <rect data-hit x="42" y="26" width="296" height="170" fill="transparent"/>
+
+    <!-- Background characteristic fan -->
+    <g data-fan fill="none" stroke="currentColor" stroke-width="1.05" opacity="0.2"></g>
+
+    <!-- Equilibrium guide x = 3 -->
+    <line x1="190" y1="26" x2="190" y2="196" stroke="currentColor" stroke-width="1.1" stroke-dasharray="3.5 3.5" opacity="0.34"/>
+
+    <!-- Axes -->
+    <g stroke="currentColor" stroke-width="1.2" fill="none">
+      <line x1="42" y1="22" x2="42" y2="196"/>
+      <line x1="42" y1="196" x2="344" y2="196"/>
+      <line x1="42" y1="196" x2="42" y2="201"/>
+      <line x1="190" y1="196" x2="190" y2="201"/>
+      <line x1="338" y1="196" x2="338" y2="201"/>
+    </g>
+
+    <!-- Static axis labels -->
+    <g fill="currentColor" font-size="11" opacity="0.72">
+      <text x="28" y="28" text-anchor="end">t</text>
+      <text x="350" y="200" text-anchor="start">x</text>
+      <text x="42" y="214" text-anchor="middle">0</text>
+      <text x="190" y="214" text-anchor="middle">3</text>
+      <text x="338" y="214" text-anchor="middle">6</text>
+    </g>
+
+    <!-- Active trace-back curve, mid arrow, target dot, and origin ring + callout pill -->
+    <path data-trace fill="none" stroke="var(--signal)" stroke-width="2.1"/>
+    <path data-trace-arrow fill="none" stroke="var(--signal)" stroke-width="1.8" marker-end="url(#tr-arr)"/>
+    <circle data-pt cx="269" cy="95" r="4.5" fill="var(--signal)"/>
+    <text data-pt-lbl x="278" y="92" font-size="11.5" font-weight="600" fill="var(--signal)">(x, t)</text>
+    <circle data-x0-dot cx="226" cy="196" r="4.5" fill="var(--bg)" stroke="var(--signal)" stroke-width="2"/>
+    <line data-x0-tick x1="226" y1="200.5" x2="226" y2="204.5" stroke="var(--signal)" stroke-width="1.4" opacity="0.85"/>
+    <rect data-x0-pill x="214" y="222" width="24" height="19" rx="4" fill="var(--bg)" stroke="var(--signal)" stroke-width="1.15" opacity="0.92"/>
+    <text data-x0-lbl x="226" y="235.5" font-size="11.5" font-weight="600" fill="var(--signal)" text-anchor="middle">x₀</text>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Target point controls">
+    <label class="ink-range">x
+      <input type="range" data-x min="0.50" max="5.50" step="0.05" value="4.60">
+      <output data-x-out>4.60</output>
+    </label>
+    <label class="ink-range">t
+      <input type="range" data-t min="0.15" max="1.20" step="0.05" value="0.80">
+      <output data-t-out>0.80</output>
+    </label>
+    <button type="button" data-reset>Reset</button>
+  </div>
+  <p class="ink-readout" data-readout></p>
+  <figcaption>Characteristics of $u_t + (x - 3)u_x = 0$ fan exponentially away from $x = 3$ along $S(\tau; x_0) = 3 + (x_0 - 3)e^\tau$. Tap or slide $(x, t)$ to trace backward to $x_0 = 3 + (x - 3)e^{-t}$, pick up $u_0(x_0)$, and carry that exact value back up to $(x, t)$.</figcaption>
+</figure>
+
+<p>The single most common mistake on exam problems is writing $e^{+t}$ instead of $e^{-t}$ inside $u_0(\cdot)$, because $S(t; x_0)$ has $+t$ in its exponent. Keep the inversion loop below in your head: solving the forward ODE moves right-to-left from $x_0$ to $x$ using $e^{+t}$, so inverting $S(t; x_0) = x$ moves left-to-right from $(x, t)$ to $x_0$ and flips the exponent to $e^{-t}$ before you plug into $u_0$.</p>
+
+<figure class="ink-figure" id="fig-wiring">
+  <svg viewBox="0 0 360 186" width="100%" role="img" aria-label="Symbolic 4-step inversion wiring diagram: forward characteristic S(t; x0) carries x0 to (x,t) with e^(+t), inverting carries (x,t) back to x0 = g(x,t) with e^(-t), and applying u0 yields u(x,t).">
+    <defs>
+      <marker id="w-ink" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M1,1 L7,4 L1,7 z" fill="currentColor"/>
+      </marker>
+      <marker id="w-sig" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M1,1 L7,4 L1,7 z" fill="var(--signal)"/>
+      </marker>
+    </defs>
+
+    <!-- Three nodes -->
+    <g fill="none" stroke="currentColor" stroke-width="1.3">
+      <rect x="18" y="76" width="76" height="38" rx="5"/>
+      <rect x="134" y="76" width="92" height="38" rx="5"/>
+      <rect x="266" y="76" width="76" height="38" rx="5"/>
+    </g>
+
+    <g fill="currentColor" font-size="12.5" font-weight="600" text-anchor="middle">
+      <text x="56" y="99">(x, t)</text>
+      <text x="180" y="99">x₀ = g(x, t)</text>
+      <text x="304" y="99">u(x, t)</text>
+    </g>
+
+    <!-- Upper dashed forward arc: Middle -> Left -->
+    <path d="M 172 72 Q 118 28 64 72" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.62" marker-end="url(#w-ink)"/>
+    <text x="118" y="26" font-size="11.5" fill="currentColor" opacity="0.75" text-anchor="middle">forward: S(t; x₀)  [e⁺ᵗ]</text>
+
+    <!-- Lower solid inversion arc: Left -> Middle -->
+    <path d="M 64 118 Q 118 160 172 118" fill="none" stroke="var(--signal)" stroke-width="1.7" marker-end="url(#w-sig)"/>
+    <text x="118" y="174" font-size="11.5" font-weight="600" fill="var(--signal)" text-anchor="middle">invert S = x  [e⁻ᵗ]</text>
+
+    <!-- Right evaluation arrow: Middle -> Right -->
+    <line x1="230" y1="95" x2="261" y2="95" stroke="currentColor" stroke-width="1.4" marker-end="url(#w-ink)"/>
+    <text x="246" y="85" font-size="11.5" fill="currentColor" text-anchor="middle">u₀(·)</text>
+  </svg>
+  <figcaption>The 4-step wiring loop: the forward characteristic $S(t; x_0)$ carries $x_0$ to $(x, t)$ with a positive exponent ($e^{+t}$), so inverting $S(t; x_0) = x$ flips the sign ($e^{-t}$) to recover $x_0 = g(x, t)$, which then feeds straight into $u_0$.</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: for $u_t + 2x\,u_x = 0$ with $u(x, 0) = u_0(x)$, the characteristic ODE $S' = 2S$ gives $S(t; x_0) = x_0 e^{2t}$. What is the solution $u(x, t)$?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Watch the inversion step! You plugged $S(t; x)$ straight into $u_0$ instead of solving $x_0 e^{2t} = x$ for $x_0$. Checking the PDE gives $\partial_t u_0(x e^{2t}) + 2x\partial_x u_0(x e^{2t}) = 4x e^{2t} u_0'(x e^{2t}) \ne 0$.">$u(x, t) = u_0(x e^{2t})$</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Solving $x_0 e^{2t} = x$ yields $x_0 = x e^{-2t}$, and the chain rule confirms $\partial_t(x e^{-2t}) + 2x\partial_x(x e^{-2t}) = -2x e^{-2t} + 2x e^{-2t} = 0$.">$u(x, t) = u_0(x e^{-2t})$</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<p>Now test all four steps cleanly on a genuine past exam problem.</p>
+
+<section class="exercise" id="ex-s5-1">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 5 · Exercise 1 [past exam] · A4 [04.1–04.2]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">Linear transport PDE (past exam task)</h3>
+  <p class="ex-cue">Write out all four parts on paper (5–6 min), including every chain-rule factor in part (d).</p>
+  <p>Consider the transport equation</p>
+  <div class="math-scroll">
+  $$\partial_t u(x, t) + (x - 3)\,\partial_x u(x, t) = 0.$$
+  </div>
+  <ol type="a">
+    <li>State the ordinary differential equation (ODE) for the characteristic curve given by $x = S(t)$ (to state the ODE is sufficient, no derivation required in part (a)).</li>
+    <li>Solve the ODE from (a) for initial value $S(0) = x_0$. We obtain the solution $S(t; x_0)$.</li>
+    <li>Solve the equation $S(t; x_0) = x$ for $x_0$. That defines a function $x_0 = g(x, t)$.</li>
+    <li>Show that for any differentiable function $u_0 : \mathbb R \to \mathbb R$, the function defined by $u(x, t) := u_0(g(x, t))$ solves the original transport equation.</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Match $u_t + f(x)u_x = 0$ with $f(x) = x - 3$. In (b), shift $y(t) = S(t) - 3$ so $y' = y$ immediately gives $y(t) = y(0)e^t$. In (c), subtract $3$, multiply by $e^{-t}$, and add $3$ back. In (d), compute $g_t$ and $g_x$ separately before combining $u_t + (x-3)u_x = u_0'(g)\big(g_t + (x-3)g_x\big)$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Characteristic ODE.</strong> Reading off the coefficient $f(x) = x - 3$ in front of $\partial_x u$, the characteristic curve $x = S(t)$ satisfies</p>
+    <div class="math-scroll">
+    $$S'(t) = S(t) - 3.$$
+    </div>
+
+    <p><strong>(b) Solving for $S(t; x_0)$ with $S(0) = x_0$.</strong> Set $y(t) = S(t) - 3$. Then $y'(t) = S'(t) = y(t)$ and $y(0) = x_0 - 3$, so $y(t) = (x_0 - 3)e^t$. Adding $3$ back gives</p>
+    <div class="math-scroll">
+    $$S(t; x_0) = 3 + (x_0 - 3)e^t.$$
+    </div>
+    <p>(Quick sanity check: $S(0; x_0) = 3 + (x_0 - 3)\cdot 1 = x_0$, and $S'(t; x_0) = (x_0 - 3)e^t = S(t; x_0) - 3$.)</p>
+
+    <p><strong>(c) Inverting $S(t; x_0) = x$ for $x_0 = g(x, t)$.</strong> Rearrange step by step:</p>
+    <div class="math-scroll">
+    $$3 + (x_0 - 3)e^t = x \;\Longleftrightarrow\; (x_0 - 3)e^t = x - 3 \;\Longleftrightarrow\; x_0 - 3 = (x - 3)e^{-t} \;\Longleftrightarrow\; x_0 = 3 + (x - 3)e^{-t}.$$
+    </div>
+    <p>Hence the pullback function is</p>
+    <div class="math-scroll">
+    $$g(x, t) = 3 + (x - 3)e^{-t}.$$
+    </div>
+    <p>(Sanity check at $t = 0$: $g(x, 0) = 3 + (x - 3)\cdot 1 = x$, so $u(x, 0) = u_0(x)$.)</p>
+
+    <p><strong>(d) Verification by the chain rule.</strong> Let $u(x, t) = u_0(g(x, t))$ where $u_0 : \mathbb R \to \mathbb R$ is differentiable. Compute the two partial derivatives of $g(x, t) = 3 + (x - 3)e^{-t}$ first:</p>
+    <div class="math-scroll">
+    $$\partial_t g(x, t) = -(x - 3)e^{-t}, \qquad \partial_x g(x, t) = e^{-t}.$$
+    </div>
+    <p>By the chain rule, the partial derivatives of $u(x, t) = u_0(g(x, t))$ are</p>
+    <div class="math-scroll">
+    $$\partial_t u(x, t) = u_0'\big(g(x, t)\big)\,\partial_t g(x, t) = -(x - 3)e^{-t}\,u_0'\big(g(x, t)\big),$$
+    </div>
+    <div class="math-scroll">
+    $$\partial_x u(x, t) = u_0'\big(g(x, t)\big)\,\partial_x g(x, t) = e^{-t}\,u_0'\big(g(x, t)\big).$$
+    </div>
+    <p>Plug both derivatives into the left-hand side of the transport PDE:</p>
+    <div class="math-scroll">
+    $$\partial_t u(x, t) + (x - 3)\,\partial_x u(x, t) = \Big(-(x - 3)e^{-t} + (x - 3)e^{-t}\Big)\,u_0'\big(g(x, t)\big) = 0.$$
+    </div>
+    <p>Therefore $u(x, t) = u_0(3 + (x - 3)e^{-t})$ solves the transport equation identically for every differentiable initial profile $u_0$.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s5-1">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s5-1" hidden>Exercise: Sheet 5 Ex. 1 [past exam] (u_t + (x-3) u_x = 0, A4 [04.1-04.2]).
+Sub-parts to walk me through one at a time:
+(a) State the characteristic ODE: S'(t) = S(t) - 3.
+(b) Solve with S(0) = x_0: S(t; x_0) = 3 + (x_0 - 3)e^t.
+(c) Invert S(t; x_0) = x for x_0: g(x, t) = 3 + (x - 3)e^{-t}.
+(d) Verify u(x, t) = u_0(g(x, t)) satisfies u_t + (x-3) u_x = 0 via the chain rule.</pre>
+</section>
+
+<h2>3. Divergence form $u_t + \partial_x(f(x)u) = 0$ and chemotaxis</h2>
+
+<p>Now bring back the divergence form that dropped out of the Fokker–Planck equation as $N \to \infty$:</p>
+
+<div class="math-scroll">
+$$\partial_t u(x, t) + \partial_x\big(f(x)\,u(x, t)\big) = 0, \qquad u(x, 0) = u_0(x).$$
+</div>
+
+<p>Expanding the spatial derivative with the product rule gives $\partial_x(f u) = f'(x)u + f(x)u_x$. Move $f'(x)u$ to the right-hand side:</p>
+
+<div class="math-scroll">
+$$\partial_t u(x, t) + f(x)\,\partial_x u(x, t) = -f'(x)\,u(x, t).$$
+</div>
+
+<p>Compare this carefully with the homogeneous transport equation. The left-hand side is still $u_t + f(x)u_x$, so the characteristic ODE is <strong>still</strong> $S'(t) = f(S(t))$. Particles still ride along the exact same trajectories determined by the velocity field $f(x)$. What changes is the height $v(t) = u(S(t), t)$ along each curve, which now obeys $v'(t) = -f'(S(t))\,v(t)$ instead of $v'(t) = 0$.</p>
+
+<p>That height adjustment occurs whenever $f'(x) \ne 0$ because $u(x, t)$ is a density whose total mass $\int u\,dx$ stays conserved. Consider the $N \to \infty$ limit of the pure death process, $u_t = \partial_x(\mu x u)$, which in divergence form has velocity $f(x) = -\mu x$ and derivative $f'(x) = -\mu$: rewriting it gives $u_t - \mu x u_x = +\mu u$. Its characteristics $S'(t) = -\mu S(t)$ squeeze every trajectory exponentially toward zero via $S(t; x_0) = x_0 e^{-\mu t}$ (giving the pullback $x_0 = e^{\mu t} x$). Meanwhile $v'(t) = +\mu v(t)$ multiplies the height by $e^{+\mu t}$, giving</p>
+
+<div class="math-scroll">
+$$u(x, t) = e^{\mu t}\,u_0\!\left(e^{\mu t} x\right).$$
+</div>
+
+<p>Check the total area by substituting $\tilde x = e^{\mu t} x$ (so $d\tilde x = e^{\mu t} dx$): $\int e^{\mu t} u_0(e^{\mu t} x)\,dx = \int u_0(\tilde x)\,d\tilde x = 1$. As the crowd compresses into an interval narrower by $e^{-\mu t}$, the density grows taller by $e^{+\mu t}$ so that not a single individual vanishes. When $f(x) = a_1$ is constant, trajectories stay parallel ($f'(x) = 0$), no squeezing occurs, and the solution is simply the rigid shift $u(x, t) = u_0(x - a_1 t)$.</p>
+
+<p>Even when you never solve for $u(x, t)$ explicitly, reading the sign of $f(S)$ from $S'(t) = f(S(t))$ immediately tells you which direction individuals move. Take one-dimensional <strong>chemotaxis</strong>, where bacteria swim inside a narrow tube containing a chemical with concentration profile $a(x)$, governed by</p>
+
+<div class="math-scroll">
+$$\partial_t u(x, t) + \partial_x\big(a'(x)\,u(x, t)\big) = 0.$$
+</div>
+
+<p>Here the velocity field is the chemical slope $f(x) = a'(x)$, so the characteristic curves obey $S'(t) = a'(S(t))$. Follow the chemical concentration $a(S(t))$ experienced by a bacterium riding along a characteristic curve:</p>
+
+<div class="math-scroll">
+$$\frac{d}{dt}\,a\big(S(t)\big) = a'\big(S(t)\big)\,S'(t) = \Big(a'\big(S(t)\big)\Big)^2 \ge 0.$$
+</div>
+
+<p>Because a square is never negative, $a(S(t))$ climbs upward at every point where $a'(S) \ne 0$: on the left flank of a chemical hill ($a' \gt 0$), $S' \gt 0$ carries bacteria rightward uphill; on the right flank ($a' \lt 0$), $S' \lt 0$ carries them leftward uphill toward the peak.</p>
+
+<figure class="ink-figure" id="fig-chemotaxis">
+  <svg viewBox="0 0 360 205" width="100%" role="img" aria-label="A smooth chemical hill a(x) above a spatial axis x: on the left where a' &gt; 0 arrows point right uphill, and on the right where a' &lt; 0 arrows point left uphill toward the peak.">
+    <defs>
+      <marker id="ch-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M1,1.2 L7,4 L1,6.8 z" fill="currentColor"/>
+      </marker>
+    </defs>
+
+    <!-- Peak guide -->
+    <line x1="180" y1="38" x2="180" y2="160" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.3"/>
+
+    <!-- Chemical hill a(x) = exp(-((x-180)/72)^2) -->
+    <path d="M 28 136.8 L 44 135.2 L 60 131.8 L 76 125.6 L 92 115.5 L 108 101.2 L 124 83.4 L 140 64.6 L 156 48.5 L 172 39.2 L 180 38.0 L 188 39.2 L 204 48.5 L 220 64.6 L 236 83.4 L 252 101.2 L 268 115.5 L 284 125.6 L 300 131.8 L 316 135.2 L 332 136.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+
+    <!-- Exact tangent slope ticks at x = 124 and x = 236 -->
+    <line x1="106" y1="104.6" x2="142" y2="62.2" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2.5" opacity="0.65"/>
+    <line x1="218" y1="62.2" x2="254" y2="104.6" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2.5" opacity="0.65"/>
+
+    <!-- Peak dot -->
+    <circle cx="180" cy="38" r="4.2" fill="var(--signal)"/>
+
+    <!-- Spatial tube axis -->
+    <line x1="24" y1="160" x2="334" y2="160" stroke="currentColor" stroke-width="1.2"/>
+    <circle cx="180" cy="160" r="3.4" fill="var(--signal)"/>
+
+    <!-- Uphill transport arrows on axis -->
+    <g stroke="currentColor" stroke-width="1.7" fill="none">
+      <line x1="56" y1="160" x2="98" y2="160" marker-end="url(#ch-arr)"/>
+      <line x1="118" y1="160" x2="160" y2="160" marker-end="url(#ch-arr)"/>
+      <line x1="304" y1="160" x2="262" y2="160" marker-end="url(#ch-arr)"/>
+      <line x1="242" y1="160" x2="200" y2="160" marker-end="url(#ch-arr)"/>
+    </g>
+
+    <!-- Minimal labels -->
+    <g fill="currentColor" font-size="11.5" text-anchor="middle">
+      <text x="180" y="23" font-weight="600">a(x)</text>
+      <text x="92" y="72" opacity="0.8">a′ &gt; 0</text>
+      <text x="268" y="72" opacity="0.8">a′ &lt; 0</text>
+      <text x="108" y="183" font-weight="600">S′ &gt; 0</text>
+      <text x="252" y="183" font-weight="600">S′ &lt; 0</text>
+      <text x="344" y="164" opacity="0.72">x</text>
+    </g>
+  </svg>
+  <figcaption>In the chemotaxis equation $u_t + \partial_x(a'(x)u) = 0$, the characteristic speed is $S' = a'(S)$. On both sides of the peak, the sign of the slope $a'(x)$ points bacteria straight uphill toward higher concentration.</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: what if the PDE had a minus sign in front of the flux, $\partial_t u - \partial_x(a'(x)u) = 0$? Would the bacteria be attracted to or repelled by the substance?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Watch the sign when matching $u_t + \partial_x(f u) = 0$! Here $f(x) = -a'(x)$, so $S' = -a'(S)$, which moves downhill away from peaks of $a(x)$.">Still attracted</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Rewriting as $u_t + \partial_x((-a'(x))u) = 0$ gives $S' = -a'(S)$, so $\frac{d}{dt}a(S(t)) = -(a'(S))^2 \le 0$: bacteria move downhill, repelled by the substance.">Repelled</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<section class="exercise" id="ex-s4-4">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 4 · Exercise 4 · A4 [04.2–04.3]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
+  <h3 class="ex-title">Chemotaxis in a 1D tube</h3>
+  <p class="ex-cue">Identify the characteristic ODE from the divergence form, check the direction of motion, and solve the linear-gradient case in your head before checking.</p>
+  <p>Consider bacteria in an (essentially) one-dimensional environment (e.g. a tube with small diameter). In this environment is a substance with space-dependent density $a(x)$. The behaviour of the bacteria is described by their density</p>
+  <div class="math-scroll">
+  $$\partial_t u(x, t) + \partial_x\big(a'(x)\,u(x, t)\big) = 0,$$
+  </div>
+  <p>that is, they measure the spatial change (derivative) of the concentration $a(x)$ of the substance ("chemotaxis").</p>
+  <ol type="a">
+    <li>Are the bacteria attracted by the substance (that is, do they run in the direction of larger values of $a(\cdot)$), or are they repelled by this substance? Why? (Hint: transport equations.)</li>
+    <li>Assume that (in a long spatial interval $[-L, L]$) $a(x) = a_1 x + a_0$, and initial distribution $u(x, 0) = u_0(x)$ where $u_0(x)$ is non-zero only in a small interval $(-\varepsilon, \varepsilon)$ (the support of $u_0$ is in this interval). Find the solution $u(x, t)$ (for the time interval that is small enough that the bacteria do not leave the interval $[-L, L]$).</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Apply the product rule to $\partial_x(a'(x)u)$ to read off the velocity $f(x) = a'(x)$ in front of $u_x$. That gives the characteristic ODE $S'(t) = a'(S(t))$. In (b), compute $a'(x)$ and $a''(x)$ for $a(x) = a_1 x + a_0$: the second derivative vanishes, turning the PDE into constant-speed homogeneous transport.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Attracted or repelled?</strong> Expand $\partial_x(a'(x)u)$ by the product rule to put the transport PDE in standard form:</p>
+    <div class="math-scroll">
+    $$\partial_t u(x, t) + a'(x)\,\partial_x u(x, t) = -a''(x)\,u(x, t).$$
+    </div>
+    <p>The characteristic curve $x = S(t)$ along which the bacterial density is transported satisfies</p>
+    <div class="math-scroll">
+    $$S'(t) = a'\big(S(t)\big).$$
+    </div>
+    <p>Whenever $a(x)$ increases to the right ($a'(S) \gt 0$), $S'(t) \gt 0$ moves bacteria rightward; whenever $a(x)$ increases to the left ($a'(S) \lt 0$), $S'(t) \lt 0$ moves bacteria leftward. More compactly, along every characteristic,</p>
+    <div class="math-scroll">
+    $$\frac{d}{dt}a\big(S(t)\big) = a'\big(S(t)\big)S'(t) = \big(a'(S(t))\big)^2 \ge 0,$$
+    </div>
+    <p>so the concentration $a(S(t))$ strictly increases wherever $a' \ne 0$. The bacteria are <strong>attracted</strong> by the substance.</p>
+
+    <p><strong>(b) Solution for linear concentration $a(x) = a_1 x + a_0$.</strong> Here $a'(x) = a_1$ is constant and $a''(x) = 0$, so the PDE simplifies directly to the constant-velocity homogeneous transport equation</p>
+    <div class="math-scroll">
+    $$\partial_t u(x, t) + a_1\,\partial_x u(x, t) = 0, \qquad u(x, 0) = u_0(x).$$
+    </div>
+    <p>Follow the 4-step Method of Characteristics:</p>
+    <ol>
+      <li>Characteristic ODE: $S'(t) = a_1$, $S(0) = x_0$.</li>
+      <li>Forward curve: $S(t; x_0) = x_0 + a_1 t$.</li>
+      <li>Invert $S(t; x_0) = x$ for $x_0$: $x_0 = g(x, t) = x - a_1 t$.</li>
+      <li>Since the right-hand side is $0$, $u$ is constant along characteristics, giving</li>
+    </ol>
+    <div class="math-scroll">
+    $$u(x, t) = u_0(x - a_1 t).$$
+    </div>
+    <p>(Quick check: $\partial_t u + a_1 \partial_x u = -a_1 u_0'(x - a_1 t) + a_1 u_0'(x - a_1 t) = 0$, and $u(x, 0) = u_0(x)$. The initial bacterial packet on $(-\varepsilon, \varepsilon)$ glides rigidly at velocity $a_1$, occupying $(a_1 t - \varepsilon, a_1 t + \varepsilon)$ as long as that interval stays inside $[-L, L]$.)</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s4-4">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s4-4" hidden>Exercise: Sheet 4 Ex. 4 (Chemotaxis, A4 [04.2-04.3]).
+Sub-parts to walk me through one at a time:
+(a) Expand u_t + d_x(a'(x)u) = 0, state the characteristic ODE S' = a'(S), and prove the bacteria are attracted via d/dt a(S(t)) = (a'(S))^2 >= 0.
+(b) Plug a(x) = a_1 x + a_0 into the PDE (getting u_t + a_1 u_x = 0) and solve via characteristics to get u(x, t) = u_0(x - a_1 t).</pre>
+</section>
+
+<h2>4. General linear right-hand side: $u_t + f(x)u_x = h(x)u$</h2>
+
+<p>Everything we just did for divergence form extends immediately to any first-order linear transport PDE with a multiplicative right-hand side (A4 [04.3]):</p>
+
+<div class="math-scroll">
+$$\partial_t u(x, t) + f(x)\,\partial_x u(x, t) = h(x)\,u(x, t), \qquad u(x, 0) = u_0(x).$$
+</div>
+
+<p>Pick the characteristic curve $S'(\tau) = f(S(\tau))$ starting at $S(0) = x_0$, and define $v(\tau) = u(S(\tau; x_0), \tau)$. Notice that we use $\tau$ for the running time along the curve while keeping $t$ reserved for the target time at $(x, t)$. Evaluating the PDE along $S(\tau; x_0)$ turns the PDE into a separable first-order ODE for $v(\tau)$:</p>
+
+<div class="math-scroll">
+$$v'(\tau) = h\big(S(\tau; x_0)\big)\,v(\tau), \qquad v(0) = u_0(x_0).$$
+</div>
+
+<p>Divide by $v(\tau)$ and integrate from $\tau = 0$ to $\tau = t$:</p>
+
+<div class="math-scroll">
+$$v(t) = u_0(x_0)\,\exp\!\left(\int_0^t h\big(S(\tau; x_0)\big)\,d\tau\right).$$
+</div>
+
+<p>Only <em>after</em> evaluating that integral over $\tau$ do we substitute the pullback $x_0 = g(x, t)$, the starting position that lands at $x$ at time $t$, to obtain $u(x, t) = v(t)$. Two short worked examples show both the constant-$h$ and non-constant-$h$ cases cleanly.</p>
+
+<p><strong>Worked example 1 (divergence form, constant $h$).</strong> Solve $\partial_t u + \partial_x\big((1 + 2x)u\big) = 0$ with $u(x, 0) = 2x + 1$. First expand the product rule: $\partial_t u + (1 + 2x)\partial_x u = -2u$, so $f(x) = 1 + 2x$ and $h(x) = -2$.</p>
+
+<ol>
+  <li>Characteristic ODE: $S'(\tau) = 1 + 2S(\tau)$ with $S(0) = x_0$. Setting $y = S + \frac{1}{2}$ gives $y' = 2y$, so $y(\tau) = (x_0 + \frac{1}{2})e^{2\tau}$, hence $S(\tau; x_0) = x_0 e^{2\tau} + \frac{1}{2}(e^{2\tau} - 1)$.</li>
+  <li>Invert $S(t; x_0) = x$ for $x_0$: subtract $\frac{1}{2}(e^{2t} - 1)$ and multiply by $e^{-2t}$ to get
+  <div class="math-scroll">$$x_0 = g(x, t) = x e^{-2t} - \frac{1}{2}(1 - e^{-2t}).$$</div></li>
+  <li>Solve $v'(\tau) = -2v(\tau)$ with $v(0) = u_0(x_0)$: $v(t) = u_0(x_0)e^{-2t}$.</li>
+  <li>Substitute $x_0 = g(x, t)$ and $u_0(z) = 2z + 1$:
+  <div class="math-scroll">$$u(x, t) = \left[2\!\left(x e^{-2t} - \frac{1}{2}(1 - e^{-2t})\right) + 1\right]e^{-2t} = \big(2x e^{-2t} - 1 + e^{-2t} + 1\big)e^{-2t} = (2x + 1)e^{-4t}.$$</div></li>
+</ol>
+
+<p>Check it directly in two seconds: $u_t = -4(2x + 1)e^{-4t}$, while $\partial_x((1+2x)u) = \partial_x((2x+1)^2 e^{-4t}) = 4(2x+1)e^{-4t}$, summing to $0$.</p>
+
+<p><strong>Worked example 2 (position-dependent $h(x)$).</strong> Solve $u_t + x u_x = x u$ with $u(x, 0) = u_0(x)$. Here $f(x) = x$ and $h(x) = x$. Watch why keeping $\tau$ separate from $t$ is essential:</p>
+
+<ol>
+  <li>Characteristic curve: $S'(\tau) = S(\tau)$, $S(0) = x_0 \implies S(\tau; x_0) = x_0 e^\tau$, with pullback $x_0 = g(x, t) = x e^{-t}$.</li>
+  <li>Integrate $h(S(\tau; x_0)) = x_0 e^\tau$ over $\tau \in [0, t]$ while holding $x_0$ fixed:
+  <div class="math-scroll">$$\int_0^t x_0 e^\tau\,d\tau = x_0(e^t - 1) \quad\Longrightarrow\quad v(t) = u_0(x_0)\,\exp\!\big(x_0(e^t - 1)\big).$$</div></li>
+  <li>Now substitute $x_0 = x e^{-t}$, noticing that $x_0(e^t - 1) = x e^{-t}(e^t - 1) = x(1 - e^{-t})$:
+  <div class="math-scroll">$$u(x, t) = u_0(x e^{-t})\,\exp\!\big(x(1 - e^{-t})\big).$$</div></li>
+</ol>
+
+<p>If someone forgot to evaluate $h$ along $S(\tau; x_0)$ and naively wrote $e^{x t}$, the PDE check would fail immediately. With $E = \exp\!\big(x(1 - e^{-t})\big)$, the product and chain rules give $u_t = \big(-x e^{-t} u_0'(x e^{-t}) + x e^{-t} u_0(x e^{-t})\big)E$ and $u_x = \big(e^{-t} u_0'(x e^{-t}) + (1 - e^{-t})u_0(x e^{-t})\big)E$. In $u_t + x u_x$, the $u_0'$ terms cancel identically, $-x e^{-t} u_0'(x e^{-t}) + x \cdot e^{-t} u_0'(x e^{-t}) = 0$, leaving $\big(x e^{-t} + x(1 - e^{-t})\big)u = x u$. This exact ODE-along-characteristics technique will return in Chapter 6 when we solve probability generating function PDEs for stochastic birth–death outbreaks.</p>
+
+<h2>5. Looking ahead</h2>
+
+<p>Chapters 1 through 3 traced continuous-time models all the way from individual random clocks to master equations, Fokker–Planck PDEs, and deterministic transport equations. In Chapter 4 we switch to populations counted once per generation (like yearly insect or fish surveys), where difference equations $x_{n+1} = g(x_n)$ replace differential equations and even a single one-dimensional map can oscillate wildly.</p>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="3-2">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="3-1-diffusion-fokker-planck.html"><small>Previous</small>← 3.1 Diffusion &amp; Fokker–Planck</a>
+  <a class="next" href="4-1-discrete-maps-ricker.html"><small>Next</small>4.1 Discrete Maps, Conjugacy &amp; Ricker →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 3.2: Transport PDEs & Characteristics (A4 [04.1]-[04.3]).
+- N -> infinity in Fokker-Planck drops (1/(2N)) d_xx(Bu), leaving transport PDE u_t + d_x(f(x)u) = 0.
+- Homogeneous transport u_t + f(x) u_x = 0: 4-step Method of Characteristics:
+  (1) S'(t) = f(S(t)), S(0) = x_0; (2) solve S(t; x_0); (3) invert S(t; x_0) = x for x_0 = g(x, t); (4) u(x, t) = u_0(g(x, t)).
+- Chain-rule check: u_t + f u_x = u_0'(g)(g_t + f(x) g_x) = 0. Inverting flips the sign of time (e^{+t} -> e^{-t}, x_0 + ct -> x - ct).
+- Divergence form u_t + d_x(f(x)u) = 0 expands via product rule to u_t + f(x) u_x = -f'(x) u (same characteristic ODE S' = f(S); -f'u adjusts density height to conserve area).
+- General linear RHS u_t + f(x) u_x = h(x) u: integrate v'(tau) = h(S(tau; x_0)) v(tau) on [0, t] FIRST, then substitute x_0 = g(x, t).
+- Sheet 5 Ex 1 [past exam]: u_t + (x-3) u_x = 0 => S' = S-3 => S = 3 + (x_0-3)e^t => g(x,t) = 3 + (x-3)e^{-t} => u = u_0(3 + (x-3)e^{-t}); verified by chain rule.
+- Sheet 4 Ex 4 (chemotaxis): u_t + d_x(a'(x)u) = 0 => S' = a'(S), d/dt a(S) = (a'(S))^2 >= 0 (attracted); linear a(x) = a_1 x + a_0 => u(x,t) = u_0(x - a_1 t).</pre>
+
+</main>
+
+<script>
+(function () {
+  var fig = document.getElementById("fig-char-trace");
+  if (!fig) return;
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = fig.querySelector("svg");
+  var fanG = fig.querySelector("[data-fan]");
+  var traceEl = fig.querySelector("[data-trace]");
+  var traceArr = fig.querySelector("[data-trace-arrow]");
+  var ptDot = fig.querySelector("[data-pt]");
+  var ptLbl = fig.querySelector("[data-pt-lbl]");
+  var x0Dot = fig.querySelector("[data-x0-dot]");
+  var x0Tick = fig.querySelector("[data-x0-tick]");
+  var x0Pill = fig.querySelector("[data-x0-pill]");
+  var x0Lbl = fig.querySelector("[data-x0-lbl]");
+  var xSlider = fig.querySelector("[data-x]");
+  var tSlider = fig.querySelector("[data-t]");
+  var xOut = fig.querySelector("[data-x-out]");
+  var tOut = fig.querySelector("[data-t-out]");
+  var resetBtn = fig.querySelector("[data-reset]");
+  var readout = fig.querySelector("[data-readout]");
+
+  var XMIN = 0, XMAX = 6, TMAX = 1.35;
+  var PX0 = 42, PX1 = 338, PY0 = 196, PY1 = 26;
+  var curX = 4.6, curT = 0.8;
+
+  function px(x) { return PX0 + ((x - XMIN) / (XMAX - XMIN)) * (PX1 - PX0); }
+  function py(t) { return PY0 - (t / TMAX) * (PY0 - PY1); }
+
+  // Draw static background fan of characteristics S(tau; x0) = 3 + (x0 - 3)*exp(tau)
+  var seeds = [1.8, 2.2, 2.55, 2.8, 3.2, 3.45, 3.8, 4.2];
+  for (var s = 0; s < seeds.length; s++) {
+    var seed = seeds[s];
+    var dPts = [];
+    for (var i = 0; i <= 40; i++) {
+      var tau = (i / 40) * TMAX;
+      var sx = 3 + (seed - 3) * Math.exp(tau);
+      if (sx < XMIN || sx > XMAX) break;
+      dPts.push((dPts.length === 0 ? "M " : "L ") + px(sx).toFixed(1) + " " + py(tau).toFixed(1));
+    }
+    if (dPts.length > 1) {
+      var p = document.createElementNS(NS, "path");
+      p.setAttribute("d", dPts.join(" "));
+      fanG.appendChild(p);
+    }
+  }
+
+  function render() {
+    var x0 = 3 + (curX - 3) * Math.exp(-curT);
+    xSlider.value = curX.toFixed(2);
+    tSlider.value = curT.toFixed(2);
+    xOut.textContent = curX.toFixed(2);
+    tOut.textContent = curT.toFixed(2);
+
+    var pts = [];
+    var steps = 36;
+    for (var i = steps; i >= 0; i--) {
+      var tau = (i / steps) * curT;
+      var sx = 3 + (x0 - 3) * Math.exp(tau);
+      pts.push((i === steps ? "M " : "L ") + px(sx).toFixed(1) + " " + py(tau).toFixed(1));
+    }
+    traceEl.setAttribute("d", pts.join(" "));
+
+    // Short arrow segment at midpoint tau = curT/2 pointing backward toward t = 0
+    var tm = curT * 0.52;
+    var dt = Math.min(0.06, curT * 0.2);
+    var xA = px(3 + (x0 - 3) * Math.exp(tm + dt));
+    var yA = py(tm + dt);
+    var xB = px(3 + (x0 - 3) * Math.exp(tm - dt));
+    var yB = py(tm - dt);
+    traceArr.setAttribute("d", "M " + xA.toFixed(1) + " " + yA.toFixed(1) + " L " + xB.toFixed(1) + " " + yB.toFixed(1));
+
+    var tx = px(curX), ty = py(curT);
+    ptDot.setAttribute("cx", tx.toFixed(1));
+    ptDot.setAttribute("cy", ty.toFixed(1));
+    var lblLeft = curX > 4.65;
+    ptLbl.setAttribute("x", (lblLeft ? tx - 9 : tx + 9).toFixed(1));
+    ptLbl.setAttribute("y", Math.max(38, ty - 6).toFixed(1));
+    ptLbl.setAttribute("text-anchor", lblLeft ? "end" : "start");
+
+    var ox = px(x0);
+    var lx = Math.max(54, Math.min(326, ox));
+    x0Dot.setAttribute("cx", ox.toFixed(1));
+    x0Tick.setAttribute("x1", ox.toFixed(1));
+    x0Tick.setAttribute("x2", ox.toFixed(1));
+    x0Pill.setAttribute("x", (lx - 12).toFixed(1));
+    x0Lbl.setAttribute("x", lx.toFixed(1));
+
+    readout.textContent = "(x, t) = (" + curX.toFixed(2) + ", " + curT.toFixed(2) + ") → x₀ = 3 + (x−3)e⁻ᵗ = " + x0.toFixed(2) + " → u(" + curX.toFixed(2) + ", " + curT.toFixed(2) + ") = u₀(" + x0.toFixed(2) + ")";
+  }
+
+  function setFromPointer(ev) {
+    var rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var sx = ((ev.clientX - rect.left) / rect.width) * 368;
+    var sy = ((ev.clientY - rect.top) / rect.height) * 250;
+    if (sx < PX0 || sx > PX1 || sy < PY1 || sy > PY0) return;
+    var nx = XMIN + ((sx - PX0) / (PX1 - PX0)) * (XMAX - XMIN);
+    var nt = ((PY0 - sy) / (PY0 - PY1)) * TMAX;
+    curX = Math.max(0.5, Math.min(5.5, Math.round(nx * 20) / 20));
+    curT = Math.max(0.15, Math.min(1.2, Math.round(nt * 20) / 20));
+    render();
+  }
+
+  var dragging = false;
+  svg.addEventListener("pointerdown", function (ev) {
+    dragging = true;
+    setFromPointer(ev);
+  });
+  window.addEventListener("pointermove", function (ev) {
+    if (dragging) setFromPointer(ev);
+  });
+  window.addEventListener("pointerup", function () { dragging = false; });
+
+  xSlider.addEventListener("input", function () { curX = parseFloat(xSlider.value); render(); });
+  tSlider.addEventListener("input", function () { curT = parseFloat(tSlider.value); render(); });
+  resetBtn.addEventListener("click", function () { curX = 4.6; curT = 0.8; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -85,7 +85,7 @@ window.MA3601_A4_HTML = [
   '</section>',
 
   '<section class="cs-section is-planned">',
-  '  <h2><span class="cs-id">[09–10]</span> Upcoming Sheets 9–12: OU, Slowing Down &amp; Predator–Prey</h2>',
-  '  <p>Ornstein–Uhlenbeck variance &amp; autocorrelation, critical slowing down, Lotka–Volterra &amp; Lyapunov functions — added when Sheets 9–12 are uploaded.</p>',
+  '  <h2><span class="cs-id">[09–10]</span> Later Topics: OU, Slowing Down &amp; Predator–Prey</h2>',
+  '  <p>Ornstein–Uhlenbeck variance &amp; autocorrelation, critical slowing down, Lotka–Volterra &amp; Lyapunov functions (Sheets 9–12).</p>',
   '</section>'
 ].join("\n");

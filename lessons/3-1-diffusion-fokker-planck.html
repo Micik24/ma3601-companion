@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3.1 Diffusion Approximation &amp; Fokker–Planck · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 3.1: scaling a discrete jump process to [0,1], Kramers–Moyal Taylor expansion, Fokker–Planck PDE, SDE, mean ODE by integration by parts, Allee effect, time scaling, stationary Beta distribution, Sheet 4 Ex. 1–3, and Sheet 3 Ex. 3.">
+<meta name="theme-color" content="#ffffff">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+<header class="lesson-header">
+  <p class="kicker">Chapter 3 · Lesson 1 of 2</p>
+  <h1>Diffusion Approximation &amp; Fokker–Planck</h1>
+  <p class="lead">When a population grows from dozens to thousands, tracking every integer state one by one becomes unwieldy, yet random fluctuations have not vanished completely. Rescaling the state onto $[0,1]$ turns a discrete master equation into a continuous Fokker–Planck PDE and a matching stochastic differential equation.</p>
+</header>
+
+<h2>1. From a discrete ladder to a continuous density</h2>
+
+<p>Suppose a stochastic population count $X_t$ lives on the integer ladder $\{0, 1, \dots, N\}$ and moves only one rung at a time. When $N = 10$, the master equation is a short system of $11$ ODEs for the probabilities $p_k(t) = P(X_t = k)$. When $N = 5000$, writing out $5001$ coupled equations hides the big picture, even though the bar chart of $p_k(t)$ already looks like a smooth bell curve sliding across the interval.</p>
+
+<p>To capture that smooth shape, we stop measuring the raw count $k$ and switch to the fraction $x = k/N \in [0, 1]$. Setting the step size $h = 1/N$, the discrete states sit on the fine grid $x = k h$, and neighboring rungs sit at $x \pm h$. Next we rewrite the jump rates in a standard factored form so that the population size $N$ sits cleanly out front:</p>
+
+<div class="math-scroll">
+$$X_t \to X_t + 1 \quad\text{at rate } N f_+\!\left(\frac{X_t}{N}\right), \qquad X_t \to X_t - 1 \quad\text{at rate } N f_-\!\left(\frac{X_t}{N}\right).$$
+</div>
+
+<p>Check this convention on two quick examples so it feels automatic. In the pure death process, individuals die independently at rate $\mu$, so the downward rate is $\mu k = N \cdot \mu(k/N)$, giving $f_+(x) = 0$ and $f_-(x) = \mu x$. In a membrane with $N$ independent ion channels that open at rate $\nu$ and close at rate $\mu$, the $N - k$ closed channels open at total rate $\nu(N - k) = N \cdot \nu(1 - x)$, while the $k$ open channels close at rate $\mu k = N \cdot \mu x$. That gives $f_+(x) = \nu(1 - x)$ and $f_-(x) = \mu x$.</p>
+
+<p>Now replace the discrete histogram by a smooth probability density $u(x, t)$ on $[0, 1]$. Because each grid point $x = k h$ owns a tiny bin of width $h = 1/N$, the probability sitting in rung $k$ is approximately the area of that bin:</p>
+
+<div class="math-scroll">
+$$p_k(t) \approx \int_{kh - h/2}^{kh + h/2} u(y, t)\,dy \approx h\,u(x, t), \qquad p_{k \pm 1}(t) \approx h\,u(x \pm h, t).$$
+</div>
+
+<p>The factor $h$ in $p_k(t) \approx h\,u(x, t)$ is easy to overlook, so keep an eye on it: $p_k$ is a dimensionless probability, whereas $u(x,t)$ is a probability per unit length, so multiplying by the bin width $h$ keeps the total area $\sum_k p_k \approx \int_0^1 u(x,t)\,dx = 1$ unchanged as $N$ grows. Toggle $N$ below to watch the discrete bars merge into a smooth density and then tighten around the deterministic path as $N$ grows.</p>
+
+<figure class="ink-figure" id="fig-zoom">
+  <svg viewBox="0 0 360 225" width="100%" role="img" aria-label="Discrete state probabilities on [0,1] compared with the smooth Fokker-Planck density as N increases from 10 to 50 to infinity.">
+    <g stroke="currentColor" stroke-width="1.2" fill="none">
+      <line x1="44" y1="22" x2="44" y2="184"/>
+      <line x1="44" y1="184" x2="338" y2="184"/>
+      <line x1="44" y1="184" x2="44" y2="189"/>
+      <line x1="189" y1="184" x2="189" y2="189"/>
+      <line x1="334" y1="184" x2="334" y2="189"/>
+    </g>
+    <g fill="currentColor" font-size="11" opacity="0.72">
+      <text x="40" y="20" text-anchor="end">u(x, t)</text>
+      <text x="44" y="202" text-anchor="middle">0</text>
+      <text x="189" y="202" text-anchor="middle">0.5</text>
+      <text x="334" y="202" text-anchor="middle">1</text>
+      <text x="189" y="218" text-anchor="middle">x = k / N</text>
+    </g>
+    <g data-bars></g>
+    <path data-curve fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <g data-mean>
+      <line data-mean-line x1="150" y1="26" x2="150" y2="184" stroke="var(--signal)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7"/>
+      <circle data-mean-dot cx="150" cy="184" r="3.5" fill="var(--signal)"/>
+      <text data-mean-label x="150" y="16" font-size="11" font-weight="600" fill="var(--signal)" text-anchor="middle">x̄(t)</text>
+    </g>
+    <g data-delta display="none">
+      <line data-delta-line x1="150" y1="184" x2="150" y2="34" stroke="var(--signal)" stroke-width="2.2"/>
+      <polygon data-delta-head points="150,25 145,35 155,35" fill="var(--signal)"/>
+    </g>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Population size and time">
+    <button type="button" data-n="10" aria-pressed="true">N = 10</button>
+    <button type="button" data-n="50" aria-pressed="false">N = 50</button>
+    <button type="button" data-n="inf" aria-pressed="false">N = ∞</button>
+    <label class="ink-range">t
+      <input type="range" data-t min="0.30" max="3.00" step="0.05" value="1.00">
+      <output data-t-out>1.00</output>
+    </label>
+  </div>
+  <p class="ink-readout" data-readout></p>
+  <figcaption>Open-channel fraction $x = X_t/N$ for $N$ independent channels starting closed ($\nu = 0.6$, $\mu = 0.4$). As $N$ grows, the discrete bars of width $1/N$ blur into a smooth density centered at $\bar x(t)$, while its standard deviation shrinks like $1/\sqrt{N}$ until only the deterministic spike remains at $N = \infty$.</figcaption>
+</figure>
+
+<p>Before approximating those ion channels with a continuous density, we write down their exact discrete master equation and exact mean ODE. That gives us an exact benchmark to test our Fokker–Planck equation against in Section 4.</p>
+
+<section class="exercise" id="ex-s4-1">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 4 · Exercise 1 · A4 [02.3]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
+  <h3 class="ex-title">N independent ion channels (discrete model)</h3>
+  <p class="ex-cue">State the transition rates, assemble the master equation with boundary conventions, and derive the exact ODE for $E[X_t]$ before opening the solution.</p>
+  <p>Consider a model for ion channels, where each channel can be open and closed, and the channels stochastically jump between the two states. Assume that opening and closing happen at constant rates $\nu$ and $\mu$.</p>
+  <ol type="a">
+    <li>Describe a stochastic model for this process (state, transition rates) for $N$ independent ion channels. Here we assume $N$ to be finite (not necessarily large).</li>
+    <li>Work out the master equations for $N$ independent channels.</li>
+    <li>How does an ODE for the expected number of open channels look?</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Let $X_t \in \{0, 1, \dots, N\}$ count the open channels, leaving $N - X_t$ closed. Because independent clocks add their rates, $N - k$ closed channels open at total rate $(N-k)\nu$ and $k$ open channels close at total rate $\mu k$. For part (c), differentiate $E[X_t] = \sum_{k=0}^N k\,p_k(t)$, substitute $\dot p_k$, and re-index the two shifted sums so every sum contains $p_j$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) State and transition rates.</strong> Let $X_t \in \{0, 1, \dots, N\}$ be the number of open channels at time $t$; then $N - X_t$ channels are closed. Since the channels act independently, competing exponential clocks add their rates:</p>
+    <ul>
+      <li>Opening ($X_t \to X_t + 1$): any of the $N - k$ closed channels can open at rate $\nu$, giving total rate $(N - k)\nu$.</li>
+      <li>Closing ($X_t \to X_t - 1$): any of the $k$ open channels can close at rate $\mu$, giving total rate $\mu k$.</li>
+    </ul>
+    <p><strong>(b) Master equations.</strong> Set $p_k(t) = P(X_t = k)$ for $k = 0, \dots, N$, with boundary convention $p_{-1}(t) = p_{N+1}(t) = 0$. Balancing inflow from $k-1$ and $k+1$ against outflow from $k$ gives, for every $k = 0, \dots, N$,</p>
+    <div class="math-scroll">
+    $$\dot p_k = -\big((N - k)\nu + \mu k\big)p_k + \mu(k + 1)p_{k+1} + \nu\big(N - (k - 1)\big)p_{k-1}.$$
+    </div>
+    <p>Check the endpoints: at $k = 0$, the term with $p_{-1}$ disappears and $\mu \cdot 0 = 0$, leaving $\dot p_0 = -N\nu p_0 + \mu p_1$; at $k = N$, the term with $p_{N+1}$ disappears and $(N-N)\nu = 0$, leaving $\dot p_N = -\mu N p_N + \nu p_{N-1}$.</p>
+    <p><strong>(c) ODE for the expected number of open channels.</strong> Differentiate $E[X_t] = \sum_{k=0}^N k\,p_k(t)$ and plug in $\dot p_k$:</p>
+    <div class="math-scroll">
+    $$\frac{d}{dt}E[X_t] = \sum_{k=0}^N k\,\dot p_k = -\sum_{k=0}^N k\big((N-k)\nu + \mu k\big)p_k + \sum_{k=0}^{N-1} k\mu(k+1)p_{k+1} + \sum_{k=1}^N k\nu(N-k+1)p_{k-1}.$$
+    </div>
+    <p>Shift the summation index in the last two sums so every term uses $p_j$. In the second sum, put $j = k+1$ (so $k = j-1$, running $j = 1, \dots, N$, and the $j=0$ term is $0$ anyway):</p>
+    <div class="math-scroll">
+    $$\sum_{k=0}^{N-1} k\mu(k+1)p_{k+1} = \sum_{j=0}^N (j - 1)\mu j\,p_j = \sum_{j=0}^N \mu j^2 p_j - \sum_{j=0}^N \mu j\,p_j.$$
+    </div>
+    <p>In the third sum, put $j = k-1$ (so $k = j+1$, running $j = 0, \dots, N-1$, and at $j = N$ the factor $N - j = 0$ lets us include $j = N$):</p>
+    <div class="math-scroll">
+    $$\sum_{k=1}^N k\nu(N-k+1)p_{k-1} = \sum_{j=0}^N (j + 1)\nu(N - j)p_j = \sum_{j=0}^N j\nu(N - j)p_j + \sum_{j=0}^N \nu(N - j)p_j.$$
+    </div>
+    <p>Now add all three sums back together. The quadratic terms $-\sum j\nu(N-j)p_j$ and $-\sum \mu j^2 p_j$ from the outflow sum cancel identically with the first parts of the two shifted inflow sums, leaving only</p>
+    <div class="math-scroll">
+    $$\frac{d}{dt}E[X_t] = \sum_{j=0}^N \big(\nu(N - j) - \mu j\big)p_j = \nu N \sum_{j=0}^N p_j - (\nu + \mu)\sum_{j=0}^N j\,p_j.$$
+    </div>
+    <p>Since $\sum_{j=0}^N p_j = 1$ and $\sum_{j=0}^N j\,p_j = E[X_t]$, we obtain the linear ODE</p>
+    <div class="math-scroll">
+    $$\frac{d}{dt}E[X_t] = \nu\big(N - E[X_t]\big) - \mu E[X_t] = \nu N - (\nu + \mu)E[X_t].$$
+    </div>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s4-1">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s4-1" hidden>Exercise: Sheet 4 Ex. 1 (N independent ion channels, A4 [02.3]).
+Sub-parts to walk me through one at a time:
+(a) State X_t in {0,...,N} (open channels) and transition rates k -> k+1 at (N-k)*nu, k -> k-1 at mu*k.
+(b) Master equation with p_{-1} = p_{N+1} = 0: dp_k/dt = -((N-k)nu + mu*k)p_k + mu*(k+1)p_{k+1} + nu*(N-(k-1))p_{k-1}.
+(c) Differentiate E[X_t] = sum_{k=0}^N k p_k, re-index the two inflow sums, cancel quadratic terms, and obtain d/dt E[X_t] = nu*(N - E[X_t]) - mu*E[X_t].</pre>
+</section>
+
+<h2>2. Taylor-expanding the master equation: the Fokker–Planck PDE</h2>
+
+<p>Consider a general one-step birth–death master equation whose upward and downward jump rates are written in the scaled form $N f_+(k/N)$ and $N f_-(k/N)$:</p>
+
+<div class="math-scroll">
+$$\dot p_k(t) = -N\Big(f_+\!\left(\frac{k}{N}\right) + f_-\!\left(\frac{k}{N}\right)\Big)p_k(t) + N f_-\!\left(\frac{k+1}{N}\right)p_{k+1}(t) + N f_+\!\left(\frac{k-1}{N}\right)p_{k-1}(t).$$
+</div>
+
+<p>Pause for a moment on the signs of the shifted arguments $k+1$ and $k-1$. To arrive in state $k$ via a downward jump ($f_-$), the process had to start one rung above at $k+1$, which sits at $x + h$. To arrive in state $k$ via an upward jump ($f_+$), it had to start one rung below at $k-1$, which sits at $x - h$. Getting those two shifts right is the entire secret to avoiding a sign mistake in the PDE.</p>
+
+<p>Substitute $x = k/N = kh$, $N = h^{-1}$, and the smooth density ansatz $p_k(t) \approx h\,u(x,t)$, $p_{k\pm 1}(t) \approx h\,u(x \pm h, t)$. On the left we get $h\,u_t(x,t)$; on the right every $h^{-1}$ cancels the $h$ from $p_\ell \approx h\,u$, leaving</p>
+
+<div class="math-scroll">
+$$h\,u_t(x,t) = -\big(f_+(x) + f_-(x)\big)u(x,t) + f_-(x+h)\,u(x+h,t) + f_+(x-h)\,u(x-h,t).$$
+</div>
+
+<p>Divide both sides by $h$ and Taylor-expand the two shifted products in powers of $h$ up to second order—a step known as the <strong>Kramers–Moyal expansion</strong>. Keeping each product $(f_\pm u)$ grouped together keeps the algebra clean:</p>
+
+<div class="math-scroll">
+$$\begin{aligned}
+f_-(x+h)\,u(x+h,t) &= f_-(x)u(x,t) + h\,\partial_x\big(f_-(x)u(x,t)\big) + \frac{h^2}{2}\,\partial_{xx}\big(f_-(x)u(x,t)\big) + O(h^3), \\
+f_+(x-h)\,u(x-h,t) &= f_+(x)u(x,t) - h\,\partial_x\big(f_+(x)u(x,t)\big) + \frac{h^2}{2}\,\partial_{xx}\big(f_+(x)u(x,t)\big) + O(h^3).
+\end{aligned}$$
+</div>
+
+<p>Add these two lines and subtract the outflow term $(f_+ + f_-)u$. Every zeroth-order term cancels identically! What survives after dividing through by $h$ is</p>
+
+<div class="math-scroll">
+$$u_t(x,t) = -\partial_x\Big(\big(f_+(x) - f_-(x)\big)u(x,t)\Big) + \frac{h}{2}\,\partial_{xx}\Big(\big(f_+(x) + f_-(x)\big)u(x,t)\Big) + O(h^2).$$
+</div>
+
+<p>Dropping the $O(h^2) = O(1/N^2)$ remainder and substituting $h = 1/N$ back in separates the right-hand side into two combinations of the jump rates: the <strong>drift</strong> $A(x) = f_+(x) - f_-(x)$, which measures the net upward rate, and the <strong>diffusion coefficient</strong> $B(x) = f_+(x) + f_-(x)$, which sums both jump rates. Writing the equation in terms of $A$ and $B$ gives the <strong>Fokker–Planck equation</strong>, also called the Kolmogorov forward equation:</p>
+
+<div class="math-scroll">
+$$u_t(x,t) = -\partial_x\big(A(x)\,u(x,t)\big) + \frac{1}{2N}\,\partial_{xx}\big(B(x)\,u(x,t)\big).$$
+</div>
+
+<p>Pay close attention to the signs and parentheses in this equation. The drift term carries a <strong>minus</strong> sign, $-\partial_x(Au)$, whereas the diffusion term carries a <strong>plus</strong> sign, $+\frac{1}{2N}\partial_{xx}(Bu)$. Equally important, both $A(x)$ and $B(x)$ sit <em>inside</em> the spatial derivatives $\partial_x$ and $\partial_{xx}$, never outside them; pulling $B(x)$ in front of $\partial_{xx}$ breaks probability conservation and produces the wrong stationary distribution.</p>
+
+<div class="key-idea">
+  <p><strong>Fokker–Planck recipe (A4 [03.1]–[03.3]):</strong> scale $x = X/N$, read off $f_+(x)$ and $f_-(x)$ from the jump rates $N f_\pm(x)$, compute the drift $A(x) = f_+(x) - f_-(x)$ and diffusion $B(x) = f_+(x) + f_-(x)$, and assemble $u_t = -\partial_x(Au) + \frac{1}{2N}\partial_{xx}(Bu)$.</p>
+</div>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: suppose at some state $x$ the upward and downward scaled rates are equal, $f_+(x) = f_-(x) = r \gt 0$. What are the drift $A(x)$ and diffusion coefficient $B(x)$ at that state?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Not quite. The drift cancels ($A = r - r = 0$), but the diffusion adds both jump rates together: $B = f_+ + f_- = 2r \gt 0$. Equal upward and downward jumps still jiggle the state randomly.">Both are zero: $A(x) = 0$ and $B(x) = 0$</button>
+    <button type="button" data-answer="correct" data-feedback="Right. The net push cancels ($A = f_+ - f_- = 0$), while upward and downward jumps both contribute variance, so $B = f_+ + f_- = 2r \gt 0$.">Zero drift, positive diffusion: $A(x) = 0$ and $B(x) = 2r$</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<h2>3. The matching stochastic differential equation</h2>
+
+<p>The Fokker–Planck PDE tracks the whole probability density $u(x, t)$ at once. To follow a single random trajectory $x_t = X_t/N$ over time instead, we pass from discrete jumps to a continuous random path in three quick steps, using the same scaled rates $N f_+(x)$ and $N f_-(x)$.</p>
+
+<p>Fix a small time step $\Delta t$ that is short enough for $x_t$—and hence the jump rates—to stay nearly constant, yet long enough (because $N$ is large) for many individual jumps to occur during $[t, t + \Delta t]$. Freezing the rates across such a macro-step—an approximation called <strong>$\tau$-leaping</strong>—makes the numbers of upward and downward jumps inside $\Delta t$ approximately two independent Poisson random variables:</p>
+
+<div class="math-scroll">
+$$\hat U_t \sim \mathrm{Pois}\big(N f_+(x_t)\,\Delta t\big), \qquad \hat D_t \sim \mathrm{Pois}\big(N f_-(x_t)\,\Delta t\big), \qquad X_{t + \Delta t} = X_t + \hat U_t - \hat D_t.$$
+</div>
+
+<p>A Poisson random variable with a large mean $\lambda$ is well approximated by a Normal random variable $\mathcal N(\lambda, \lambda)$ with the same mean and variance. To organize these Gaussian fluctuations across time, we introduce a <strong>Wiener process</strong> (standard Brownian motion) $W_t$: a continuous random path starting at $W_0 = 0$ whose increments over disjoint intervals are independent and satisfy $W_t - W_s \sim \mathcal N(0, t - s)$ for $s \lt t$. Writing $\Delta W_t = W_{t+\Delta t} - W_t \sim \mathcal N(0, \Delta t)$ gives</p>
+
+<div class="math-scroll">
+$$\hat U_t \approx N f_+(x_t)\,\Delta t + \sqrt{N f_+(x_t)}\,\Delta W_{1,t}, \qquad \hat D_t \approx N f_-(x_t)\,\Delta t - \sqrt{N f_-(x_t)}\,\Delta W_{2,t},$$
+</div>
+
+<p>where $W_{1,t}$ and $W_{2,t}$ are independent Wiener processes. (Because $-\Delta W_{2,t}$ has the exact same symmetric distribution as $+\Delta W_{2,t}$, choosing the minus sign in $\hat D_t$ simply turns $-\hat D_t$'s noise term into a plus sign.) Now divide $X_{t+\Delta t} - X_t = \hat U_t - \hat D_t$ by $N$ to form $\Delta x_t = x_{t+\Delta t} - x_t$:</p>
+
+<div class="math-scroll">
+$$\Delta x_t = \big(f_+(x_t) - f_-(x_t)\big)\Delta t + \sqrt{\frac{f_+(x_t)}{N}}\,\Delta W_{1,t} + \sqrt{\frac{f_-(x_t)}{N}}\,\Delta W_{2,t}.$$
+</div>
+
+<p>Finally, the sum of two independent centered Gaussians is again a centered Gaussian whose variance is the sum of the two variances: $\sqrt{f_+/N}\,\Delta W_{1,t} + \sqrt{f_-/N}\,\Delta W_{2,t} \sim \mathcal N\big(0, \frac{f_+ + f_-}{N}\Delta t\big)$. We can therefore merge both noise terms into a single Wiener increment $\Delta W_t$—giving the discrete time-stepping update known as the Euler–Maruyama scheme—and, formally sending $\Delta t \to 0$, obtain the <strong>stochastic differential equation (SDE)</strong>:</p>
+
+<div class="math-scroll">
+$$dx_t = A(x_t)\,dt + \sqrt{\frac{B(x_t)}{N}}\,dW_t, \qquad A(x) = f_+(x) - f_-(x), \quad B(x) = f_+(x) + f_-(x).$$
+</div>
+
+<p>Because the noise amplitude scales as $1/\sqrt{N}$, random fluctuations shrink steadily as the population grows—which is why the density in the first figure narrowed by a factor of $\sqrt{5}$ when $N$ rose from $10$ to $50$. Keep in mind one caveat of this Gaussian approximation: replacing discrete jumps by symmetric normal increments can briefly nudge a trajectory in a direction the original jump process forbade (a pure death SDE can momentarily tick upward), though such excursions become negligible for large $N$ as the drift $A(x_t)\,dt$ dominates the $O(1/\sqrt{N})$ noise.</p>
+
+<h2>4. Conservation of probability and the mean ODE by parts</h2>
+
+<p>Given a Fokker–Planck PDE $u_t = -\partial_x(Au) + \frac{1}{2N}\partial_{xx}(Bu)$, two sanity checks appear over and over: verifying that total probability stays equal to $1$, and deriving an ODE for the mean $\bar x(t) = \int x\,u(x,t)\,dx$. To keep boundary terms clean, we work formally on the entire real line $\mathbb R$ and assume that $u(x,t)$ and $u_x(x,t)$ vanish faster than any polynomial as $|x| \to \infty$, so that $\frac{d}{dt}$ passes under the integral sign and boundary evaluations at $\pm\infty$ equal zero.</p>
+
+<p>Start with total probability. Differentiating $\int_{-\infty}^\infty u(x,t)\,dx$ with respect to $t$ and inserting the Fokker–Planck PDE puts the entire right-hand side inside a single spatial derivative:</p>
+
+<div class="math-scroll">
+$$\frac{d}{dt}\int_{-\infty}^{\infty} u(x,t)\,dx = \int_{-\infty}^{\infty} \partial_x\!\left(-A(x)u + \frac{1}{2N}\partial_x(B(x)u)\right)dx = \left[-A(x)u + \frac{1}{2N}\partial_x(B(x)u)\right]_{-\infty}^{\infty} = 0.$$
+</div>
+
+<p>So if $u(x,0)$ integrates to $1$, then $\int_{-\infty}^\infty u(x,t)\,dx = 1$ for all $t \ge 0$. Probability mass shifts and spreads, yet none is created or lost.</p>
+
+<p>Now do the same calculation for the mean $\bar x(t) = \int_{-\infty}^\infty x\,u(x,t)\,dx$. Multiplying the PDE by $x$ and integrating gives two integrals to unpack by integration by parts:</p>
+
+<div class="math-scroll">
+$$\frac{d}{dt}\bar x(t) = -\int_{-\infty}^{\infty} x\,\partial_x\big(A(x)u\big)\,dx + \frac{1}{2N}\int_{-\infty}^{\infty} x\,\partial_{xx}\big(B(x)u\big)\,dx.$$
+</div>
+
+<p>Watch what happens as each derivative $\partial_x$ hops off $(Au)$ or $(Bu)$ and lands onto the polynomial factor $x$:</p>
+
+<ul>
+  <li><strong>Drift term (one hop):</strong> integrating by parts once flips the minus sign in front to a plus sign and differentiates $x$ to $1$:
+  <div class="math-scroll">$$-\int_{-\infty}^{\infty} x\,\partial_x(Au)\,dx = -\big[x A u\big]_{-\infty}^{\infty} + \int_{-\infty}^{\infty} 1 \cdot A(x)u(x,t)\,dx = \int_{-\infty}^{\infty} A(x)u(x,t)\,dx.$$</div></li>
+  <li><strong>Diffusion term (two hops):</strong> integrating by parts once turns $x$ into $1$, and integrating by parts a second time differentiates $1$ into $0$, wiping out the entire diffusion term:
+  <div class="math-scroll">$$\int_{-\infty}^{\infty} x\,\partial_{xx}(Bu)\,dx = \big[x\,\partial_x(Bu)\big]_{-\infty}^{\infty} - \int_{-\infty}^{\infty} 1\cdot\partial_x(Bu)\,dx = -\big[Bu\big]_{-\infty}^{\infty} + \int_{-\infty}^{\infty} 0\cdot Bu\,dx = 0.$$</div></li>
+</ul>
+
+<figure class="ink-figure" id="fig-ibp">
+  <svg viewBox="0 0 360 228" width="100%" role="img" aria-label="Symbolic integration-by-parts diagram: in the drift term one derivative hops onto x to give 1 times Au; in the diffusion term two derivatives hop onto x, turning x into 1 and then 0.">
+    <defs>
+      <marker id="arr-ink" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+        <path d="M1,1 L7,4 L1,7 z" fill="currentColor"/>
+      </marker>
+      <marker id="arr-sig" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+        <path d="M1,1 L7,4 L1,7 z" fill="var(--signal)"/>
+      </marker>
+    </defs>
+
+    <!-- Band 1: Drift -->
+    <text x="18" y="22" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.58">DRIFT</text>
+
+    <text x="24" y="72" font-size="13" fill="currentColor">−<tspan font-size="17" dy="2">∫</tspan><tspan dy="-2" font-weight="600"> x</tspan> · ∂ₓ(Au)</text>
+    <!-- Hop 1 arc on drift -->
+    <path d="M 67 56 Q 57 34 47 56" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arr-ink)"/>
+    <text x="57" y="38" font-size="10.5" fill="currentColor" opacity="0.72" text-anchor="middle">− → +</text>
+
+    <!-- Step arrow -->
+    <line x1="126" y1="68" x2="184" y2="68" stroke="currentColor" stroke-width="1.3" marker-end="url(#arr-ink)"/>
+    <text x="155" y="59" font-size="10.5" fill="currentColor" opacity="0.72" text-anchor="middle">x′ = 1</text>
+    <text x="155" y="84" font-size="10" fill="currentColor" opacity="0.56" text-anchor="middle">[·]±∞ = 0</text>
+
+    <text x="200" y="72" font-size="13" font-weight="600" fill="currentColor">+<tspan font-size="17" font-weight="400" dy="2">∫</tspan><tspan dy="-2"> 1 · (Au)</tspan></text>
+
+    <!-- Divider -->
+    <line x1="18" y1="108" x2="342" y2="108" stroke="currentColor" stroke-width="1" opacity="0.14"/>
+
+    <!-- Band 2: Diffusion -->
+    <text x="18" y="130" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.58">DIFFUSION (× 1 / 2N)</text>
+
+    <!-- Stage 1 -->
+    <text x="16" y="194" font-size="12.5" fill="currentColor"><tspan font-size="16.5" dy="2">∫</tspan><tspan dy="-2" font-weight="600"> x</tspan> · ∂ₓₓ(Bu)</text>
+    <path d="M 53 178 Q 42 155 30 178" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arr-ink)"/>
+    <text x="42" y="159" font-size="10" fill="currentColor" opacity="0.72" text-anchor="middle">hop 1</text>
+
+    <!-- Arrow 1 -->
+    <line x1="106" y1="190" x2="142" y2="190" stroke="currentColor" stroke-width="1.3" marker-end="url(#arr-ink)"/>
+    <text x="124" y="181" font-size="10" fill="currentColor" opacity="0.72" text-anchor="middle">x′ = 1</text>
+
+    <!-- Stage 2 -->
+    <text x="154" y="194" font-size="12.5" fill="currentColor">−<tspan font-size="16.5" dy="2">∫</tspan><tspan dy="-2" font-weight="600"> 1</tspan> · ∂ₓ(Bu)</text>
+    <path d="M 195 178 Q 185 155 175 178" fill="none" stroke="var(--signal)" stroke-width="1.4" marker-end="url(#arr-sig)"/>
+    <text x="185" y="159" font-size="10" font-weight="600" fill="var(--signal)" text-anchor="middle">hop 2</text>
+
+    <!-- Arrow 2 -->
+    <line x1="246" y1="190" x2="288" y2="190" stroke="var(--signal)" stroke-width="1.4" marker-end="url(#arr-sig)"/>
+    <text x="267" y="181" font-size="10" font-weight="600" fill="var(--signal)" text-anchor="middle">1′ = 0</text>
+
+    <!-- Stage 3 -->
+    <text x="302" y="195" font-size="14.5" font-weight="700" fill="var(--signal)">= 0</text>
+  </svg>
+  <figcaption>Integrating $\int x u_t\,dx$ by parts: the single $\partial_x$ in the drift hops onto $x$ once, flipping the minus sign and leaving $+\int A(x)u\,dx$; the double $\partial_{xx}$ in the diffusion hops onto $x$ twice, hitting $x'' = 0$ and annihilating the diffusion term completely.</figcaption>
+</figure>
+
+<p>Putting both pieces together gives the mean evolution law (A4 [03.4]):</p>
+
+<div class="math-scroll">
+$$\frac{d}{dt}\bar x(t) = \int_{-\infty}^{\infty} A(x)\,u(x,t)\,dx = E\big[A(x_t)\big].$$
+</div>
+
+<p>Diffusion spreads the probability distribution around its center, yet it never pushes the mean itself. When the drift $A(x)$ is linear in $x$, say $A(x) = c_0 + c_1 x$, we can pull the constants outside the integral and get $\frac{d}{dt}\bar x = c_0 + c_1 \bar x = A(\bar x)$, a closed ODE for the mean alone. The next exercise checks this directly on the large-$N$ ion-channel model and compares it with Exercise 1.</p>
+
+<section class="exercise" id="ex-s4-2">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 4 · Exercise 2 · A4 [03.1–03.4]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">Large-N ion channels: SDE, Fokker–Planck &amp; mean ODE</h3>
+  <p class="ex-cue">Work parts (a)–(c) on paper (6–8 min), paying careful attention to the sign in front of $(\nu + \mu)\bar x(t)$ in part (c.ii).</p>
+  <p>We proceed with the setup of Exercise 1 ($N$ independent ion channels opening at rate $\nu$ and closing at rate $\mu$), but assume $N$ to be large.</p>
+  <ol type="a">
+    <li>Now we proceed to a large number of channels $N$: work out the transition to the stochastic differential equation by repeating the steps used to derive a stochastic differential equation from a discrete jump process.</li>
+    <li>Also find the corresponding Fokker–Planck equation.</li>
+    <li>Consider the solution of the Fokker–Planck equation not merely on $[0, 1]$ but on $\mathbb R$: to avoid dealing with boundary conditions at $x = 0$ and $x = 1$, we formally consider the Fokker–Planck equation on $\mathbb R$. Assume in what follows that $u(x, t) \to 0$ and $u_x(x, t) \to 0$ arbitrarily fast for $|x| \to \infty$ (such that also the time derivative and the integral can be exchanged).
+      <ol type="i">
+        <li>Show $\int_{-\infty}^{\infty} u(x, t)\,dx = 1$ if $u(x, 0)$ is a probability distribution.</li>
+        <li>Derive an ODE for the mean $\bar x(t) = \int_{-\infty}^{\infty} x\,u(x, t)\,dx$.</li>
+        <li>Compare the result with that of Exercise 1 above.</li>
+      </ol>
+    </li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Scale $x_t = X_t/N$. In (a), track two independent Poisson jump counts over $\Delta t$: openings $\hat U_t \sim \mathrm{Pois}(\nu(N-X_t)\Delta t)$ and closings $\hat D_t \sim \mathrm{Pois}(\mu X_t \Delta t)$, approximate each by a Normal random variable, divide by $N$, and combine the two independent Wiener increments by adding variances. In (b), read $f_+(x) = \nu(1-x)$ and $f_-(x) = \mu x$ directly into $A = f_+ - f_-$ and $B = f_+ + f_-$. In (c.ii), integrate by parts once on drift and twice on diffusion.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Transition to the SDE.</strong> Let $x_t = X_t/N \in [0, 1]$ be the fraction of open channels. Fix a small time window $\Delta t$ so that many channels open and close inside $[t, t+\Delta t]$ while $x_t$ changes very little. The numbers of opening and closing events during $\Delta t$ are approximately independent Poisson random variables:</p>
+    <div class="math-scroll">
+    $$\hat U_t \sim \mathrm{Pois}\big(\nu(N - X_t)\Delta t\big), \qquad \hat D_t \sim \mathrm{Pois}\big(\mu X_t \Delta t\big), \qquad X_{t+\Delta t} = X_t + \hat U_t - \hat D_t.$$
+    </div>
+    <p>For $N$ large, approximate each Poisson variable by a Normal variable matching its mean and variance, using two independent Wiener increments $\Delta W_{1,t}, \Delta W_{2,t} \sim \mathcal N(0, \Delta t)$:</p>
+    <div class="math-scroll">
+    $$\hat U_t \approx \nu(N - X_t)\Delta t + \sqrt{\nu(N - X_t)}\,\Delta W_{1,t}, \qquad \hat D_t \approx \mu X_t\Delta t - \sqrt{\mu X_t}\,\Delta W_{2,t}.$$
+    </div>
+    <p>Subtract $\hat D_t$ from $\hat U_t$ and divide both sides by $N$, substituting $X_t/N = x_t$ and $(N-X_t)/N = 1 - x_t$:</p>
+    <div class="math-scroll">
+    $$\Delta x_t = x_{t+\Delta t} - x_t = \big(\nu(1 - x_t) - \mu x_t\big)\Delta t + \sqrt{\frac{\nu(1 - x_t)}{N}}\,\Delta W_{1,t} + \sqrt{\frac{\mu x_t}{N}}\,\Delta W_{2,t}.$$
+    </div>
+    <p>Passing formally to $\Delta t \to 0$ gives the two-noise SDE</p>
+    <div class="math-scroll">
+    $$dx_t = \big(\nu(1 - x_t) - \mu x_t\big)\,dt + \sqrt{\frac{\nu(1 - x_t)}{N}}\,dW_{1,t} + \sqrt{\frac{\mu x_t}{N}}\,dW_{2,t}.$$
+    </div>
+    <p>Since $W_{1,t}$ and $W_{2,t}$ are independent, their scaled increments add in variance, $\frac{\nu(1-x_t)}{N}\Delta t + \frac{\mu x_t}{N}\Delta t = \frac{\nu(1-x_t)+\mu x_t}{N}\Delta t$, so in distribution this is equivalent to the single-noise SDE</p>
+    <div class="math-scroll">
+    $$dx_t = \big(\nu(1 - x_t) - \mu x_t\big)\,dt + \sqrt{\frac{\nu(1 - x_t) + \mu x_t}{N}}\,dW_t.$$
+    </div>
+
+    <p><strong>(b) Fokker–Planck equation.</strong> From the transition rates $N f_+(x) = N\nu(1-x)$ and $N f_-(x) = N\mu x$, we have drift $A(x) = \nu(1-x) - \mu x$ and diffusion $B(x) = \nu(1-x) + \mu x$. Plugging these into $u_t = -\partial_x(Au) + \frac{1}{2N}\partial_{xx}(Bu)$ gives</p>
+    <div class="math-scroll">
+    $$u_t(x,t) = -\partial_x\Big(\big(\nu(1-x) - \mu x\big)u(x,t)\Big) + \frac{1}{2N}\partial_{xx}\Big(\big(\nu(1-x) + \mu x\big)u(x,t)\Big).$$
+    </div>
+
+    <p><strong>(c.i) Conservation of total probability.</strong> Exchange derivative and integral, substitute the PDE, and apply the Fundamental Theorem of Calculus:</p>
+    <div class="math-scroll">
+    $$\begin{aligned}
+    \frac{d}{dt}\int_{-\infty}^{\infty} u(x,t)\,dx &= \int_{-\infty}^{\infty} u_t(x,t)\,dx \\
+    &= \left[-\big(\nu(1-x)-\mu x\big)u(x,t) + \frac{1}{2N}\partial_x\Big(\big(\nu(1-x)+\mu x\big)u(x,t)\Big)\right]_{-\infty}^{\infty} = 0,
+    \end{aligned}$$
+    </div>
+    <p>since $A(x)$ and $B(x)$ are linear polynomials in $x$, $B'(x) = \mu - \nu$ is constant, and $u(x,t), u_x(x,t) \to 0$ faster than any polynomial as $|x|\to\infty$. Thus $\int_{-\infty}^\infty u(x,t)\,dx = \int_{-\infty}^\infty u(x,0)\,dx = 1$ for all $t \ge 0$.</p>
+
+    <p><strong>(c.ii) ODE for the mean $\bar x(t)$.</strong> Differentiate under the integral sign and substitute the PDE:</p>
+    <div class="math-scroll">
+    $$\frac{d}{dt}\bar x(t) = \int_{-\infty}^{\infty} x\,u_t(x,t)\,dx = -\int_{-\infty}^{\infty} x\,\partial_x\big(A(x)u\big)\,dx + \frac{1}{2N}\int_{-\infty}^{\infty} x\,\partial_{xx}\big(B(x)u\big)\,dx.$$
+    </div>
+    <p>Integrate the first term by parts once (the boundary term $-[x A(x)u]_{-\infty}^{\infty}$ vanishes by rapid decay):</p>
+    <div class="math-scroll">
+    $$-\int_{-\infty}^{\infty} x\,\partial_x\big(A(x)u\big)\,dx = +\int_{-\infty}^{\infty} 1\cdot A(x)u(x,t)\,dx = \int_{-\infty}^{\infty} \big(\nu - (\nu+\mu)x\big)u(x,t)\,dx = \nu\int_{-\infty}^{\infty} u\,dx - (\nu+\mu)\int_{-\infty}^{\infty} x u\,dx.$$
+    </div>
+    <p>Integrate the second term by parts twice (both boundary terms $[x\partial_x(Bu)]_{-\infty}^{\infty}$ and $[Bu]_{-\infty}^{\infty}$ vanish):</p>
+    <div class="math-scroll">
+    $$\frac{1}{2N}\int_{-\infty}^{\infty} x\,\partial_{xx}(Bu)\,dx = -\frac{1}{2N}\int_{-\infty}^{\infty} \partial_x(Bu)\,dx = -\frac{1}{2N}\big[B(x)u(x,t)\big]_{-\infty}^{\infty} = 0.$$
+    </div>
+    <p>Using $\int_{-\infty}^\infty u\,dx = 1$ from (c.i) and $\int_{-\infty}^\infty x u\,dx = \bar x(t)$, we arrive at</p>
+    <div class="math-scroll">
+    $$\frac{d}{dt}\bar x(t) = \nu - (\nu + \mu)\bar x(t) = \nu\big(1 - \bar x(t)\big) - \mu\bar x(t).$$
+    </div>
+    <p>Double-check that minus sign on $-(\nu + \mu)\bar x(t)$: more open channels means fewer closed channels left to open ($-\nu\bar x$) and more open channels able to close ($-\mu\bar x$), so both terms pull $\bar x$ downward.</p>
+
+    <p><strong>(c.iii) Comparison with Exercise 1.</strong> In Exercise 1(c) we derived $\frac{d}{dt}E[X_t] = \nu(N - E[X_t]) - \mu E[X_t]$. Dividing both sides by $N$ and setting $\bar x(t) = E[X_t]/N$ gives $\frac{d}{dt}\bar x(t) = \nu(1 - \bar x(t)) - \mu\bar x(t)$: the exact same ODE! Because the drift $A(x) = \nu - (\nu+\mu)x$ is linear in $x$, $E[A(x_t)] = A(E[x_t])$ holds without approximation, and diffusion has zero effect on the mean.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s4-2">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s4-2" hidden>Exercise: Sheet 4 Ex. 2 (Large-N ion channels, A4 [03.1-03.4]).
+Sub-parts to walk me through one at a time:
+(a) Repeat the Poisson -> Normal -> Euler-Maruyama steps on x_t = X_t/N to get dx_t = (nu(1-x_t)-mu*x_t)dt + sqrt((nu(1-x_t)+mu*x_t)/N) dW_t (or two-Wiener form).
+(b) Write the Fokker-Planck PDE: u_t = -d_x((nu(1-x)-mu*x)u) + (1/(2N)) d_xx((nu(1-x)+mu*x)u).
+(c.i) Show d/dt int u dx = 0 on R assuming rapid decay of u, u_x.
+(c.ii) Integrate by parts to show d/dt x_bar = nu - (nu+mu)*x_bar (watch the minus sign!).
+(c.iii) Divide Ex. 1(c) by N and explain why the two mean ODEs match identically.</pre>
+</section>
+
+<h2>5. Nonlinear drift and the Allee effect</h2>
+
+<p>In the ion-channel model, the drift $A(x) = \nu(1-x) - \mu x$ was a straight line, so every population size pulled monotonically toward a single equilibrium. Ecology is rarely that simple. Many social or cooperative species suffer an <strong>Allee effect</strong>: when the population is very sparse, individuals struggle to find mates or fend off predators, so deaths outpace births and the population collapses toward extinction. Only once the density exceeds a critical tipping point, the <strong>Allee threshold</strong> $x_-$, does cooperation lower mortality enough for births to win and carry the population up toward a stable carrying level $x_+$.</p>
+
+<p>Even before solving the Fokker–Planck PDE, you can read that threshold straight off the scaled rates $f_+(x)$ and $f_-(x)$. Factor out the density $x$ from both rates so that $f_+(x) = x\,r_+(x)$ and $f_-(x) = x\,r_-(x)$, where $r_+(x)$ and $r_-(x)$ are the per-capita birth and death rates. Then the drift is</p>
+
+<div class="math-scroll">
+$$A(x) = f_+(x) - f_-(x) = x\big(r_+(x) - r_-(x)\big).$$
+</div>
+
+<p>Whenever the birth curve $r_+(x)$ lies above the death curve $r_-(x)$, the drift $A(x)$ is positive and pushes the density rightward; whenever $r_+(x)$ lies below $r_-(x)$, the drift is negative and drags the density leftward. Plotting those two curves together immediately exposes the unstable threshold $x_-$ and the stable carrying density $x_+$.</p>
+
+<figure class="ink-figure" id="fig-allee">
+  <svg viewBox="0 0 360 225" width="100%" role="img" aria-label="Per-capita birth line r+(x) = beta(1-x) intersecting the U-shaped per-capita death parabola r-(x) = mu(a-x)^2 + b at an unstable Allee threshold x- and a stable carrying state x+.">
+    <defs>
+      <marker id="allee-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M1,1.2 L7,4 L1,6.8 z" fill="currentColor"/>
+      </marker>
+    </defs>
+
+    <!-- Shaded positive-growth lens between x- (0.1341) and x+ (0.7459) -->
+    <path d="M 82.9 84.4 L 260.3 149.1 L 242.6 153.8 L 224.8 156.0 L 207.1 155.7 L 189.3 152.9 L 171.6 147.7 L 153.9 140.0 L 136.1 129.8 L 118.4 117.2 L 100.6 102.0 Z" fill="currentColor" fill-opacity="0.08"/>
+
+    <!-- Axes -->
+    <g stroke="currentColor" stroke-width="1.2" fill="none">
+      <line x1="44" y1="22" x2="44" y2="176"/>
+      <line x1="44" y1="176" x2="338" y2="176"/>
+      <line x1="218" y1="173" x2="218" y2="179"/>
+      <line x1="334" y1="173" x2="334" y2="179"/>
+    </g>
+
+    <!-- Vertical drop guides at x-, a, x+ -->
+    <g stroke="currentColor" stroke-width="1" stroke-dasharray="2.5 3" opacity="0.34">
+      <line x1="82.9" y1="84.4" x2="82.9" y2="176"/>
+      <line x1="218" y1="156.2" x2="218" y2="176"/>
+      <line x1="260.3" y1="149.1" x2="260.3" y2="176"/>
+    </g>
+
+    <!-- Per-capita birth curve r+(x) = 0.8(1 - x) -->
+    <line x1="44" y1="70.3" x2="334" y2="176" stroke="currentColor" stroke-width="1.8"/>
+
+    <!-- Per-capita death curve r-(x) = 2.5(0.6 - x)^2 + 0.15 -->
+    <path d="M 44.0 37.2 L 58.5 56.2 L 73.0 73.6 L 87.5 89.3 L 102.0 103.3 L 116.5 115.7 L 131.0 126.4 L 145.5 135.5 L 160.0 143.0 L 174.5 148.7 L 189.0 152.9 L 203.5 155.3 L 218.0 156.2 L 232.5 155.3 L 247.0 152.9 L 261.5 148.7 L 276.0 143.0 L 290.5 135.5 L 305.0 126.4 L 319.5 115.7 L 334.0 103.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3"/>
+
+    <!-- Curve labels -->
+    <text x="166" y="102" font-size="11.5" fill="currentColor">r₊(x)</text>
+    <text x="296" y="102" font-size="11.5" fill="currentColor" opacity="0.82">r₋(x)</text>
+
+    <!-- Intersection dots -->
+    <circle cx="82.9" cy="84.4" r="3.4" fill="var(--bg)" stroke="var(--signal)" stroke-width="1.8"/>
+    <circle cx="260.3" cy="149.1" r="3.4" fill="currentColor"/>
+
+    <!-- Flow arrows right along the x-axis -->
+    <g stroke="currentColor" stroke-width="1.6" fill="none">
+      <line x1="72" y1="176" x2="57" y2="176" marker-end="url(#allee-arr)"/>
+      <line x1="126" y1="176" x2="152" y2="176" marker-end="url(#allee-arr)"/>
+      <line x1="184" y1="176" x2="210" y2="176" marker-end="url(#allee-arr)"/>
+      <line x1="312" y1="176" x2="286" y2="176" marker-end="url(#allee-arr)"/>
+    </g>
+
+    <!-- Equilibria on the x-axis -->
+    <circle cx="44" cy="176" r="3.8" fill="currentColor"/>
+    <circle cx="82.9" cy="176" r="4" fill="var(--bg)" stroke="var(--signal)" stroke-width="2"/>
+    <circle cx="260.3" cy="176" r="3.8" fill="currentColor"/>
+
+    <!-- Axis labels -->
+    <g fill="currentColor" font-size="11" text-anchor="middle">
+      <text x="44" y="197" opacity="0.78">0</text>
+      <text x="82.9" y="197" font-weight="600" fill="var(--signal)">x₋</text>
+      <text x="218" y="197" opacity="0.78">a</text>
+      <text x="260.3" y="197" font-weight="600">x₊</text>
+      <text x="334" y="197" opacity="0.78">1</text>
+      <text x="189" y="216" opacity="0.72">x = X / N</text>
+    </g>
+  </svg>
+  <figcaption>Per-capita birth rate $r_+(x) = \beta(1-x)$ (solid) against per-capita death rate $r_-(x) = \mu(a-x)^2 + b$ (dashed). Inside the shaded pocket $(x_-, x_+)$, births exceed deaths so the drift pushes rightward toward the stable state $x_+$; below the Allee threshold $x_-$, deaths win and pull the population back to extinction at $0$.</figcaption>
+</figure>
+
+<section class="exercise" id="ex-s4-3">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 4 · Exercise 3 · A4 [03.1–03.3]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
+  <h3 class="ex-title">Stochastic Allee effect</h3>
+  <p class="ex-cue">Check the upper boundary at $X_t = N$, evaluate the sign of $r_+(x) - r_-(x)$ at $x = 0, a, 1$, then write the master equation and Fokker–Planck PDE.</p>
+  <p>The Allee effect in ecology describes the effect of cooperation: if a population is very small, it is likely to go extinct; only if the population size is above a certain threshold, the individuals can effectively support each other such that the population will grow. Let $X_t \in \{0, \dots, N\}$, $N \in \mathbb N$, denote the population size at time $t$. A stochastic model describing this effect reads</p>
+  <div class="math-scroll">
+  $$X_t \to X_t + 1 \quad\text{at rate }\; \beta\left(1 - \frac{X_t}{N}\right)X_t, \qquad X_t \to X_t - 1 \quad\text{at rate }\; \left(\mu\left(a - \frac{X_t}{N}\right)^2 + b\right)X_t,$$
+  </div>
+  <p>where $\beta, a \in (0, 1)$, $b, \mu \gt 0$ are positive parameters satisfying $\beta \lt \mu a^2 + b$ and $\beta(1 - a) \gt b$.</p>
+  <ol type="a">
+    <li>Give an argument why $X_t$ cannot become larger than $N$.</li>
+    <li>Give an argument why this model is a possible realization of the Allee effect.</li>
+    <li>Write down the master equation.</li>
+    <li>For $N \to \infty$, work out the limiting Fokker–Planck equation in the form $u_t = -\partial_x(A(x)u(x,t)) + \frac{1}{2N}\partial_x^2(B(x)u(x,t))$.</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>For (a), plug $X_t = N$ directly into the birth rate and recall that jumps have size $\pm 1$. For (b), inspect the net per-capita growth rate $g(x) = \beta(1-x) - (\mu(a-x)^2 + b)$ at $x = 0$, $x = a$, and $x = 1$ using the two parameter inequalities. For (d), factor out $N$ using $k = N x$ so $f_+(x) = \beta(1-x)x$ and $f_-(x) = (\mu(a-x)^2+b)x$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Upper bound $X_t \le N$.</strong> The process starts in $\{0, \dots, N\}$ and can only jump by $\pm 1$. To exceed $N$, it would first have to reach $X_t = N$ and then make an upward jump $N \to N + 1$. However, at $X_t = N$ the upward jump rate is</p>
+    <div class="math-scroll">
+    $$\beta\left(1 - \frac{N}{N}\right)N = \beta \cdot 0 \cdot N = 0,$$
+    </div>
+    <p>while the downward rate $(\mu(a - 1)^2 + b)N \gt 0$ can only decrease $X_t$. Hence $X_t$ can never cross above $N$.</p>
+
+    <p><strong>(b) Why this captures the Allee effect.</strong> Write $x = X_t/N \in [0, 1]$ and compare the per-capita birth rate $r_+(x) = \beta(1-x)$ with the per-capita death rate $r_-(x) = \mu(a-x)^2 + b$. Their difference is the net per-capita growth rate</p>
+    <div class="math-scroll">
+    $$g(x) = r_+(x) - r_-(x) = \beta(1 - x) - \big(\mu(a - x)^2 + b\big).$$
+    </div>
+    <p>Evaluate $g$ at three points using the given parameter conditions:</p>
+    <ul>
+      <li>At $x = 0$: $g(0) = \beta - (\mu a^2 + b) \lt 0$ (since $\beta \lt \mu a^2 + b$).</li>
+      <li>At $x = a \in (0, 1)$: $g(a) = \beta(1 - a) - b \gt 0$ (since $\beta(1 - a) \gt b$).</li>
+      <li>At $x = 1$: $g(1) = 0 - \big(\mu(a - 1)^2 + b\big) \lt 0$ (since $\mu, b \gt 0$).</li>
+    </ul>
+    <p>Because $g(x)$ is a downward-opening quadratic (leading term $-\mu x^2$ with $\mu \gt 0$), it has at most two roots, and by the Intermediate Value Theorem it changes sign once on $(0, a)$ and once on $(a, 1)$. Thus there exist unique roots $0 \lt x_- \lt a \lt x_+ \lt 1$ such that:</p>
+    <ul>
+      <li>for $0 \lt x \lt x_-$, $g(x) \lt 0$ (deaths exceed births, so a small population tends toward extinction at $x = 0$);</li>
+      <li>for $x_- \lt x \lt x_+$, $g(x) \gt 0$ (births exceed deaths, so above the Allee threshold $x_-$ cooperation lets the population grow toward $x_+$);</li>
+      <li>for $x_+ \lt x \le 1$, $g(x) \lt 0$ (crowding pulls the population back down to $x_+$).</li>
+    </ul>
+    <p>This threshold behavior separating extinction from persistence is precisely a strong Allee effect.</p>
+
+    <p><strong>(c) Master equation.</strong> Let $p_k(t) = P(X_t = k)$ for $k = 0, \dots, N$, with $p_{-1}(t) = p_{N+1}(t) = 0$. Denoting $\lambda_k = \beta(1 - k/N)k$ and $\delta_k = (\mu(a - k/N)^2 + b)k$, we have</p>
+    <div class="math-scroll">
+    $$\begin{aligned}
+    \dot p_k &= -(\lambda_k + \delta_k)p_k + \lambda_{k-1}p_{k-1} + \delta_{k+1}p_{k+1} \\
+    &= -\left[\beta\!\left(1 - \frac{k}{N}\right) + \mu\!\left(a - \frac{k}{N}\right)^2 + b\right]k\,p_k \\
+    &\quad + \beta\!\left(1 - \frac{k-1}{N}\right)(k-1)\,p_{k-1} + \left[\mu\!\left(a - \frac{k+1}{N}\right)^2 + b\right](k+1)\,p_{k+1}.
+    \end{aligned}$$
+    </div>
+    <p>Note that at $k = 0$, $\lambda_0 = \delta_0 = 0$ and $p_{-1} = 0$, leaving $\dot p_0 = \delta_1 p_1$ (extinction is absorbing).</p>
+
+    <p><strong>(d) Limiting Fokker–Planck equation.</strong> Rewrite the jump rates with $x = k/N$ by factoring out $N$:</p>
+    <div class="math-scroll">
+    $$\beta\!\left(1 - \frac{k}{N}\right)k = N \cdot \underbrace{\beta(1-x)x}_{f_+(x)}, \qquad \left(\mu\!\left(a - \frac{k}{N}\right)^2 + b\right)k = N \cdot \underbrace{\big(\mu(a-x)^2 + b\big)x}_{f_-(x)}.$$
+    </div>
+    <p>Therefore the drift and diffusion coefficients are</p>
+    <div class="math-scroll">
+    $$A(x) = f_+(x) - f_-(x) = \Big(\beta(1-x) - \mu(a-x)^2 - b\Big)x, \qquad B(x) = f_+(x) + f_-(x) = \Big(\beta(1-x) + \mu(a-x)^2 + b\Big)x,$$
+    </div>
+    <p>and the Fokker–Planck equation reads</p>
+    <div class="math-scroll">
+    $$u_t(x,t) = -\partial_x\Big[\big(\beta(1-x) - \mu(a-x)^2 - b\big)x\,u(x,t)\Big] + \frac{1}{2N}\,\partial_{xx}\Big[\big(\beta(1-x) + \mu(a-x)^2 + b\big)x\,u(x,t)\Big].$$
+    </div>
+    <p>(Equivalently, pulling the minus sign inside the first derivative gives $\partial_x\big[(-\beta(1-x)x + (\mu(a-x)^2+b)x)u\big]$.)</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s4-3">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s4-3" hidden>Exercise: Sheet 4 Ex. 3 (Stochastic Allee effect, A4 [03.1-03.3]).
+Sub-parts to walk me through one at a time:
+(a) Argue why X_t cannot exceed N (birth rate at X_t = N is 0 and jumps are +/-1).
+(b) Compare per-capita birth beta(1-x) and death mu(a-x)^2 + b at x = 0, a, 1 to prove two roots 0 < x_- < a < x_+ < 1 (Allee threshold x_-).
+(c) Write down the master equation for p_k(t) = P(X_t = k) with p_{-1} = p_{N+1} = 0.
+(d) Factor out N to identify f_+(x), f_-(x), A(x), B(x) and write the Fokker-Planck PDE.</pre>
+</section>
+
+<h2>6. Slow time scales and stationary distributions</h2>
+
+<p>So far we kept the ecological clock $t$ fixed, where each individual event happens at rate $O(1)$. When the drift itself is tiny, of size $O(1/N)$ (as in population genetics where neutral drift competes with weak immigration or mutation), a $1/N$ force barely moves the fraction $x$ over finite ecological time $t$, so we switch to the slow <strong>evolutionary time scale</strong> $T = t/N$.</p>
+
+<p>Write the density in evolutionary time as $\tilde u(x, T) = u(x, N T)$, so that $u(x, t) = \tilde u(x, t/N)$. By the chain rule, $\partial_t u(x,t) = \frac{1}{N}\partial_T \tilde u(x, T)$. Plugging this into the Fokker–Planck PDE and multiplying both sides by $N$ yields</p>
+
+<div class="math-scroll">
+$$\partial_T \tilde u(x, T) = -\partial_x\Big(N A(x)\,\tilde u(x, T)\Big) + \frac{1}{2}\,\partial_{xx}\Big(B(x)\,\tilde u(x, T)\Big).$$
+</div>
+
+<p>Multiplying by $N$ rescales any $O(1/N)$ drift $A(x)$ up to $O(1)$ while cancelling the $1/N$ factor in front of the diffusion term, so both drift and diffusion survive together as $N \to \infty$. Instead of collapsing to a sharp spike, the limiting density remains spread across $(0, 1)$ and settles into a smooth stationary shape.</p>
+
+<p>To find a <strong>stationary (invariant) distribution</strong> $u^*(x)$ of any Fokker–Planck equation, set the time derivative to zero. In ecological time $u_t = -\partial_x(Au) + \frac{1}{2N}\partial_{xx}(Bu) = 0$, factor out one outer spatial derivative:</p>
+
+<div class="math-scroll">
+$$\partial_x\left(A(x)\,u^*(x) - \frac{1}{2N}\,\partial_x\big(B(x)\,u^*(x)\big)\right) = 0.$$
+</div>
+
+<p>The quantity inside the parentheses is the <strong>probability flux</strong> $J(x) = A(x)u^*(x) - \frac{1}{2N}\partial_x(B(x)u^*(x))$, measuring the net flow of probability mass past point $x$ per unit time. Integrating once tells us $J(x) = \text{const}$ everywhere. Because no probability can leak across the boundaries of $[0, 1]$ (zero-flux boundaries), that constant must be $0$, leaving a first-order ODE:</p>
+
+<div class="math-scroll">
+$$\frac{1}{2N}\,\partial_x\big(B(x)\,u^*(x)\big) = A(x)\,u^*(x).$$
+</div>
+
+<p>Rather than expanding $\partial_x(Bu^*)$ with the product rule, treat the whole product $w(x) = B(x)u^*(x)$ as the unknown function. Assuming $B(x) \gt 0$ on $(0, 1)$, rewrite $u^*(x) = w(x)/B(x)$ and separate variables:</p>
+
+<div class="math-scroll">
+$$\frac{w'(x)}{w(x)} = 2N\,\frac{A(x)}{B(x)} \quad\Longrightarrow\quad w(x) = C\exp\!\left(2N\int \frac{A(x)}{B(x)}\,dx\right) \quad\Longrightarrow\quad u^*(x) = \frac{C}{B(x)}\exp\!\left(2N\int \frac{A(x)}{B(x)}\,dx\right),$$
+</div>
+
+<p>where the normalization constant $C \gt 0$ is fixed by $\int_0^1 u^*(x)\,dx = 1$. If you are already working in evolutionary time $T = t/N$ with $\partial_T \tilde u = -\partial_x(\tilde A \tilde u) + \frac{1}{2}\partial_{xx}(\tilde B \tilde u)$, the exact same calculation drops the factor $N$ and gives $u^*(x) = \frac{C}{\tilde B(x)}\exp\big(2\int \frac{\tilde A(x)}{\tilde B(x)}\,dx\big)$.</p>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: why does the stationary density $u^*(x) = \frac{C}{B(x)}\exp\!\big(2N\int \frac{A(x)}{B(x)}\,dx\big)$ have a factor $\frac{1}{B(x)}$ sitting in front of the exponential?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="correct" data-feedback="Right. The zero-flux ODE is $\frac{1}{2N}(Bu^*)' = \frac{A}{B}(Bu^*)$, so the exponential solves for $w = Bu^*$, and dividing by $B(x)$ recovers $u^*$.">Because the first-order ODE solves for the product $w = B u^*$, so we must divide by $B(x)$ at the end</button>
+    <button type="button" data-answer="wrong" data-feedback="Not just normalization: $C$ handles normalization, while $1/B(x)$ depends on $x$ and changes the shape of $u^*$ (it comes from solving $(Bu^*)' = 2N\frac{A}{B}(Bu^*)$ and dividing by $B(x)$).">Only as a normalization constant to make the integral equal $1$</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<p>The next exercise brings all of these steps together in a classic population-genetics model: a Moran population with external invaders, where evolutionary time scaling and the zero-flux condition yield an exact Beta distribution.</p>
+
+<section class="exercise" id="ex-s3-3">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 3 · Exercise 3 · A4 [03.1–03.3]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">Moran model with invasion &amp; stationary Beta distribution</h3>
+  <p class="ex-cue">Work through all five parts on paper (8–10 min); watch the neutral $q x(1-x)$ terms cancel out of the drift in (c) and keep track of the factor of $2$ in (d)–(e).</p>
+  <p>Consider the Moran model (type $A$ and type $B$ individuals, death rate $\mu$ and population size $N$). If an individual dies, with probability $q$ it is replaced by the faithful offspring of a randomly chosen individual, with probability $q_A$ by an invader of type $A$, and with probability $q_B$ by an invader of type $B$ ($q + q_A + q_B = 1$).</p>
+  <ol type="a">
+    <li>Get the transition rates $X_t \to X_t \pm 1$.</li>
+    <li>Draw the transition graph and obtain the master equation.</li>
+    <li>Find the diffusion approximation.</li>
+    <li>Choose the scaling $q = 1 - (N_a + N_b)/N$, $q_A = N_a/N$, and $q_B = N_b/N$ (for given positive constants $N_a, N_b \gt 0$). Choose the evolutionary time $T = t/N$. First transform the time of the Fokker–Planck equation of (c), and then (replacing $q, q_A, q_B$ by the given expressions) determine the equation for $N \to \infty$.</li>
+    <li>Find the invariant distribution (stationary solution) of the Fokker–Planck equation determined in (d).</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Let $X_t \in \{0,\dots,N\}$ count type-$A$ individuals. To step $k \to k+1$, a type-$B$ individual must die (rate $\mu(N-k)$) and be replaced by type $A$ (either via faithful copy with probability $q\cdot k/N$, or via a type-$A$ invader with probability $q_A$). In (c), notice that the $q x(1-x)$ term cancels out of $A = f_+ - f_-$ and doubles in $B = f_+ + f_-$. In (e), set the flux to zero, cancel $\mu$, and solve for $w(x) = x(1-x)u^*(x)$ by partial fractions.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Transition rates.</strong> Let $X_t \in \{0, 1, \dots, N\}$ be the number of type-$A$ individuals (leaving $N - X_t$ of type $B$). Using the standard Moran convention (the randomly chosen parent is drawn uniformly from all $N$ individuals):</p>
+    <ul>
+      <li><strong>Upward jump ($k \to k+1$):</strong> one of the $N - k$ type-$B$ individuals dies (rate $\mu(N - k)$) and is replaced by type $A$, either by copying one of the $k$ type-$A$ individuals (probability $q \cdot \frac{k}{N}$) or by an $A$-invader (probability $q_A$). Total rate:
+      <div class="math-scroll">$$r_+(k) = \mu(N - k)\!\left(q\frac{k}{N} + q_A\right).$$</div></li>
+      <li><strong>Downward jump ($k \to k-1$):</strong> one of the $k$ type-$A$ individuals dies (rate $\mu k$) and is replaced by type $B$, either by copying one of the $N - k$ type-$B$ individuals (probability $q \cdot \frac{N-k}{N}$) or by a $B$-invader (probability $q_B$). Total rate:
+      <div class="math-scroll">$$r_-(k) = \mu k\!\left(q\frac{N - k}{N} + q_B\right).$$</div></li>
+    </ul>
+
+    <p><strong>(b) Transition graph and master equation.</strong> The states form a birth–death chain from $0$ to $N$ with right arrows labeled $r_+(k)$ and left arrows labeled $r_-(k)$:</p>
+    <svg viewBox="0 0 360 88" width="100%" role="img" aria-label="Transition graph from state 0 to 1, ellipsis, k to k+1, ellipsis, to N with upward rates r+(0), r+(k), r+(N-1) on top arrows and downward rates r-(1), r-(k+1), r-(N) on bottom arrows." style="display:block;max-width:360px;margin:0.6em auto 0.9em;color:var(--ink)">
+      <defs>
+        <marker id="moran-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M1,1 L7,4 L1,7 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.2">
+        <circle cx="20" cy="44" r="13"/>
+        <circle cx="87" cy="44" r="13"/>
+        <circle cx="147" cy="44" r="13"/>
+        <circle cx="228" cy="44" r="14"/>
+        <circle cx="339" cy="44" r="13"/>
+        <!-- Top forward arrows: 0 -> 1, k -> k+1, ... -> N -->
+        <path d="M 32.5 36.5 Q 53.5 22 74.5 36.5" marker-end="url(#moran-arr)"/>
+        <path d="M 159.5 36.5 Q 187 21 214.5 36" marker-end="url(#moran-arr)"/>
+        <path d="M 274 36.5 Q 300 21 326.5 36.5" marker-end="url(#moran-arr)"/>
+        <!-- Bottom backward arrows: 1 -> 0, k+1 -> k, N -> ... -->
+        <path d="M 74.5 51.5 Q 53.5 66 32.5 51.5" marker-end="url(#moran-arr)"/>
+        <path d="M 214.5 52 Q 187 67 159.5 51.5" marker-end="url(#moran-arr)"/>
+        <path d="M 326.5 51.5 Q 300 67 274 51.5" marker-end="url(#moran-arr)"/>
+      </g>
+      <g fill="currentColor" font-size="10.5" text-anchor="middle">
+        <text x="20" y="48">0</text>
+        <text x="87" y="48">1</text>
+        <text x="117" y="48" font-size="14" opacity="0.72">…</text>
+        <text x="147" y="48">k</text>
+        <text x="228" y="47.5" font-size="10">k+1</text>
+        <text x="258" y="48" font-size="14" opacity="0.72">…</text>
+        <text x="339" y="48">N</text>
+        <text x="53.5" y="19" font-size="10" opacity="0.82">r₊(0)</text>
+        <text x="53.5" y="78" font-size="10" opacity="0.82">r₋(1)</text>
+        <text x="187" y="19" font-size="10" opacity="0.82">r₊(k)</text>
+        <text x="187" y="78" font-size="10" opacity="0.82">r₋(k+1)</text>
+        <text x="300" y="19" font-size="10" opacity="0.82">r₊(N−1)</text>
+        <text x="300" y="78" font-size="10" opacity="0.82">r₋(N)</text>
+      </g>
+    </svg>
+    <p>Setting $p_k(t) = P(X_t = k)$ for $k = 0, \dots, N$ with $p_{-1} = p_{N+1} = 0$, the master equation is</p>
+    <div class="math-scroll">
+    $$\dot p_k = -\big(r_+(k) + r_-(k)\big)p_k + r_+(k-1)p_{k-1} + r_-(k+1)p_{k+1}.$$
+    </div>
+    <p>(Notice that unlike the neutral Moran model without invasion, here $r_+(0) = \mu N q_A \gt 0$ and $r_-(N) = \mu N q_B \gt 0$, so neither $0$ nor $N$ is absorbing: invaders keep pushing the population back into the interior!)</p>
+
+    <p><strong>(c) Diffusion approximation.</strong> Write $x = k/N \in [0,1]$ and factor $N$ out of both transition rates:</p>
+    <div class="math-scroll">
+    $$r_+(k) = N\cdot\underbrace{\mu(1-x)(q x + q_A)}_{f_+(x)}, \qquad r_-(k) = N\cdot\underbrace{\mu x\big(q(1-x) + q_B\big)}_{f_-(x)}.$$
+    </div>
+    <p>Compute the drift $A(x) = f_+(x) - f_-(x)$ and diffusion $B(x) = f_+(x) + f_-(x)$. Watch the neutral reproduction terms $\mu q x(1-x)$ cancel cleanly in $A(x)$ and double in $B(x)$:</p>
+    <div class="math-scroll">
+    $$\begin{aligned}
+    A(x) &= \mu\big[q x(1-x) + q_A(1-x) - q x(1-x) - q_B x\big] = \mu\big(q_A(1-x) - q_B x\big), \\
+    B(x) &= \mu\big[2q x(1-x) + q_A(1-x) + q_B x\big].
+    \end{aligned}$$
+    </div>
+    <p>Substituting $A(x)$ and $B(x)$ into $u_t = -\partial_x(Au) + \frac{1}{2N}\partial_{xx}(Bu)$ gives the Fokker–Planck PDE:</p>
+    <div class="math-scroll">
+    $$u_t(x,t) = -\partial_x\Big(\mu\big(q_A(1-x) - q_B x\big)u(x,t)\Big) + \frac{1}{2N}\partial_{xx}\Big(\mu\big(2q x(1-x) + q_A(1-x) + q_B x\big)u(x,t)\Big).$$
+    </div>
+
+    <p><strong>(d) Evolutionary time scaling $T = t/N$ and $N \to \infty$.</strong> Define $\tilde u(x, T) = u(x, NT)$, so $u(x,t) = \tilde u(x, t/N)$ and $\partial_t u = \frac{1}{N}\partial_T \tilde u$. Substituting this into part (c) and multiplying both sides by $N$ yields</p>
+    <div class="math-scroll">
+    $$\partial_T \tilde u = -\partial_x\Big(N\mu\big(q_A(1-x) - q_B x\big)\tilde u\Big) + \frac{1}{2}\partial_{xx}\Big(\mu\big(2q x(1-x) + q_A(1-x) + q_B x\big)\tilde u\Big).$$
+    </div>
+    <p>Now insert $q = 1 - (N_a + N_b)/N$, $q_A = N_a/N$, and $q_B = N_b/N$:</p>
+    <div class="math-scroll">
+    $$\partial_T \tilde u = -\partial_x\Big(\mu\big(N_a(1-x) - N_b x\big)\tilde u\Big) + \frac{1}{2}\partial_{xx}\!\left(\mu\!\left[2\!\left(1 - \frac{N_a+N_b}{N}\right)x(1-x) + \frac{N_a}{N}(1-x) + \frac{N_b}{N}x\right]\tilde u\right).$$
+    </div>
+    <p>Send $N \to \infty$: every $O(1/N)$ term inside the diffusion bracket vanishes, leaving $\frac{1}{2}\cdot 2\mu x(1-x) = \mu x(1-x)$. The limiting Fokker–Planck equation on evolutionary time $T$ is</p>
+    <div class="math-scroll">
+    $$\partial_T \tilde u(x, T) = -\partial_x\Big(\mu\big(N_a(1-x) - N_b x\big)\tilde u\Big) + \partial_{xx}\Big(\mu x(1-x)\tilde u\Big).$$
+    </div>
+
+    <p><strong>(e) Invariant (stationary) distribution.</strong> Set $\partial_T \tilde u = 0$ and pull out one $\partial_x$:</p>
+    <div class="math-scroll">
+    $$\partial_x\Big[-\mu\big(N_a(1-x) - N_b x\big)u^*(x) + \partial_x\big(\mu x(1-x)u^*(x)\big)\Big] = 0.$$
+    </div>
+    <p>With zero probability flux across the boundaries $x = 0$ and $x = 1$, the expression in brackets equals $0$. Divide both sides by $\mu \gt 0$:</p>
+    <div class="math-scroll">
+    $$\partial_x\big(x(1-x)u^*(x)\big) = \big(N_a(1-x) - N_b x\big)u^*(x).$$
+    </div>
+    <p>Let $w(x) = x(1-x)u^*(x)$ on $(0, 1)$, so $u^*(x) = \frac{w(x)}{x(1-x)}$. Then $w$ satisfies the separable ODE</p>
+    <div class="math-scroll">
+    $$w'(x) = \frac{N_a(1-x) - N_b x}{x(1-x)}\,w(x) = \left(\frac{N_a}{x} - \frac{N_b}{1-x}\right)w(x).$$
+    </div>
+    <p>Divide by $w(x)$ and integrate with respect to $x$ (watch the sign on $-\frac{N_b}{1-x}$: its antiderivative is $+N_b \ln(1-x)$ because $\frac{d}{dx}\ln(1-x) = -\frac{1}{1-x}$!):</p>
+    <div class="math-scroll">
+    $$\ln w(x) = N_a \ln x + N_b \ln(1 - x) + c \quad\Longrightarrow\quad w(x) = C\,x^{N_a}(1 - x)^{N_b}.$$
+    </div>
+    <p>Finally divide by $x(1-x)$ to recover $u^*(x)$:</p>
+    <div class="math-scroll">
+    $$u^*(x) = \frac{w(x)}{x(1-x)} = C\,x^{N_a - 1}(1 - x)^{N_b - 1}, \qquad x \in (0, 1).$$
+    </div>
+    <p>Since $N_a, N_b \gt 0$, both exponents exceed $-1$, so the integral $\int_0^1 x^{N_a-1}(1-x)^{N_b-1}\,dx = \mathrm{B}(N_a, N_b) = \frac{\Gamma(N_a)\Gamma(N_b)}{\Gamma(N_a+N_b)}$ converges. Normalizing gives the exact <strong>Beta distribution</strong> $\mathrm{Beta}(N_a, N_b)$:</p>
+    <div class="math-scroll">
+    $$u^*(x) = \frac{1}{\mathrm{B}(N_a, N_b)}\,x^{N_a - 1}(1 - x)^{N_b - 1} = \frac{\Gamma(N_a + N_b)}{\Gamma(N_a)\Gamma(N_b)}\,x^{N_a - 1}(1 - x)^{N_b - 1}.$$
+    </div>
+    <p>Look at the biology behind the formula: the death rate $\mu$ cancels out completely (changing clock speed does not change equilibrium). When $N_a, N_b \gt 1$, invasion is strong enough to hold the population in the interior, where the Beta density has its mode (peak) at $\frac{N_a - 1}{N_a + N_b - 2}$ and mean $\frac{N_a}{N_a + N_b}$; when $N_a, N_b \lt 1$, invasion is rare and random sampling noise (genetic drift, the diffusion term $\partial_{xx}(\mu x(1-x)\tilde u)$) pushes the population toward fixation (all individuals sharing one type, $x = 0$ or $x = 1$), creating a U-shaped stationary density.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s3-3">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s3-3" hidden>Exercise: Sheet 3 Ex. 3 (Moran model with invasion, A4 [03.1-03.3]).
+Sub-parts to walk me through one at a time:
+(a) Transition rates r_+(k) = mu*(N-k)*(q*k/N + q_A) and r_-(k) = mu*k*(q*(N-k)/N + q_B).
+(b) Birth-death transition graph 0 <-> 1 <-> ... <-> N and master equation with p_{-1} = p_{N+1} = 0.
+(c) Factor out N to find f_+, f_-, drift A(x) = mu*(q_A(1-x) - q_B x), diffusion B(x) = mu*(2q x(1-x) + q_A(1-x) + q_B x), and Fokker-Planck PDE.
+(d) Transform time T = t/N, plug in q = 1-(N_a+N_b)/N, q_A = N_a/N, q_B = N_b/N, and take N -> infinity to get u_T = -d_x(mu(N_a(1-x)-N_b x)u) + d_xx(mu x(1-x) u).
+(e) Solve zero-flux ODE for w = x(1-x)u* to get u*(x) = (1/B(N_a,N_b)) x^(N_a-1) (1-x)^(N_b-1) (Beta(N_a, N_b)).</pre>
+</section>
+
+<h2>7. Looking ahead</h2>
+
+<p>In Section 6 we sped up the clock to $T = t/N$ so that diffusion survived at $N \to \infty$. If instead we stay on ecological time $t$ and send $N \to \infty$, the $\frac{1}{2N}\partial_{xx}(Bu)$ diffusion term vanishes completely, leaving a first-order transport PDE. In Lesson 3.2 we learn how to solve those transport PDEs cleanly by riding along characteristic curves.</p>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="3-1">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="2-2-ibd-dna-estimators.html"><small>Previous</small>← 2.2 IBD &amp; DNA Estimators</a>
+  <a class="next" href="3-2-transport-characteristics.html"><small>Next</small>3.2 Transport PDEs &amp; Characteristics →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 3.1: Diffusion Approximation & Fokker-Planck (A4 [03.1]-[03.4]).
+- Scaled state x = X_t/N in [0,1], step h = 1/N; jump rates X -> X+1 at N f_+(x), X -> X-1 at N f_-(x).
+- Density ansatz p_k(t) ~ h u(kh, t); Taylor expanding f_-(x+h)u(x+h) and f_+(x-h)u(x-h) to O(h^2) gives Fokker-Planck PDE:
+  u_t = -d_x(A(x) u) + (1/(2N)) d_xx(B(x) u), where drift A(x) = f_+(x) - f_-(x) and diffusion B(x) = f_+(x) + f_-(x).
+- Matching SDE (tau-leaping -> Poisson -> Normal -> Euler-Maruyama): dx_t = A(x_t) dt + sqrt(B(x_t)/N) dW_t; noise scales as 1/sqrt(N).
+- On R with rapid decay of u, u_x: d/dt int u dx = 0 (conservation); d/dt x_bar = int x u_t dx = int A(x) u dx (drift hops once, diffusion hops twice to x''=0).
+- Zero-flux stationary distribution: (1/(2N))(B u*)_x = A u* => u*(x) = (C/B(x)) exp(2N int (A/B) dx). Under evolutionary time T = t/N, d_t = (1/N) d_T removes 1/N from diffusion and multiplies A by N.
+- Sheet 4 Ex 1 & 2 (ion channels): f_+ = nu(1-x), f_- = mu*x, A = nu(1-x)-mu*x, B = nu(1-x)+mu*x, mean ODE d/dt x_bar = nu - (nu+mu) x_bar (exact match to discrete E[X_t]/N).
+- Sheet 4 Ex 3 (Allee effect): birth beta(1-x)x, death (mu(a-x)^2+b)x; g(0)<0, g(a)>0, g(1)<0 gives unstable threshold x_- and stable carrying state x_+.
+- Sheet 3 Ex 3 (Moran + invasion): A = mu(q_A(1-x)-q_B x), B = mu(2q x(1-x)+q_A(1-x)+q_B x); scaling q_A=N_a/N, q_B=N_b/N, T=t/N, N->oo gives u_T = -d_x(mu(N_a(1-x)-N_b x)u) + d_xx(mu x(1-x)u) with stationary Beta(N_a, N_b) density.</pre>
+
+</main>
+
+<script>
+(function () {
+  var fig = document.getElementById("fig-zoom");
+  if (!fig) return;
+  var NS = "http://www.w3.org/2000/svg";
+  var barsG = fig.querySelector("[data-bars]");
+  var curveEl = fig.querySelector("[data-curve]");
+  var meanLine = fig.querySelector("[data-mean-line]");
+  var meanDot = fig.querySelector("[data-mean-dot]");
+  var meanLabel = fig.querySelector("[data-mean-label]");
+  var deltaG = fig.querySelector("[data-delta]");
+  var deltaLine = fig.querySelector("[data-delta-line]");
+  var deltaHead = fig.querySelector("[data-delta-head]");
+  var nBtns = fig.querySelectorAll("[data-n]");
+  var tSlider = fig.querySelector("[data-t]");
+  var tOut = fig.querySelector("[data-t-out]");
+  var readout = fig.querySelector("[data-readout]");
+
+  var NU = 0.6, MU = 0.4;
+  var X0 = 44, X1 = 334, Y0 = 184, Y1 = 24, YMAX = 8.5;
+  var mode = "10";
+  var tVal = 1.0;
+
+  function px(x) { return X0 + x * (X1 - X0); }
+  function py(val) {
+    var clamped = Math.max(0, Math.min(YMAX, val));
+    return Y0 - (clamped / YMAX) * (Y0 - Y1);
+  }
+  function logFact(n) {
+    var s = 0;
+    for (var i = 2; i <= n; i++) s += Math.log(i);
+    return s;
+  }
+  var lfCache = [];
+  for (var m = 0; m <= 60; m++) lfCache[m] = logFact(m);
+
+  function binomProb(N, k, p) {
+    if (p <= 0) return k === 0 ? 1 : 0;
+    if (p >= 1) return k === N ? 1 : 0;
+    var lp = lfCache[N] - lfCache[k] - lfCache[N - k] + k * Math.log(p) + (N - k) * Math.log(1 - p);
+    return Math.exp(lp);
+  }
+
+  function render() {
+    var p = (NU / (NU + MU)) * (1 - Math.exp(-(NU + MU) * tVal));
+    tOut.textContent = tVal.toFixed(2);
+
+    var mx = px(p);
+    var labelX = Math.max(56, Math.min(326, mx));
+    meanLine.setAttribute("x1", mx.toFixed(1));
+    meanLine.setAttribute("x2", mx.toFixed(1));
+    meanDot.setAttribute("cx", mx.toFixed(1));
+    meanLabel.setAttribute("x", labelX.toFixed(1));
+
+    while (barsG.firstChild) barsG.removeChild(barsG.firstChild);
+
+    if (mode === "inf") {
+      curveEl.setAttribute("d", "");
+      meanLine.setAttribute("opacity", "0");
+      deltaG.removeAttribute("display");
+      deltaLine.setAttribute("x1", mx.toFixed(1));
+      deltaLine.setAttribute("x2", mx.toFixed(1));
+      deltaHead.setAttribute("points",
+        mx.toFixed(1) + ",26 " + (mx - 5).toFixed(1) + ",36 " + (mx + 5).toFixed(1) + ",36");
+      readout.textContent = "N = ∞ · t = " + tVal.toFixed(2) + " · x̄(t) = " + p.toFixed(2) + " · spread σ = 0 (pure deterministic ODE)";
+      return;
+    }
+
+    deltaG.setAttribute("display", "none");
+    meanLine.setAttribute("opacity", "0.7");
+    var N = parseInt(mode, 10);
+    var h = 1 / N;
+    var sigma = Math.sqrt(p * (1 - p) / N);
+
+    for (var k = 0; k <= N; k++) {
+      var pk = binomProb(N, k, p);
+      var dens = pk * N;
+      if (dens < 0.015) continue;
+      var xLeft = Math.max(0, k * h - h / 2);
+      var xRight = Math.min(1, k * h + h / 2);
+      var rx = px(xLeft);
+      var rw = Math.max(1.2, px(xRight) - rx);
+      var ry = py(dens);
+      var rh = Y0 - ry;
+      var rect = document.createElementNS(NS, "rect");
+      rect.setAttribute("x", rx.toFixed(1));
+      rect.setAttribute("y", ry.toFixed(1));
+      rect.setAttribute("width", rw.toFixed(1));
+      rect.setAttribute("height", rh.toFixed(1));
+      rect.setAttribute("fill", "currentColor");
+      rect.setAttribute("fill-opacity", N === 10 ? "0.14" : "0.18");
+      rect.setAttribute("stroke", "currentColor");
+      rect.setAttribute("stroke-width", N === 10 ? "1.1" : "0.65");
+      rect.setAttribute("stroke-opacity", N === 10 ? "0.75" : "0.55");
+      barsG.appendChild(rect);
+    }
+
+    var pts = [];
+    var steps = 120;
+    var norm = 1 / (Math.sqrt(2 * Math.PI) * sigma);
+    for (var i = 0; i <= steps; i++) {
+      var xv = i / steps;
+      var z = (xv - p) / sigma;
+      var d = norm * Math.exp(-0.5 * z * z);
+      pts.push((i === 0 ? "M " : "L ") + px(xv).toFixed(1) + " " + py(d).toFixed(1));
+    }
+    curveEl.setAttribute("d", pts.join(" "));
+    curveEl.setAttribute("stroke-dasharray", N === 10 ? "4 3" : "none");
+    curveEl.setAttribute("opacity", N === 10 ? "0.6" : "0.95");
+
+    readout.textContent = "N = " + N + " · t = " + tVal.toFixed(2) + " · x̄(t) = " + p.toFixed(2) + " · spread σ = " + sigma.toFixed(3);
+  }
+
+  for (var b = 0; b < nBtns.length; b++) {
+    nBtns[b].addEventListener("click", function (ev) {
+      mode = ev.currentTarget.getAttribute("data-n");
+      for (var j = 0; j < nBtns.length; j++) {
+        nBtns[j].setAttribute("aria-pressed", nBtns[j].getAttribute("data-n") === mode ? "true" : "false");
+      }
+      render();
+    });
+  }
+  tSlider.addEventListener("input", function () {
+    tVal = parseFloat(tSlider.value);
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

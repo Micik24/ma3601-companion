@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5.2 Nullclines, Bendixson–Dulac &amp; Dimension Reduction · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 5.2: nullclines, positive invariance and trapping boxes, Bendixson–Dulac negative criterion, Poincaré–Bendixson theorem, asymptotically autonomous reduction, and Sheet 6 Ex. 2, Sheet 7 Ex. 1–2.">
+<meta name="theme-color" content="#ffffff">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+<header class="lesson-header">
+  <p class="kicker">Chapter 5 · Lesson 2 of 3</p>
+  <h1>Nullclines, Bendixson–Dulac &amp; Dimension Reduction</h1>
+  <p class="lead">Linearization tells you what happens right next to an equilibrium, not where a trajectory goes from across the room. To pin down global long-term behavior in the plane, we combine nullclines, trapping boxes, Bendixson–Dulac, Poincaré–Bendixson, and exponential dimension reduction.</p>
+</header>
+
+<h2>1. Nullclines and directional quadrants</h2>
+
+<p>For a two-dimensional autonomous system $\dot x = F_1(x, y)$, $\dot y = F_2(x, y)$, computing the Jacobian gives a sharp local picture around each stationary point, yet says nothing about trajectories starting far away. You might wonder whether an orbit starting in the middle of the first quadrant converges to an equilibrium, spirals endlessly around a closed loop, or escapes to infinity.</p>
+
+<p>The fastest way to map out the whole phase plane is to draw its <strong>nullclines</strong>. The <strong>$x$-nullcline</strong> is the curve (or set of curves) where $\dot x = F_1(x, y) = 0$. Along that curve, the horizontal velocity vanishes, so every vector of the flow points purely vertically (straight up where $\dot y \gt 0$, straight down where $\dot y \lt 0$). Likewise, the <strong>$y$-nullcline</strong> is the set where $\dot y = F_2(x, y) = 0$, along which every vector points purely horizontally.</p>
+
+<p>Those definitions immediately give us both the equilibria and the flow geometry. Stationary points sit exactly where an $x$-nullcline intersects a $y$-nullcline, because both $\dot x = 0$ and $\dot y = 0$ vanish there. Elsewhere, continuity of $F_1$ and $F_2$ prevents either velocity from changing sign without crossing its own nullcline, so the nullclines partition the phase plane into open regions of constant sign pair $(\mathrm{sgn}\,\dot x,\; \mathrm{sgn}\,\dot y)$—each region pointing in one compass direction: northeast $(+,+)$, northwest $(-,+)$, southwest $(-,-)$, or southeast $(+,-)$.</p>
+
+<p>See how quickly this works on an SIR epidemic with births and natural deaths (demography). In a population of constant total size $N$, everyone dies at per-capita rate $\mu \gt 0$ and new susceptibles are born at total rate $\mu N$, while infection runs at rate $\beta S I$ and recovery at rate $\alpha I$:</p>
+
+<div class="math-scroll">
+$$S' = -\beta S I + \mu N - \mu S, \qquad I' = \beta S I - (\alpha + \mu) I, \qquad R' = \alpha I - \mu R.$$
+</div>
+
+<p>Because $R$ never appears in the first two equations, the $(S, I)$ plane evolves on its own. Setting $I' = I\big(\beta S - (\alpha + \mu)\big) = 0$ yields two straight lines for the $I$-nullcline: the horizontal axis $I = 0$ and the vertical threshold line $S = \frac{\alpha + \mu}{\beta}$. Setting $S' = 0$ gives the $S$-nullcline</p>
+
+<div class="math-scroll">
+$$-\beta S I + \mu(N - S) = 0 \quad\Longleftrightarrow\quad I = \frac{\mu(N - S)}{\beta S} \quad (S \gt 0),$$
+</div>
+
+<p>a smooth decreasing hyperbola that drops from $+\infty$ as $S \to 0^+$ down to $I = 0$ at $S = N$. Define the basic reproduction number $R_0 = \frac{\beta N}{\alpha + \mu}$—the expected number of secondary infections a single infected individual generates in a fully susceptible population $S = N$ over an average infectious lifetime $1/(\alpha + \mu)$. Then the vertical $I$-nullcline sits at $S = N / R_0$. When $R_0 \lt 1$, that vertical line lies to the right of $S = N$, outside the feasible triangle $S + I \le N$, leaving only the disease-free equilibrium $E_0 = (N, 0)$. When $R_0 \gt 1$, the vertical line slides left into $(0, N)$ and intersects the hyperbola inside the triangle at a positive endemic equilibrium $E^* = (S^*, I^*)$.</p>
+
+<figure class="ink-figure" id="fig-sir-phase">
+  <svg viewBox="0 0 360 236" width="100%" role="img" aria-label="Interactive SIR phase plane inside the invariant triangle S + I less than or equal to N, with dashed nullclines, quadrant flow arrows, equilibria, and trajectories.">
+    <defs>
+      <marker id="sir-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M1,1.2 L7,4 L1,6.8 Z" fill="currentColor"/>
+      </marker>
+      <marker id="sir-arr-sig" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M1,1.2 L7,4 L1,6.8 Z" fill="var(--signal)"/>
+      </marker>
+    </defs>
+    <!-- Axes and invariant triangle -->
+    <g fill="none" stroke="currentColor">
+      <!-- Plot box: x in [44, 304] (len 260 => S in [0, 1.05]), y in [202, 22] (len 180 => I in [0, 1.05]) -->
+      <line x1="44" y1="202" x2="318" y2="202" stroke-width="1.2"/>
+      <line x1="44" y1="202" x2="44" y2="18" stroke-width="1.2"/>
+      <!-- Triangle hypotenuse S + I = N (S=N at x=284, I=N at y=34) -->
+      <polygon points="44,202 284,202 44,34" fill="currentColor" fill-opacity="0.035" stroke="none"/>
+      <line x1="44" y1="34" x2="284" y2="202" stroke-width="1.15" opacity="0.65"/>
+    </g>
+    <!-- Axis ticks & labels -->
+    <g fill="currentColor" font-size="11.5">
+      <text x="326" y="206">S</text>
+      <text x="39" y="13" text-anchor="middle">I</text>
+      <text x="284" y="218" text-anchor="middle">N</text>
+      <text x="34" y="38" text-anchor="end">N</text>
+      <text x="36" y="215" text-anchor="end" opacity="0.65">0</text>
+      <text x="195" y="108" font-size="10.5" opacity="0.6" transform="rotate(35 195 108)">S + I = N</text>
+    </g>
+    <!-- Dynamic SVG layers populated by script -->
+    <g data-nullclines></g>
+    <g data-arrows></g>
+    <g data-orbits></g>
+    <g data-custom></g>
+    <g data-equilibria></g>
+    <!-- Clickable triangle overlay -->
+    <polygon data-hit points="44,202 284,202 44,34" fill="transparent" style="cursor: crosshair"/>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Reproduction number regime">
+    <button type="button" data-r0="low" aria-pressed="false">R₀ = 0.6 (&lt; 1)</button>
+    <button type="button" data-r0="high" aria-pressed="true">R₀ = 2.5 (&gt; 1)</button>
+  </div>
+  <p class="ink-readout" data-readout></p>
+  <figcaption>The SIR phase plane inside the invariant triangle $S + I \le N$ (with $\alpha = 0.45$, $\mu = 0.35$). Dashed curves are the $S$-nullcline ($S' = 0$) and vertical $I$-nullcline ($I' = 0$); short arrows mark the quadrant flow directions, a filled dot marks a stable equilibrium, and a hollow ring marks a saddle. Tap anywhere inside the triangle to launch a trajectory from that point.</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: suppose a trajectory in the $(S, I)$ plane hits the dashed $S$-nullcline (where $S' = 0$) at a point where $I' \gt 0$. What does the trajectory do at that instant?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="A nullcline is not an equilibrium unless both derivatives vanish. Here I' > 0, so the point keeps moving upward and leaves the S-nullcline.">It stops there as an equilibrium</button>
+    <button type="button" data-answer="wrong" data-feedback="A curve is only invariant if the vector field is tangent to it. Here the vector points straight up (S' = 0, I' > 0), cutting across the slanted S-nullcline.">It slides along the $S$-nullcline</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Because S' = 0 and I' > 0, the tangent vector points straight upward, so the trajectory crosses the S-nullcline vertically into the next quadrant.">It crosses vertically upward</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<h2>2. Positive invariance and trapping boxes</h2>
+
+<p>Biological state variables like population densities and nutrient concentrations cannot become negative, and they cannot blow up to infinity in a finite world. Before quoting any global theorem, we therefore verify two geometric guardrails directly from the ODEs: <strong>positive invariance</strong> of the cone $\mathbb{R}_+^2 = \{(x, y) : x \ge 0,\; y \ge 0\}$, and <strong>boundedness</strong> of every forward trajectory.</p>
+
+<p>To check that trajectories starting in $\mathbb{R}_+^2$ stay in $\mathbb{R}_+^2$ for all $t \ge 0$, inspect the boundary axes one piece at a time. Along the vertical axis $x = 0$ (with $y \ge 0$), we need $\dot x \ge 0$ so no arrow pokes into $x \lt 0$. Along the horizontal axis $y = 0$ (with $x \ge 0$), we need $\dot y \ge 0$. Two distinct boundary behaviors both guarantee invariance: either the vector field points strictly inward—as on $S = 0$, where $S' = \mu N \gt 0$ pushes orbits straight into $S \gt 0$—or it runs tangent to the axis, as on $I = 0$, where $I' = 0$ turns the $S$-axis into an invariant line that interior trajectories can never cross by uniqueness.</p>
+
+<p>To prove boundedness, we build a compact <strong>trapping region</strong> $K \subset \mathbb{R}_+^2$ whose boundary arrows all point inward or tangentially. Two shapes show up again and again:</p>
+
+<ul>
+  <li><strong>A rectangular trapping box $[0, M]^2$.</strong> On the right edge $x = M$, check that $\dot x \le 0$. On the top edge $y = M$, check that $\dot y \le 0$. Pause on which edge goes with which derivative: it is surprisingly easy to flip them when rushing. At the right wall $x = M$, escaping means $x$ growing past $M$, so keeping the orbit inside requires $\dot x \le 0$. At the ceiling $y = M$, keeping it inside requires $\dot y \le 0$.</li>
+  <li><strong>A triangular simplex $x + y \le M$.</strong> Add the two equations to compute $(x + y)'$. Along the slanted roof $x + y = M$, the outward normal points in direction $(1, 1)$, so inward flow is simply the condition $(x + y)' \le 0$. For the SIR system above, $(S + I)' = \mu N - \mu(S + I) - \alpha I$. Along $S + I = N$ we get $(S + I)' = -\alpha I \le 0$, so the triangle $T = \{S \ge 0,\; I \ge 0,\; S + I \le N\}$ traps every orbit that starts inside it. Even better, for any initial state with $S(0) + I(0) \gt N$, dropping the non-positive term $-\alpha I$ gives $(S + I)' \le \mu(N - (S + I))$, so $S(t) + I(t) \le N + (S(0) + I(0) - N)e^{-\mu t}$, which stays bounded for all $t \ge 0$.</li>
+</ul>
+
+<h2>3. Ruling out loops: the Bendixson–Dulac criterion</h2>
+
+<p>Once a trajectory is trapped inside a bounded planar region, it still might circle forever around a periodic orbit instead of settling down to an equilibrium. The <strong>Bendixson–Dulac negative criterion</strong> is our main tool for proving that no closed loop can exist.</p>
+
+<div class="key-idea">
+  <p><strong>Bendixson–Dulac negative criterion (A4 box [06.3]):</strong> Let $D \subset \mathbb{R}^2$ be a <strong>simply connected</strong> open domain (a connected region with no holes). Suppose there is a $C^1$ scalar function $g : D \to \mathbb{R}$ such that the weighted divergence</p>
+  <div class="math-scroll">
+  $$\nabla \cdot (g F) = \frac{\partial}{\partial x}\big(g(x, y)\,F_1(x, y)\big) + \frac{\partial}{\partial y}\big(g(x, y)\,F_2(x, y)\big)$$
+  </div>
+  <p>keeps a strict constant sign throughout $D$ (either $\lt 0$ everywhere on $D$, or $\gt 0$ everywhere on $D$; vanishing only on isolated points or curves of area zero is also allowed). Then $\dot x = F_1(x, y)$, $\dot y = F_2(x, y)$ has <strong>no periodic orbits</strong>, and no homoclinic orbits or heteroclinic cycles, lying entirely inside $D$.</p>
+</div>
+
+<p>The proof is four lines of multivariable calculus and explains both the divergence formula and the "no holes" hypothesis in one stroke. Suppose for contradiction that a closed orbit $\Gamma \subset D$ existed. Because $D$ is simply connected, the entire region $\widehat\Omega$ enclosed inside $\Gamma$ also sits inside $D$, where $g F$ is smooth. Along $\Gamma$, the vector field $F$ is tangent to the curve, so the scaled vector field $g F$ is tangent to $\Gamma$ too (multiplying a vector by a scalar $g(x,y)$ only changes its length or reverses it, never turning it across the curve). Let $\vec n$ be the unit outward normal to $\Gamma$. Tangency means $(g F)\cdot \vec n = 0$ at every point on $\Gamma$, so the net flux across the loop is zero. Yet the 2D divergence theorem (the flux form of Green's theorem) equates that boundary flux to the area integral of the divergence over the interior $\widehat\Omega$:</p>
+
+<div class="math-scroll">
+$$0 = \oint_{\Gamma} \big(g F\big) \cdot \vec n \, ds = \iint_{\widehat\Omega} \nabla \cdot (g F) \, dx\,dy \lt 0.$$
+</div>
+
+<p>A number cannot simultaneously equal $0$ and be strictly negative. That contradiction rules out $\Gamma$ immediately, and the exact same calculation rules out a closed loop made of trajectories connecting equilibria (a <strong>homoclinic orbit</strong> leaving and returning to the same equilibrium, or a <strong>heteroclinic cycle</strong> chaining several equilibria into a closed ring), since $(gF)\cdot \vec n = 0$ still holds piecewise along every orbit segment.</p>
+
+<figure class="ink-figure" id="fig-dulac-flux">
+  <svg viewBox="0 0 360 190" width="100%" role="img" aria-label="A closed orbit Gamma enclosing a region Omega-hat. Tangent vectors gF run along Gamma perpendicular to the outward normal n, while inside Omega-hat inward divergence arrows show area shrinking everywhere, producing a contradiction between zero boundary flux and negative interior divergence.">
+    <defs>
+      <marker id="du-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M1,1.2 L7,4 L1,6.8 Z" fill="currentColor"/>
+      </marker>
+      <marker id="du-arr-sig" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M1,1.2 L7,4 L1,6.8 Z" fill="var(--signal)"/>
+      </marker>
+    </defs>
+    <!-- Soft outer simply-connected domain D -->
+    <rect x="14" y="14" width="206" height="162" rx="14" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity="0.35"/>
+    <text x="26" y="32" font-size="11.5" fill="currentColor" opacity="0.6">D</text>
+
+    <!-- Closed loop Gamma enclosing Omega-hat -->
+    <path d="M 118,36 C 166,34 196,62 194,98 C 192,138 156,158 112,154 C 66,150 42,126 46,90 C 50,54 78,38 118,36 Z"
+          fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1.6"/>
+    <text x="196" y="68" font-size="12" font-weight="600" fill="currentColor">Γ</text>
+    <text x="118" y="100" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Ω̂</text>
+
+    <!-- Tangent arrows gF on Gamma -->
+    <g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#du-arr)">
+      <line x1="94" y1="40" x2="128" y2="36"/>
+      <line x1="194" y1="84" x2="193" y2="112"/>
+      <line x1="138" y1="154" x2="106" y2="154"/>
+      <line x1="45" y1="108" x2="48" y2="78"/>
+    </g>
+    <text x="128" y="28" font-size="11" fill="currentColor">gF</text>
+
+    <!-- Outward normal n anchored on Gamma at (172, 50.5) along true unit normal (0.60, -0.80) -->
+    <line x1="172" y1="50.5" x2="184" y2="34.5" stroke="var(--signal)" stroke-width="1.5" marker-end="url(#du-arr-sig)"/>
+    <!-- Right-angle square flush against curve tangent T = (0.80, 0.60) and normal N = (0.60, -0.80) -->
+    <path d="M 175.6,45.7 L 180.4,49.3 L 176.8,54.1" fill="none" stroke="var(--signal)" stroke-width="1" opacity="0.8"/>
+    <text x="190" y="34" font-size="11.5" font-weight="600" fill="var(--signal)">n</text>
+
+    <!-- Inward-contracting sink clusters inside Omega-hat showing div(gF) < 0 -->
+    <g fill="none" stroke="currentColor" stroke-width="1.05" opacity="0.55" marker-end="url(#du-arr)">
+      <!-- left sink around (84, 96) -->
+      <line x1="72" y1="84" x2="80" y2="92"/>
+      <line x1="96" y1="84" x2="88" y2="92"/>
+      <line x1="72" y1="108" x2="80" y2="100"/>
+      <line x1="96" y1="108" x2="88" y2="100"/>
+      <!-- right sink around (154, 96) -->
+      <line x1="142" y1="84" x2="150" y2="92"/>
+      <line x1="166" y1="84" x2="158" y2="92"/>
+      <line x1="142" y1="108" x2="150" y2="100"/>
+      <line x1="166" y1="108" x2="158" y2="100"/>
+      <!-- bottom sink around (118, 130) -->
+      <line x1="108" y1="120" x2="115" y2="127"/>
+      <line x1="128" y1="120" x2="121" y2="127"/>
+      <line x1="108" y1="140" x2="115" y2="133"/>
+      <line x1="128" y1="140" x2="121" y2="133"/>
+    </g>
+
+    <!-- Right-side compact equation contrast -->
+    <g fill="currentColor" font-size="11.5" text-anchor="middle">
+      <text x="290" y="64">∮ (gF)·n ds = 0</text>
+      <text x="290" y="98" font-size="16" font-weight="700" fill="var(--signal)">≠</text>
+      <text x="290" y="130">∬ ∇·(gF) dA &lt; 0</text>
+    </g>
+  </svg>
+  <figcaption>Why Bendixson–Dulac kills closed loops: on any closed orbit $\Gamma$, the flow $gF$ is tangent to the boundary ($\vec n \perp gF$), so zero fluid crosses $\Gamma$. Yet $\nabla\cdot(gF) \lt 0$ everywhere inside $\widehat\Omega$ means area shrinks everywhere inside the loop, contradicting the divergence theorem.</figcaption>
+</figure>
+
+<p>Choosing the Dulac multiplier $g(x, y)$ in practice comes down to a short checklist of four standard candidates matched to the algebra of your right-hand side:</p>
+
+<ul>
+  <li><strong>$g = 1$</strong> (plain divergence $\partial_x F_1 + \partial_y F_2$): try this first whenever the diagonal terms already have a definite constant sign, for instance linear damping $-u$ and $-v$ paired with cross-terms depending only on the other variable.</li>
+  <li><strong>$g = 1/x$ or $g = 1/y$</strong>: try dividing by a variable that factors directly out of its own equation. In the SIR model, $I' = I(\beta S - \alpha - \mu)$ has a factor of $I$ in every term; multiplying by $g = 1/I$ turns $g I'$ into $\beta S - \alpha - \mu$, which has zero derivative with respect to $I$.</li>
+  <li><strong>$g = 1/(xy)$</strong>: try this in Lotka–Volterra or competition models where $x$ factors out of $\dot x$ and $y$ factors out of $\dot y$ at the same time.</li>
+</ul>
+
+<p>Because $1/x$, $1/y$, and $1/(xy)$ blow up on the coordinate axes, you apply Bendixson–Dulac on the open first quadrant $D = (0, \infty)^2$, which is convex and therefore simply connected. To be completely airtight on $\mathbb{R}_+^2$, check briefly that no periodic orbit can touch the axes $x = 0$ or $y = 0$: if the axis is invariant, a loop cannot enter from the interior without violating uniqueness, and if the vector field points strictly inward along the axis, no closed loop can lean against it.</p>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: suppose a system on $\mathbb{R}^2$ has a circular periodic orbit surrounding the origin $(0,0)$. You try $g(x, y) = \frac{1}{x^2 + y^2}$ on the punctured plane $D = \mathbb{R}^2 \setminus \{(0, 0)\}$ and find $\nabla\cdot(gF) \lt 0$ everywhere on $D$. Does this contradict the existence of the circular orbit?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Watch the domain assumption! Because g(x, y) blows up at (0, 0), D has a hole at the origin and is not simply connected. You cannot integrate div(gF) across the hole inside the circle.">Yes, strict negative divergence always kills every orbit in $D$</button>
+    <button type="button" data-answer="correct" data-feedback="Right. The punctured plane is not simply connected: the interior of the circle contains the singularity (0, 0), so the divergence theorem cannot be applied to gF over the disk.">No, because $D$ has a hole at $(0, 0)$ and is not simply connected</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<h2>4. Closing the global picture: Poincaré–Bendixson</h2>
+
+<p>To say precisely where a trajectory goes as $t \to \infty$, we collect all points it keeps revisiting into its <strong>$\omega$-limit set</strong>:</p>
+
+<div class="math-scroll">
+$$\omega(x_0) = \big\{ y \in \mathbb{R}^2 : \text{there is a sequence } t_n \to \infty \text{ with } x(t_n; x_0) \to y \big\}.$$
+</div>
+
+<p>If a trajectory converges to an equilibrium $x^*$, then $\omega(x_0) = \{x^*\}$. If it spirals onto a closed loop $\Gamma$, then $\omega(x_0) = \Gamma$. In three or more dimensions, $\omega$-limit sets can be wild strange attractors; in the plane, trajectories cannot cross each other, so any curve separates inside from outside and locks down the possibilities completely.</p>
+
+<div class="key-idea">
+  <p><strong>Poincaré–Bendixson theorem (A4 box [06.4]):</strong> Let $\dot x = F(x)$ be a smooth ODE in $\mathbb{R}^2$, and suppose a forward trajectory $x(t)$ stays inside a bounded region for all $t \ge 0$ (and there are only finitely many equilibria inside that region). Then its $\omega$-limit set $\omega(x_0)$ is one of only three objects: (1) a single stationary point, (2) a periodic orbit, or (3) a homoclinic orbit or heteroclinic cycle (a closed chain of orbits connecting stationary points).</p>
+</div>
+
+<p>Pair that with Bendixson–Dulac and you have a three-step machine for proving global convergence in 2D:</p>
+
+<ol>
+  <li><strong>Trap the orbits:</strong> verify positive invariance of $\mathbb{R}_+^2$ and prove every forward trajectory stays bounded (a trapping box or triangle).</li>
+  <li><strong>Kill all loops:</strong> apply the Bendixson–Dulac negative criterion on a simply connected domain to rule out periodic orbits, homoclinic loops, and heteroclinic cycles.</li>
+  <li><strong>Pick the winning equilibrium:</strong> by Poincaré–Bendixson, every bounded orbit must converge to a stationary point. If only one equilibrium exists in the trapping region, every trajectory goes there; if two exist (like a saddle and an interior sink), check which stable manifolds can be reached from interior initial conditions.</li>
+</ol>
+
+<p>Try this three-step machine first on a crisp model of a genetic toggle switch, where two genes repress each other's production.</p>
+
+<section class="exercise" id="ex-s6-2">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 6 · Exercise 2 · A4 [06.3]–[06.4]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
+  <h3 class="ex-title">Genetic toggle switch: no oscillations, guaranteed convergence</h3>
+  <p class="ex-cue">Before opening the solution, compute the plain divergence ($g = 1$), test the four edges of a square $[0, M]^2$, and state the Poincaré–Bendixson conclusion.</p>
+  <p>Consider the following system (as usual: $u, v \ge 0$, $a, b \gt 0$):</p>
+  <div class="math-scroll">
+  $$\dot u = -u + \frac{a}{1 + v^b}, \qquad \dot v = -v + \frac{a}{1 + u^b}.$$
+  </div>
+  <p>We are interested in the properties of the system's stationary states.</p>
+  <ol type="a">
+    <li>Can this system show periodic solutions?</li>
+    <li>Show the boundedness of solutions. What can you deduce for the solutions of this system with part (a)?</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>For (a), check that the coordinate axes point strictly inward so no loop can touch them, then try the simplest Dulac multiplier $g(u, v) = 1$ on the open quadrant $(0, \infty)^2$: notice the fraction in $\dot u$ does not contain $u$ at all! For (b), check the signs of $\dot u$ and $\dot v$ on the four edges of the square $[0, M]^2$ where $M = \max\big(a, u(0), v(0)\big)$, or use the upper bound $\dot u \le -u + a$. Then combine boundedness and part (a) with Poincaré–Bendixson.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Exclusion of periodic solutions.</strong> Let $F_1(u, v) = -u + \frac{a}{1 + v^b}$ and $F_2(u, v) = -v + \frac{a}{1 + u^b}$. First inspect the boundary axes of $\mathbb{R}_+^2$: along $u = 0$ (for any $v \ge 0$), $\dot u = \frac{a}{1 + v^b} \gt 0$; along $v = 0$ (for any $u \ge 0$), $\dot v = \frac{a}{1 + u^b} \gt 0$. Both boundary axes point strictly inward, so $\mathbb{R}_+^2$ is positively invariant and no periodic orbit (nor homoclinic or heteroclinic cycle) can touch either axis. Any closed loop in $\mathbb{R}_+^2$ must therefore lie entirely inside the <strong>open</strong> first quadrant $D = (0, \infty)^2$, which is convex (hence simply connected) and on which $F$ is $C^\infty$ for every $b \gt 0$ (avoiding the partial-derivative singularity of $\partial F_1/\partial v$ at $v = 0$ and $\partial F_2/\partial u$ at $u = 0$ when $0 \lt b \lt 1$). Choose the Dulac multiplier $g(u, v) = 1$ on $D$ and compute the divergence:</p>
+    <div class="math-scroll">
+    $$\frac{\partial F_1}{\partial u} + \frac{\partial F_2}{\partial v} = \frac{\partial}{\partial u}\!\left(-u + \frac{a}{1 + v^b}\right) + \frac{\partial}{\partial v}\!\left(-v + \frac{a}{1 + u^b}\right) = -1 + (-1) = -2 \lt 0.$$
+    </div>
+    <p>Because the divergence is strictly negative everywhere on the open simply connected domain $D = (0, \infty)^2$, the Bendixson–Dulac negative criterion rules out all periodic solutions (as well as homoclinic orbits and heteroclinic cycles) in $\mathbb{R}_+^2$. Hence <strong>no</strong>, this system cannot have periodic solutions.</p>
+    <p><strong>(b) Boundedness and global long-term deduction.</strong> Positive invariance of $\mathbb{R}_+^2$ already follows from the strictly inward axis checks in part (a): $\dot u \gt 0$ on $u = 0$ and $\dot v \gt 0$ on $v = 0$, so every solution starting in $\mathbb{R}_+^2$ stays in $\mathbb{R}_+^2$ for all $t \ge 0$.</p>
+    <p>Next, pick any $M \ge \max\big(a,\; u(0),\; v(0)\big)$ and check the other two edges of the compact box $[0, M]^2$. Since $u, v \ge 0$ and $a, b \gt 0$, we have $\frac{a}{1 + v^b} \le a$ and $\frac{a}{1 + u^b} \le a$. Therefore:</p>
+    <ul>
+      <li>On the right wall $u = M$ (with $0 \le v \le M$): $\dot u = -M + \frac{a}{1 + v^b} \le -M + a \le 0$.</li>
+      <li>On the top wall $v = M$ (with $0 \le u \le M$): $\dot v = -M + \frac{a}{1 + u^b} \le -M + a \le 0$.</li>
+    </ul>
+    <p>Every boundary arrow on $[0, M]^2$ points inward (or tangentially at $(a, 0)$ and $(0, a)$ if $M = a$), so $[0, M]^2$ is a positively invariant trapping box. Hence $0 \le u(t) \le M$ and $0 \le v(t) \le M$ for all $t \ge 0$: every solution is globally bounded. (Even stronger, $\dot u \le -u + a$ integrates via the integrating factor $e^t$ to $u(t) \le a + (u(0) - a)e^{-t}$, and similarly for $v(t)$, so every trajectory eventually enters $[0, a]^2$.)</p>
+    <p>Finally, note that every equilibrium in $\mathbb{R}_+^2$ satisfies $u = \frac{a}{1 + v^b} \le a$ and $v = \frac{a}{1 + u^b} \le a$, so it lies in $[0, a]^2$ and obeys $u = \frac{a}{1 + v^b} \ge \frac{a}{1 + a^b} \gt 0$. Eliminating $v$ shows $u$ is a zero of $h(u) := u - \frac{a}{1 + \left(\frac{a}{1+u^b}\right)^b}$. Because $h$ is real-analytic and non-constant on the open half-line $(0, \infty)$ (staying clear of $u = 0$, where $u^b$ is non-analytic for non-integer $b$), it has only finitely many zeros in the compact subinterval $\left[\frac{a}{1 + a^b}, a\right] \subset (0, \infty)$, so there are only finitely many isolated equilibria in the trapping box. Combining boundedness with part (a) (no periodic orbits, homoclinic loops, or heteroclinic cycles), the <strong>Poincaré–Bendixson theorem</strong> implies that <strong>every solution with $u(0), v(0) \ge 0$ converges to a stationary state as $t \to \infty$</strong>.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s6-2">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s6-2" hidden>Exercise: Sheet 6 Ex. 2 (Toggle switch u' = -u + a/(1+v^b), v' = -v + a/(1+u^b), u,v >= 0, a,b > 0; A4 [06.3]-[06.4]).
+Sub-parts to walk me through one at a time:
+(a) Check u' > 0 on u = 0 and v' > 0 on v = 0 (strictly inward, so no closed loop can touch the axes), then apply Bendixson-Dulac with g = 1 on the open quadrant (0, inf)^2 (where F is C^inf for every b > 0): div(F) = -1 - 1 = -2 < 0 => no periodic orbits (nor homoclinic/heteroclinic cycles).
+(b) Prove boundedness via the trapping box [0, M]^2 with M = max(a, u(0), v(0)) (or u' <= -u + a), note equilibria lie in [a/(1+a^b), a]^2 where h(u) is real-analytic and non-constant (hence finitely many equilibria), and combine with (a) via Poincare-Bendixson to conclude every trajectory converges to a stationary point.</pre>
+</section>
+
+<p>Now tackle a full past exam problem that ties together every piece of our planar toolbox: biological interpretation, equilibria, a non-trivial Dulac multiplier, Jacobian stability across a threshold $R_0$, and the exact $\omega$-limit set.</p>
+
+<section class="exercise" id="ex-s7-2">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 7 · Exercise 2 (Past Exam) · A4 [06.2]–[06.4]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">SIR epidemic with demography: global dynamics</h3>
+  <p class="ex-cue">Work through (a)–(e) on paper (8–10 minutes), especially the Dulac multiplier in (c) and the saddle-manifold argument in (e), before checking the full solution.</p>
+  <p>Consider an infectious disease in a population of given, constant size $N$. Let $S$ denote the density of susceptibles (persons who are healthy and can be infected), $I$ the density of infecteds, and $R$ the density of recovereds and immunes ($S + I + R = N$). The model reads</p>
+  <div class="math-scroll">
+  $$S' = -\beta S I + \mu N - \mu S, \qquad I' = \beta S I - \alpha I - \mu I, \qquad R' = \alpha I - \mu R$$
+  </div>
+  <p>with positive parameters $\alpha, \beta, \mu$.</p>
+  <ol type="a">
+    <li>Give an interpretation for the terms $\beta S I$, $\mu S$, $\mu N$, and $\alpha I$.</li>
+    <li>From here on consider only the equations for $S$ and $I$. Compute the stationary points.</li>
+    <li>Exclude periodic orbits.</li>
+    <li>Do a local stability analysis of the stationary points within the positive cone $\mathbb{R}_+^2$ if they are non-negative in both components.</li>
+    <li>What do you conclude: if you start with a positive initial value ($S(0), I(0) \gt 0$), what is the $\omega$-limit set of a trajectory?</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>In (b), factor $I$ out of $I' = 0$ first so you split directly into $I = 0$ and $I \neq 0$. In (c), notice that $I$ multiplies every term of $I'$, so test $g(S, I) = 1/I$ on the open first quadrant $(0, \infty)^2$. In (d), define $R_0 = \frac{\beta N}{\alpha + \mu}$ to simplify both $E^*$ and the trace/determinant of $J(E^*)$. In (e), bound $S + I$ by computing $(S + I)'$ and check why an interior trajectory cannot converge to $E_0$ when $R_0 \gt 1$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Biological interpretation of the four terms.</strong></p>
+    <ul>
+      <li>$\beta S I$: total infection rate (mass-action contacts between susceptibles and infecteds turning $S$ into $I$, with transmission constant $\beta$).</li>
+      <li>$\mu S$: natural death rate of susceptibles (each individual dies at per-capita rate $\mu$; similarly $\mu I$ and $\mu R$ are deaths of infecteds and recovereds).</li>
+      <li>$\mu N$: total birth rate of newborns, all entering the susceptible compartment $S$. Because $(S + I + R)' = \mu N - \mu(S + I + R)$, setting birth rate equal to $\mu N$ keeps the total population constant at $S + I + R = N$.</li>
+      <li>$\alpha I$: total recovery rate (each infected individual recovers into $R$ with permanent immunity at per-capita rate $\alpha$).</li>
+    </ul>
+
+    <p><strong>(b) Stationary points of the $(S, I)$ system.</strong> Set both derivatives to zero:</p>
+    <div class="math-scroll">
+    $$-\beta S I + \mu(N - S) = 0, \qquad I\big(\beta S - (\alpha + \mu)\big) = 0.$$
+    </div>
+    <p>From the second equation there are two cases:</p>
+    <ol>
+      <li><em>Disease-free equilibrium ($I = 0$):</em> substituting $I = 0$ into the first equation gives $\mu(N - S) = 0 \implies S = N$. This yields $E_0 = (N, 0)$, which always lies in $\mathbb{R}_+^2$.</li>
+      <li><em>Endemic equilibrium ($I \neq 0$):</em> we must have $\beta S - (\alpha + \mu) = 0$, so $S^* = \frac{\alpha + \mu}{\beta}$. Substituting $S^*$ into $-\beta S^* I + \mu(N - S^*) = 0$ gives $-(\alpha + \mu)I + \mu(N - S^*) = 0$, hence
+      $$I^* = \frac{\mu}{\alpha + \mu}\left(N - \frac{\alpha + \mu}{\beta}\right) = \frac{\mu}{\beta}\left(\frac{\beta N}{\alpha + \mu} - 1\right).$$</li>
+    </ol>
+    <p>Writing $R_0 := \frac{\beta N}{\alpha + \mu}$, the two equilibria are compactly</p>
+    <div class="math-scroll">
+    $$E_0 = (N, 0), \qquad E^* = \left(\frac{\alpha + \mu}{\beta},\; \frac{\mu}{\alpha + \mu}\left(N - \frac{\alpha + \mu}{\beta}\right)\right) = \left(\frac{N}{R_0},\; \frac{\mu}{\beta}(R_0 - 1)\right).$$
+    </div>
+    <p>Thus $E^*$ lies in the interior of $\mathbb{R}_+^2$ if and only if $R_0 \gt 1$ (equivalently $\beta N \gt \alpha + \mu$). At $R_0 = 1$, $E^*$ merges with $E_0$, and for $R_0 \lt 1$ it leaves $\mathbb{R}_+^2$ (since $I^* \lt 0$).</p>
+
+    <p><strong>(c) Exclusion of periodic orbits.</strong> First note that no periodic orbit in $\mathbb{R}_+^2$ can touch either coordinate axis: on $I = 0$ we have $I' = 0$ (an invariant line containing no closed loop), and on $S = 0$ we have $S' = \mu N \gt 0$ (strictly inward). Any periodic orbit in $\mathbb{R}_+^2$ must therefore lie wholly inside the open first quadrant $D = (0, \infty)^2$, which is convex and hence simply connected.</p>
+    <p>Choose the $C^1$ Dulac multiplier $g(S, I) = \frac{1}{I}$ on $D$. Multiplying the vector field $F = (F_1, F_2)$ by $1/I$ gives</p>
+    <div class="math-scroll">
+    $$g F_1 = -\beta S + \frac{\mu N - \mu S}{I}, \qquad g F_2 = \beta S - \alpha - \mu.$$
+    </div>
+    <p>Now take the divergence:</p>
+    <div class="math-scroll">
+    $$\frac{\partial (g F_1)}{\partial S} + \frac{\partial (g F_2)}{\partial I} = \left(-\beta - \frac{\mu}{I}\right) + 0 = -\beta - \frac{\mu}{I} \lt 0 \quad \text{for all } (S, I) \in (0, \infty)^2.$$
+    </div>
+    <p>By the Bendixson–Dulac negative criterion, no periodic orbits (and no homoclinic orbits or heteroclinic cycles) exist in $\mathbb{R}_+^2$. (As an alternative, $g(S, I) = \frac{1}{SI}$ also works and gives $\nabla\cdot(gF) = -\frac{\mu N}{S^2 I} \lt 0$.)</p>
+
+    <p><strong>(d) Local stability in $\mathbb{R}_+^2$.</strong> Differentiate $(F_1, F_2)$ to form the Jacobian:</p>
+    <div class="math-scroll">
+    $$J(S, I) = \begin{pmatrix} -\beta I - \mu &amp; -\beta S \\ \beta I &amp; \beta S - (\alpha + \mu) \end{pmatrix}.$$
+    </div>
+    <p><em>At $E_0 = (N, 0)$ (always in $\mathbb{R}_+^2$):</em></p>
+    <div class="math-scroll">
+    $$J(N, 0) = \begin{pmatrix} -\mu &amp; -\beta N \\ 0 &amp; \beta N - (\alpha + \mu) \end{pmatrix}.$$
+    </div>
+    <p>Because this matrix is upper triangular, its eigenvalues sit right on the diagonal: $\lambda_1 = -\mu \lt 0$ (with eigenvector $(1, 0)^T$ pointing along the $S$-axis) and $\lambda_2 = \beta N - (\alpha + \mu) = (\alpha + \mu)(R_0 - 1)$.</p>
+    <ul>
+      <li>If $R_0 \lt 1$: both eigenvalues are strictly negative, so $E_0$ is a <strong>locally asymptotically stable node</strong> (two-tangent unless $\lambda_2 = -\mu$).</li>
+      <li>If $R_0 = 1$: $\lambda_2 = 0$ (non-hyperbolic; transcritical bifurcation where $E^*$ collides with $E_0$).</li>
+      <li>If $R_0 \gt 1$: $\lambda_1 \lt 0 \lt \lambda_2$, so $E_0$ is a <strong>saddle (unstable)</strong>.</li>
+    </ul>
+    <p><em>At $E^* = (S^*, I^*)$ (in $\mathbb{R}_+^2$ only for $R_0 \gt 1$, where $\beta S^* = \alpha + \mu$ and $\beta I^* = \mu(R_0 - 1)$):</em> substitute those two identities straight into $J(S^*, I^*)$:</p>
+    <div class="math-scroll">
+    $$J(S^*, I^*) = \begin{pmatrix} -\mu(R_0 - 1) - \mu &amp; -(\alpha + \mu) \\ \mu(R_0 - 1) &amp; 0 \end{pmatrix} = \begin{pmatrix} -\mu R_0 &amp; -(\alpha + \mu) \\ \mu(R_0 - 1) &amp; 0 \end{pmatrix}.$$
+    </div>
+    <p>Compute trace and determinant immediately:</p>
+    <div class="math-scroll">
+    $$\mathrm{tr}\,J(E^*) = -\mu R_0 \lt 0, \qquad \det J(E^*) = \mu(\alpha + \mu)(R_0 - 1) \gt 0 \quad (\text{since } R_0 \gt 1).$$
+    </div>
+    <p>Both eigenvalues therefore have strictly negative real part, so $E^*$ is <strong>locally asymptotically stable</strong> whenever $R_0 \gt 1$. Specifically, checking $\Delta = \mathrm{tr}^2 - 4\det = \mu^2 R_0^2 - 4\mu(\alpha + \mu)(R_0 - 1)$ classifies it as a stable node when $\mu R_0^2 \ge 4(\alpha + \mu)(R_0 - 1)$ and a stable spiral when $\mu R_0^2 \lt 4(\alpha + \mu)(R_0 - 1)$.</p>
+
+    <p><strong>(e) The $\omega$-limit set for $S(0), I(0) \gt 0$.</strong> First verify positive invariance and boundedness. On $S = 0$, $S' = \mu N \gt 0$; on $I = 0$, $I' = 0$. Hence any trajectory with $S(0), I(0) \gt 0$ stays in $(0, \infty)^2$ for all $t \ge 0$. Adding the two equations gives</p>
+    <div class="math-scroll">
+    $$(S + I)' = \mu N - \mu(S + I) - \alpha I \le \mu\big(N - (S + I)\big).$$
+    </div>
+    <p>Thus the triangle $T = \{S \ge 0, I \ge 0, S + I \le N\}$ is positively invariant, and even if $S(0) + I(0) \gt N$, solving the comparison inequality gives $S(t) + I(t) \le N + \big(S(0) + I(0) - N\big)e^{-\mu t}$, so every forward trajectory in $\mathbb{R}_+^2$ is bounded (and its $\omega$-limit set must lie inside $T$).</p>
+    <p>Since part (c) ruled out periodic orbits, homoclinic loops, and heteroclinic cycles, the <strong>Poincaré–Bendixson theorem</strong> forces $\omega(S(0), I(0))$ to be a single stationary point inside $T$:</p>
+    <ul>
+      <li><strong>Case $R_0 \le 1$:</strong> $E_0 = (N, 0)$ is the <em>only</em> stationary point in $\mathbb{R}_+^2$, so $\omega(S(0), I(0)) = \{(N, 0)\}$ for every positive initial condition. The disease always dies out.</li>
+      <li><strong>Case $R_0 \gt 1$:</strong> both $E_0$ and $E^*$ lie in $T$, yet no trajectory starting at $S(0), I(0) \gt 0$ can approach the saddle $E_0$. At $E_0$, the stable eigenvector is $(1, 0)^T$, and the horizontal axis $I = 0$ is already a 1D invariant curve converging to $E_0$ from both sides ($S' = \mu(N - S)$). By uniqueness of the 1D stable manifold of a saddle, the <em>entire</em> stable manifold of $E_0$ is the axis $I = 0$. Because our trajectory starts with $I(0) \gt 0$, it stays off $I = 0$ and cannot converge to $E_0$, leaving $\omega(S(0), I(0)) = \{E^*\}$: every positive trajectory converges to the endemic equilibrium.</li>
+    </ul>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s7-2">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s7-2" hidden>Exercise: Sheet 7 Ex. 2 [past exam] (SIR with demography S' = -beta S I + mu N - mu S, I' = beta S I - alpha I - mu I, R' = alpha I - mu R; A4 [06.2]-[06.4]).
+Sub-parts to walk me through one at a time:
+(a) Interpret beta*S*I, mu*S, mu*N, and alpha*I biologically.
+(b) Find both equilibria E_0 = (N, 0) and E* = ((alpha+mu)/beta, (mu/(alpha+mu))*(N - (alpha+mu)/beta)) in terms of R_0 = beta*N/(alpha+mu).
+(c) Exclude periodic orbits on (0, inf)^2 with Dulac multiplier g(S,I) = 1/I (giving -beta - mu/I < 0).
+(d) Compute J(S,I) and classify E_0 (stable node if R_0 < 1, saddle if R_0 > 1) and E* (tr = -mu*R_0 < 0, det = mu*(alpha+mu)*(R_0 - 1) > 0 => always l.a.s. when R_0 > 1).
+(e) Show boundedness via (S+I)' <= mu(N - (S+I)), apply Poincare-Bendixson, and deduce omega(S(0), I(0)) = {E_0} if R_0 <= 1 and {E*} if R_0 > 1 (using the stable manifold of the saddle E_0).</pre>
+</section>
+
+<h2>5. Dimension reduction: asymptotically autonomous systems</h2>
+
+<p>Everything in Sections 1 through 4 relies heavily on living in two dimensions. When a model has three variables $(x, y, z)$, Poincaré–Bendixson does not apply directly, yet in biology and chemistry a hidden combination of variables often obeys a simple linear decay law on its own, like total biomass plus unused substrate approaching the inflow concentration $S_0$ in a reactor.</p>
+
+<p>Suppose some combination $w(t)$ decouples from the rest of the system and satisfies $\dot w = -a(w - w_\infty)$ with $a \gt 0$. Solving that single scalar equation immediately gives $w(t) = w_\infty + (w_0 - w_\infty)e^{-at}$, so $w(t)$ collapses exponentially onto the plane $w = w_\infty$. If we use that formula to eliminate $z$ from the $(\dot x, \dot y)$ equations, we obtain a two-dimensional system with a tiny time-dependent perturbation that shrinks like $e^{-at}$. The theorem on asymptotically autonomous systems tells us that this fading perturbation cannot change the long-term destination.</p>
+
+<div class="key-idea">
+  <p><strong>Theorem on asymptotically autonomous systems (A4 box [06.5]):</strong> Compare a non-autonomous ODE $\dot u = f(u, t)$ with an autonomous limit ODE $\dot v = g(v)$ on a bounded invariant region (such as a compact subset of $\mathbb{R}^2$). If there exist constants $C \gt 0$ and $a \gt 0$ such that</p>
+  <div class="math-scroll">
+  $$\|f(u, t) - g(u)\| \le C e^{-at} \quad \text{for all } t \ge 0,$$
+  </div>
+  <p>then bounded trajectories of $\dot u = f(u, t)$ and $\dot v = g(v)$ have the <strong>same $\omega$-limit sets</strong>. In practice, once a decoupled variable satisfies $w(t) \to w_\infty$ exponentially fast, simply substitute $w = w_\infty$ into the remaining equations and analyze the reduced autonomous system.</p>
+</div>
+
+<p>Pause to check one fine detail before applying this theorem: the convergence $w(t) \to w_\infty$ needs to be <em>exponentially fast</em> (or at least integrable), and the trajectories must remain bounded so that the perturbation bound $\|f(u,t) - g(u)\| \le C e^{-at}$ stays uniform along the orbit. Once those hold, the 3D flow simply flattens onto the 2D invariant sheet $w = w_\infty$ and inherits every equilibrium and phase-plane tool from that sheet.</p>
+
+<figure class="ink-figure" id="fig-flatten-3d">
+  <svg viewBox="0 0 360 208" width="100%" role="img" aria-label="Isometric view of 3D space (x, y, w) showing trajectories starting above and below the invariant plane w = 0 collapsing exponentially onto w = 0 and spiraling into the same omega-limit point.">
+    <defs>
+      <marker id="fl-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M1,1.2 L7,4 L1,6.8 Z" fill="currentColor"/>
+      </marker>
+      <marker id="fl-arr-sig" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M1,1.2 L7,4 L1,6.8 Z" fill="var(--signal)"/>
+      </marker>
+    </defs>
+
+    <!-- Invariant plane w = 0 (isometric parallelogram) -->
+    <polygon points="40,126 176,82 326,118 190,162"
+             fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-width="1.2"/>
+    <text x="280" y="149" font-size="11.5" font-weight="600" fill="currentColor">w = 0</text>
+
+    <!-- Axes emanating from (88, 132) on plane -->
+    <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.55" marker-end="url(#fl-arr)">
+      <line x1="88" y1="132" x2="156" y2="110"/>
+      <line x1="88" y1="132" x2="150" y2="147"/>
+      <line x1="88" y1="132" x2="88" y2="24"/>
+    </g>
+    <g fill="currentColor" font-size="11" opacity="0.72">
+      <text x="160" y="109">y</text>
+      <text x="155" y="152">x</text>
+      <text x="77" y="28">w</text>
+    </g>
+
+    <!-- Projected reduced trajectory on the plane w = 0 (dashed) -->
+    <path d="M 106,108 C 142,96 208,100 228,116 C 242,127 216,140 198,130 C 188,125 196,118 205,121"
+          fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7" marker-end="url(#fl-arr)"/>
+
+    <!-- Upper 3D trajectory decaying exponentially onto w = 0 -->
+    <path d="M 106,36 C 146,56 206,84 228,111 C 241,125 216,139 198,130 C 188,125 196,118 205,121"
+          fill="none" stroke="currentColor" stroke-width="1.65"/>
+    <circle cx="106" cy="36" r="2.8" fill="currentColor"/>
+
+    <!-- Vertical exponential drop indicators from upper trajectory to its shadow on w=0 -->
+    <g fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity="0.5" marker-end="url(#fl-arr)">
+      <line x1="106" y1="41" x2="106" y2="103"/>
+      <line x1="158" y1="67" x2="158" y2="96"/>
+      <line x1="204" y1="90" x2="204" y2="104"/>
+    </g>
+    <text x="156" y="42" font-size="10.5" fill="currentColor" opacity="0.78">w₀e⁻ᵃᵗ → 0</text>
+
+    <!-- Lower 3D trajectory rising exponentially from below onto w = 0 -->
+    <path d="M 150,192 C 180,174 224,154 224,132 C 224,122 214,119 208,121"
+          fill="none" stroke="currentColor" stroke-width="1.45" opacity="0.8"/>
+    <circle cx="150" cy="192" r="2.6" fill="currentColor" opacity="0.8"/>
+    <line x1="150" y1="187" x2="150" y2="149" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity="0.45" marker-end="url(#fl-arr)"/>
+
+    <!-- Common omega-limit point on w = 0 -->
+    <circle cx="207" cy="122" r="4" fill="var(--signal)"/>
+    <text x="218" y="118" font-size="12" font-weight="600" fill="var(--signal)">ω</text>
+  </svg>
+  <figcaption>Dimension reduction in action: trajectories starting above or below the invariant sheet $w = 0$ collapse vertically at rate $e^{-at}$ onto the dashed reduced flow on $w = 0$, landing in the exact same $\omega$-limit set.</figcaption>
+</figure>
+
+<p>Now apply this reduction to a 3D system with a bifurcation parameter $\alpha$. Do not stop after checking only $\dot x + \dot z$ — test summing all three equations to see what cancels!</p>
+
+<section class="exercise" id="ex-s7-1">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 7 · Exercise 1 · A4 [06.1]–[06.2], [06.5]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">3D-to-2D reduction, stability across $\alpha$, and bifurcation diagram</h3>
+  <p class="ex-cue">Hunt for a linear combination of $x, y, z$ whose derivative decouples cleanly before looking at the hint, then classify both equilibria on paper.</p>
+  <p>Consider the following system of ordinary differential equations with $(x, y) \in \mathbb{R}^2$ (and $z \in \mathbb{R}$) and a bifurcation parameter $\alpha \in \mathbb{R}$:</p>
+  <div class="math-scroll">
+  $$\dot x = -\alpha x - z^2 + 2xy + x^2, \qquad \dot y = x - y, \qquad \dot z = \alpha x + z^2 - 2x(1 + y) - z - x^2.$$
+  </div>
+  <ol type="a">
+    <li>Use the theorem about asymptotic autonomous systems to reduce the system of ODEs to a system of ODEs in $(x, y)$ only, which has the same $\omega$-limit set (for the components $(x, y)$) as the original one.</li>
+  </ol>
+  <p>Work with the reduced system from now on:</p>
+  <ol type="a" start="2">
+    <li>Compute all stationary states of this system.</li>
+    <li>Determine the types and stability properties of all stationary states depending on the values of parameter $\alpha$.</li>
+    <li>Draw the corresponding bifurcation diagram in the $\alpha$-$x$-space showing all bifurcations for $\alpha \ge 0$.</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>In (a), notice that $\dot x + \dot z$ cancels $\alpha x$, $z^2$, $2xy$, and $x^2$, leaving $-2x - z$. That does not quite match $-(x + z)$ yet — now add $\dot y = x - y$ as well! Setting $w = x + y + z$ gives $\dot w = -w$, so $z(t) = w_0 e^{-t} - (x + y)$. Watch how $(x + y)^2$ wipes out both $2xy$ and $x^2$ inside $\dot x$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Reduction via asymptotically autonomous systems.</strong> First expand the middle term of $\dot z$: $-2x(1 + y) = -2x - 2xy$. Now add all three equations together, defining $w(t) = x(t) + y(t) + z(t)$:</p>
+    <div class="math-scroll">
+    $$\begin{aligned}
+    \dot w = \dot x + \dot y + \dot z
+    &amp;= (-\alpha x - z^2 + 2xy + x^2) + (x - y) + (\alpha x + z^2 - 2x - 2xy - z - x^2) \\
+    &amp;= -x - y - z = -w.
+    \end{aligned}$$
+    </div>
+    <p>Every nonlinear term and every $\alpha$-term cancels out! Solving $\dot w = -w$ gives $w(t) = w_0 e^{-t}$ with $w_0 = x(0) + y(0) + z(0)$, so</p>
+    <div class="math-scroll">
+    $$z(t) = w_0 e^{-t} - (x + y).$$
+    </div>
+    <p>Substitute this exact expression for $z(t)$ into the $\dot x$ equation and expand the square carefully:</p>
+    <div class="math-scroll">
+    $$\begin{aligned}
+    \dot x &amp;= -\alpha x - \big(w_0 e^{-t} - (x + y)\big)^2 + 2xy + x^2 \\
+    &amp;= -\alpha x - \big(w_0^2 e^{-2t} - 2 w_0 e^{-t}(x + y) + x^2 + 2xy + y^2\big) + 2xy + x^2 \\
+    &amp;= -\alpha x - y^2 + 2 w_0 e^{-t}(x + y) - w_0^2 e^{-2t}.
+    \end{aligned}$$
+    </div>
+    <p>Both $+2xy$ and $+x^2$ cancel cleanly against $-(x + y)^2$. Comparing the non-autonomous right-hand side $f(x, y, t) = \big(-\alpha x - y^2 + 2w_0 e^{-t}(x + y) - w_0^2 e^{-2t},\; x - y\big)^T$ with the autonomous limit $g(x, y) = (-\alpha x - y^2,\; x - y)^T$, on any bounded region we have</p>
+    <div class="math-scroll">
+    $$\|f(x, y, t) - g(x, y)\| = \big|2 w_0 e^{-t}(x + y) - w_0^2 e^{-2t}\big| \le C e^{-t},$$
+    </div>
+    <p>which decays exponentially with rate $a = 1 \gt 0$. By the theorem on asymptotically autonomous systems, bounded trajectories of the $(x, y)$ components have the exact same $\omega$-limit sets as the reduced 2D system</p>
+    <div class="math-scroll">
+    $$\dot x = -\alpha x - y^2, \qquad \dot y = x - y.$$
+    </div>
+
+    <p><strong>(b) Stationary states of the reduced system.</strong> From $\dot y = x - y = 0$ we get $y = x$. Substituting $y = x$ into $\dot x = 0$ gives</p>
+    <div class="math-scroll">
+    $$-\alpha x - x^2 = -x(x + \alpha) = 0 \quad\Longrightarrow\quad x = 0 \;\text{ or }\; x = -\alpha.$$
+    </div>
+    <p>Since $y = x$, there are two stationary states for $\alpha \neq 0$, which merge into one when $\alpha = 0$:</p>
+    <div class="math-scroll">
+    $$E_1 = (0, 0), \qquad E_2 = (-\alpha, -\alpha).$$
+    </div>
+
+    <p><strong>(c) Types and stability depending on $\alpha \in \mathbb{R}$.</strong> The Jacobian of the reduced system is</p>
+    <div class="math-scroll">
+    $$J(x, y) = \begin{pmatrix} -\alpha &amp; -2y \\ 1 &amp; -1 \end{pmatrix}.$$
+    </div>
+    <p><em>1. Classification of $E_1 = (0, 0)$:</em></p>
+    <div class="math-scroll">
+    $$J(0, 0) = \begin{pmatrix} -\alpha &amp; 0 \\ 1 &amp; -1 \end{pmatrix}.$$
+    </div>
+    <p>This matrix is lower triangular, so its eigenvalues are $\lambda_1 = -\alpha$ and $\lambda_2 = -1$:</p>
+    <ul>
+      <li>$\alpha \gt 0,\; \alpha \neq 1$: two distinct negative real eigenvalues $\implies$ <strong>stable two-tangent node</strong>.</li>
+      <li>$\alpha = 1$: repeated eigenvalue $\lambda = -1$, and $J(0,0) + I = \begin{pmatrix} 0 &amp; 0 \\ 1 &amp; 0 \end{pmatrix}$ has rank $1$ (only a 1D eigenspace $\mathrm{span}\{(0,1)^T\}$) $\implies$ <strong>stable one-tangent node</strong>.</li>
+      <li>$\alpha = 0$: $\lambda_1 = 0,\; \lambda_2 = -1$ $\implies$ <strong>degenerate</strong> (transcritical bifurcation point, where $E_1 = E_2$).</li>
+      <li>$\alpha \lt 0$: $\lambda_1 = -\alpha \gt 0$ and $\lambda_2 = -1 \lt 0$ $\implies$ <strong>saddle (unstable)</strong>.</li>
+    </ul>
+
+    <p><em>2. Classification of $E_2 = (-\alpha, -\alpha)$:</em> substitute $y = -\alpha$ into $J$:</p>
+    <div class="math-scroll">
+    $$J(-\alpha, -\alpha) = \begin{pmatrix} -\alpha &amp; 2\alpha \\ 1 &amp; -1 \end{pmatrix}.$$
+    </div>
+    <p>Compute trace, determinant, and the node/spiral discriminant $\Delta = \mathrm{tr}^2 - 4\det$:</p>
+    <div class="math-scroll">
+    $$\mathrm{tr} = -(\alpha + 1), \qquad \det = (-\alpha)(-1) - 2\alpha = -\alpha, \qquad \Delta = (\alpha + 1)^2 + 4\alpha = \alpha^2 + 6\alpha + 1.$$
+    </div>
+    <p>The quadratic $\alpha^2 + 6\alpha + 1 = 0$ has roots $\alpha_{\pm} = -3 \pm 2\sqrt{2}$ (numerically $\alpha_+ \approx -0.172$ and $\alpha_- \approx -5.828$), with $\Delta \lt 0$ between them and $\Delta \gt 0$ outside them. Reading off the trace-determinant map across all $\alpha \in \mathbb{R}$:</p>
+    <ul>
+      <li>$\alpha \gt 0$: $\det = -\alpha \lt 0 \implies$ <strong>saddle (unstable)</strong>.</li>
+      <li>$\alpha = 0$: degenerate (coincides with $E_1$).</li>
+      <li>$-3 + 2\sqrt{2} \lt \alpha \lt 0$: $\det \gt 0$, $\mathrm{tr} \lt 0$, $\Delta \gt 0 \implies$ <strong>stable two-tangent node</strong> (at $\alpha = -3 + 2\sqrt{2}$, the off-diagonal entry $1 \neq 0$ forces a 1D eigenspace, giving a <strong>stable one-tangent node</strong>).</li>
+      <li>$-1 \lt \alpha \lt -3 + 2\sqrt{2}$: $\det \gt 0$, $\mathrm{tr} \lt 0$, $\Delta \lt 0 \implies$ <strong>stable spiral</strong>.</li>
+      <li>$\alpha = -1$: $\det = 1 \gt 0$, $\mathrm{tr} = 0$, eigenvalues $\lambda = \pm i \implies$ <strong>linear center</strong> (and in fact a nonlinear center, since $\nabla\cdot F = 1 - 1 = 0$ with conserved energy $H(x,y) = xy - \frac{1}{3}y^3 - \frac{1}{2}x^2$).</li>
+      <li>$-3 - 2\sqrt{2} \lt \alpha \lt -1$: $\det \gt 0$, $\mathrm{tr} \gt 0$, $\Delta \lt 0 \implies$ <strong>unstable spiral</strong>.</li>
+      <li>$\alpha = -3 - 2\sqrt{2}$: <strong>unstable one-tangent node</strong>.</li>
+      <li>$\alpha \lt -3 - 2\sqrt{2}$: $\det \gt 0$, $\mathrm{tr} \gt 0$, $\Delta \gt 0 \implies$ <strong>unstable two-tangent node</strong>.</li>
+    </ul>
+
+    <p><strong>(d) Bifurcation diagram in $(\alpha, x)$-space for $\alpha \ge 0$.</strong> Plotting the $x$-coordinate of both stationary states gives two straight lines: $x = 0$ (branch $E_1$) and $x = -\alpha$ (branch $E_2$). For $\alpha \ge 0$, there is a single bifurcation right at $\alpha = 0$, where the two branches cross and swap stability: a <strong>transcritical bifurcation</strong>. For $\alpha \gt 0$, $x = 0$ is stable (solid) and $x = -\alpha$ is an unstable saddle (dashed); peeking just to the left ($\alpha \in (-1, 0)$) confirms the opposite stability before the crossing.</p>
+
+    <svg viewBox="0 0 320 156" width="100%" style="max-width:320px; display:block; margin:0.7em auto 0.2em; color:var(--ink)" role="img" aria-label="Bifurcation diagram in alpha-x space showing x = 0 and x = -alpha crossing at alpha = 0 in a transcritical bifurcation.">
+      <!-- Shaded half-plane alpha >= 0 -->
+      <rect x="108" y="14" width="194" height="124" fill="currentColor" fill-opacity="0.035"/>
+      <!-- Axes -->
+      <line x1="22" y1="68" x2="300" y2="68" stroke="currentColor" stroke-width="0.9" opacity="0.35"/>
+      <line x1="108" y1="14" x2="108" y2="140" stroke="currentColor" stroke-width="1.1" opacity="0.65"/>
+      <!-- x = 0 branch: dashed for alpha < 0, solid for alpha > 0 -->
+      <line x1="28" y1="68" x2="108" y2="68" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <line x1="108" y1="68" x2="294" y2="68" stroke="currentColor" stroke-width="2"/>
+      <!-- x = -alpha branch: solid for -1 < alpha < 0 (from x=68 to x=108), dashed for alpha > 0 -->
+      <line x1="62" y1="22" x2="108" y2="68" stroke="currentColor" stroke-width="1.8"/>
+      <line x1="108" y1="68" x2="178" y2="138" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <!-- Transcritical point at (108, 68) -->
+      <circle cx="108" cy="68" r="4" fill="var(--bg)" stroke="var(--signal)" stroke-width="2"/>
+      <!-- Labels -->
+      <g fill="currentColor" font-size="11">
+        <text x="303" y="72">α</text>
+        <text x="114" y="22">x</text>
+        <text x="294" y="59" text-anchor="end">E₁: x = 0</text>
+        <text x="184" y="132">E₂: x = −α</text>
+        <text x="97" y="83" font-size="10.5" fill="var(--signal)">0</text>
+        <text x="208" y="27" font-size="10" opacity="0.6">α ≥ 0</text>
+      </g>
+    </svg>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s7-1">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s7-1" hidden>Exercise: Sheet 7 Ex. 1 (3D system x' = -alpha x - z^2 + 2xy + x^2, y' = x - y, z' = alpha x + z^2 - 2x(1+y) - z - x^2; A4 [06.1]-[06.2], [06.5]).
+Sub-parts to walk me through one at a time:
+(a) Add all three ODEs: w = x + y + z satisfies w' = -w => w(t) = w_0 e^{-t}. Substitute z = w_0 e^{-t} - (x+y) into x' and apply the asymptotically autonomous theorem to get the reduced 2D system x' = -alpha x - y^2, y' = x - y.
+(b) Find the two stationary states E_1 = (0, 0) and E_2 = (-alpha, -alpha).
+(c) Compute J(x, y) = [[-alpha, -2y], [1, -1]] and classify E_1 (stable node for alpha > 0, one-tangent at alpha = 1, saddle for alpha < 0) and E_2 (saddle for alpha > 0; for alpha < 0, tr = -(alpha+1), det = -alpha, disc = alpha^2 + 6alpha + 1 with roots -3 +/- 2*sqrt(2) and center at alpha = -1).
+(d) Sketch the (alpha, x) bifurcation diagram for alpha >= 0 showing the transcritical bifurcation at alpha = 0.</pre>
+</section>
+
+<h2>6. Looking ahead</h2>
+
+<p>In Sheet 7 Exercise 1 we saw two equilibrium branches cross and exchange stability at $\alpha = 0$, and in Exercise 2 we saw the exact same exchange at $R_0 = 1$. In Lesson 5.3 we put this whole toolkit to work on microbial bioreactors (the chemostat and retentostat), catalog the main bifurcation shapes you will meet in applications, and learn a clean scalar trick for reading bifurcations off a five-equation epidemic model.</p>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="5-2">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="5-1-linear-zoo-hartman-grobman.html"><small>Previous</small>← 5.1 Linear Zoo &amp; Hartman–Grobman</a>
+  <a class="next" href="5-3-chemostat-bifurcations-consistency.html"><small>Next</small>5.3 Chemostat, Bifurcations &amp; Consistency →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 5.2: Nullclines, Bendixson–Dulac, Poincaré–Bendixson & Dimension Reduction.
+- Nullclines: x-nullcline (x' = 0, vertical arrows), y-nullcline (y' = 0, horizontal arrows). Intersections = equilibria; between nullclines, compass directions stay constant.
+- Positive invariance of R_+^2: check x' >= 0 on x = 0 and y' >= 0 on y = 0. Trapping regions: box [0, M]^2 (x' <= 0 on x = M, y' <= 0 on y = M) or triangle x + y <= N ((x+y)' <= 0 on hypotenuse).
+- Bendixson-Dulac [06.3]: on simply connected D in R^2, if div(g F) has strict constant sign, no periodic orbits (nor homoclinic/heteroclinic cycles) exist in D. Proof via divergence theorem: boundary flux = 0 vs interior integral != 0. Standard multipliers: g = 1, 1/x, 1/y, 1/(xy).
+- Poincare-Bendixson [06.4]: bounded forward orbit in R^2 + no periodic/homoclinic/heteroclinic loops + finite equilibria => converges to an equilibrium.
+- Asymptotically autonomous systems [06.5]: if ||f(u,t) - g(u)|| <= C e^{-at} (a > 0), bounded orbits share the same omega-limit set as u' = g(u).
+- Sheet 6 Ex 2 (toggle switch): g = 1 gives div(F) = -2 < 0; trapping box [0, M]^2 => every solution converges to an equilibrium.
+- Sheet 7 Ex 2 (past exam, SIR with demography): E_0 = (N, 0), E* = (N/R_0, (mu/beta)(R_0 - 1)) with R_0 = beta N/(alpha + mu); g = 1/I gives -beta - mu/I < 0; E_0 stable node (R_0 < 1) / saddle (R_0 > 1); E* always l.a.s. for R_0 > 1; omega(S(0), I(0)) = {E_0} if R_0 <= 1, {E*} if R_0 > 1.
+- Sheet 7 Ex 1 (3D reduction): w = x + y + z gives w' = -w => z -> -(x+y), reducing to x' = -alpha x - y^2, y' = x - y; equilibria (0,0) and (-alpha, -alpha); transcritical bifurcation at alpha = 0.</pre>
+
+</main>
+
+<script>
+(function () {
+  var fig = document.getElementById("fig-sir-phase");
+  if (!fig) return;
+  var NS = "http://www.w3.org/2000/svg";
+  var gNull = fig.querySelector("[data-nullclines]");
+  var gArr = fig.querySelector("[data-arrows]");
+  var gOrb = fig.querySelector("[data-orbits]");
+  var gCustom = fig.querySelector("[data-custom]");
+  var gEq = fig.querySelector("[data-equilibria]");
+  var hit = fig.querySelector("[data-hit]");
+  var readout = fig.querySelector("[data-readout]");
+  var btns = fig.querySelectorAll("[data-r0]");
+
+  var ALPHA = 0.45, MU = 0.35, N = 1.0;
+  var OX = 44, OY = 202, SX = 240, SY = 168;
+  var mode = "high";
+
+  function el(tag, attrs, parent) {
+    var node = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) node.setAttribute(k, String(attrs[k]));
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function px(s) { return OX + s * SX; }
+  function py(i) { return OY - i * SY; }
+  function betaOf(m) { return m === "high" ? 2.0 : 0.48; }
+
+  function rk4Orbit(s0, i0, beta, steps, dt) {
+    var pts = [[s0, i0]];
+    var s = s0, i = i0;
+    function f(sv, iv) {
+      return [-beta * sv * iv + MU * (N - sv), beta * sv * iv - (ALPHA + MU) * iv];
+    }
+    for (var k = 0; k < steps; k++) {
+      var k1 = f(s, i);
+      var k2 = f(s + 0.5 * dt * k1[0], i + 0.5 * dt * k1[1]);
+      var k3 = f(s + 0.5 * dt * k2[0], i + 0.5 * dt * k2[1]);
+      var k4 = f(s + dt * k3[0], i + dt * k3[1]);
+      s += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+      i += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      if (s < 0) s = 0;
+      if (i < 0) i = 0;
+      if (k % 3 === 0) pts.push([s, i]);
+    }
+    return pts;
+  }
+
+  function ptsToPath(pts) {
+    var d = [];
+    for (var k = 0; k < pts.length; k++) {
+      d.push((k === 0 ? "M" : "L") + px(pts[k][0]).toFixed(1) + "," + py(pts[k][1]).toFixed(1));
+    }
+    return d.join(" ");
+  }
+
+  function drawOrbit(parent, pts, isSignal) {
+    var col = isSignal ? "var(--signal)" : "currentColor";
+    el("path", {
+      d: ptsToPath(pts),
+      fill: "none",
+      stroke: col,
+      "stroke-width": isSignal ? "1.8" : "1.3",
+      opacity: isSignal ? "1" : "0.78"
+    }, parent);
+    // Start dot
+    el("circle", {
+      cx: px(pts[0][0]).toFixed(1),
+      cy: py(pts[0][1]).toFixed(1),
+      r: isSignal ? "3" : "2.1",
+      fill: col,
+      opacity: isSignal ? "1" : "0.7"
+    }, parent);
+    // Mid-trajectory arrowhead
+    var idx = Math.min(pts.length - 2, Math.max(2, Math.floor(pts.length * 0.14)));
+    var p0 = pts[idx], p1 = pts[idx + 1];
+    if (Math.hypot(px(p1[0]) - px(p0[0]), py(p1[1]) - py(p0[1])) > 0.6) {
+      el("line", {
+        x1: px(p0[0]).toFixed(1),
+        y1: py(p0[1]).toFixed(1),
+        x2: px(p1[0]).toFixed(1),
+        y2: py(p1[1]).toFixed(1),
+        stroke: col,
+        "stroke-width": isSignal ? "1.6" : "1.2",
+        "marker-end": isSignal ? "url(#sir-arr-sig)" : "url(#sir-arr)"
+      }, parent);
+    }
+  }
+
+  function render() {
+    clear(gNull); clear(gArr); clear(gOrb); clear(gCustom); clear(gEq);
+    var beta = betaOf(mode);
+    var R0 = (beta * N) / (ALPHA + MU);
+    var sStar = (ALPHA + MU) / beta;
+    var iStar = (MU / (ALPHA + MU)) * (N - sStar);
+
+    // 1. S-nullcline I = MU*(N - S)/(beta*S) clipped to triangle S + I <= N
+    var nPts = [];
+    for (var s = 0.02; s <= 1.001; s += 0.01) {
+      var iv = (MU * (N - s)) / (beta * s);
+      if (iv >= 0 && s + iv <= 1.005) nPts.push([s, iv]);
+    }
+    if (nPts.length > 1) {
+      el("path", {
+        d: ptsToPath(nPts),
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": "1.25",
+        "stroke-dasharray": "5 3",
+        opacity: "0.7"
+      }, gNull);
+      var lblPt = nPts[Math.floor(nPts.length * (R0 > 1 ? 0.02 : 0.3))];
+      var tS = el("text", {
+        x: (px(lblPt[0]) + (R0 > 1 ? -7 : 7)).toFixed(1),
+        y: (py(lblPt[1]) + (R0 > 1 ? 6 : -6)).toFixed(1),
+        "text-anchor": R0 > 1 ? "end" : "start",
+        "font-size": "10.5",
+        fill: "currentColor",
+        opacity: "0.75"
+      }, gNull);
+      tS.textContent = "S′=0";
+    }
+
+    // 2. Vertical I-nullcline S = sStar (only inside triangle when R0 > 1)
+    if (R0 > 1) {
+      var xNull = px(sStar);
+      var yTop = py(1 - sStar);
+      el("line", {
+        x1: xNull.toFixed(1),
+        y1: OY,
+        x2: xNull.toFixed(1),
+        y2: yTop.toFixed(1),
+        stroke: "currentColor",
+        "stroke-width": "1.25",
+        "stroke-dasharray": "3 3",
+        opacity: "0.7"
+      }, gNull);
+      var tI = el("text", {
+        x: (xNull - 5).toFixed(1),
+        y: (yTop + 18).toFixed(1),
+        "text-anchor": "end",
+        "font-size": "10.5",
+        fill: "currentColor",
+        opacity: "0.75"
+      }, gNull);
+      tI.textContent = "I′=0";
+    }
+
+    // 3. Clean quadrant direction arrows inside triangle
+    var probes = R0 > 1
+      ? [[0.14, 0.22], [0.18, 0.62], [0.62, 0.08], [0.56, 0.30], [0.78, 0.10]]
+      : [[0.18, 0.18], [0.22, 0.56], [0.48, 0.26], [0.72, 0.12]];
+    for (var p = 0; p < probes.length; p++) {
+      var ps = probes[p][0], pi = probes[p][1];
+      var ds = -beta * ps * pi + MU * (N - ps);
+      var di = beta * ps * pi - (ALPHA + MU) * pi;
+      var vx = ds * SX, vy = -di * SY;
+      var len = Math.hypot(vx, vy);
+      if (len < 1e-4) continue;
+      var ux = (vx / len) * 14, uy = (vy / len) * 14;
+      var cx = px(ps), cy = py(pi);
+      el("line", {
+        x1: (cx - ux * 0.5).toFixed(1),
+        y1: (cy - uy * 0.5).toFixed(1),
+        x2: (cx + ux * 0.5).toFixed(1),
+        y2: (cy + uy * 0.5).toFixed(1),
+        stroke: "currentColor",
+        "stroke-width": "1.05",
+        opacity: "0.42",
+        "marker-end": "url(#sir-arr)"
+      }, gArr);
+    }
+
+    // 4. Default RK4 trajectories
+    var starts = R0 > 1
+      ? [[0.88, 0.05], [0.08, 0.62], [0.10, 0.08]]
+      : [[0.20, 0.66], [0.64, 0.28], [0.12, 0.18]];
+    for (var j = 0; j < starts.length; j++) {
+      drawOrbit(gOrb, rk4Orbit(starts[j][0], starts[j][1], beta, 420, 0.06), false);
+    }
+
+    // 5. Equilibria markers
+    if (R0 <= 1) {
+      el("circle", { cx: px(1), cy: py(0), r: "4.5", fill: "var(--signal)" }, gEq);
+      var te0 = el("text", { x: px(1) + 7, y: py(0) - 6, "font-size": "11.5", "font-weight": "600", fill: "var(--signal)" }, gEq);
+      te0.textContent = "E₀";
+    } else {
+      // E_0 unstable saddle (hollow)
+      el("circle", { cx: px(1), cy: py(0), r: "4.2", fill: "var(--bg)", stroke: "currentColor", "stroke-width": "1.6" }, gEq);
+      var te0u = el("text", { x: px(1) + 7, y: py(0) - 6, "font-size": "11", fill: "currentColor", opacity: "0.8" }, gEq);
+      te0u.textContent = "E₀";
+      // E* stable endemic attractor (filled signal)
+      el("circle", { cx: px(sStar).toFixed(1), cy: py(iStar).toFixed(1), r: "4.5", fill: "var(--signal)" }, gEq);
+      var tes = el("text", {
+        x: (px(sStar) - 8).toFixed(1),
+        y: (py(iStar) + 14).toFixed(1),
+        "text-anchor": "end",
+        "font-size": "11.5",
+        "font-weight": "600",
+        fill: "var(--signal)"
+      }, gEq);
+      tes.textContent = "E*";
+    }
+
+    // Update buttons & readout
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].setAttribute("aria-pressed", btns[b].getAttribute("data-r0") === mode ? "true" : "false");
+    }
+    readout.textContent = R0 <= 1
+      ? "R₀ = 0.60 < 1: only E₀ = (N, 0) lies in the triangle (stable node); every trajectory dies out."
+      : "R₀ = 2.50 > 1: E₀ is a saddle on I = 0; every interior orbit spirals to E* = (0.40 N, 0.26 N).";
+  }
+
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function (ev) {
+      mode = ev.currentTarget.getAttribute("data-r0");
+      render();
+    });
+  }
+
+  hit.addEventListener("click", function (ev) {
+    var svg = fig.querySelector("svg");
+    var rect = svg.getBoundingClientRect();
+    var sx = ((ev.clientX - rect.left) / rect.width) * 360;
+    var sy = ((ev.clientY - rect.top) / rect.height) * 236;
+    var s0 = (sx - OX) / SX;
+    var i0 = (OY - sy) / SY;
+    if (s0 <= 0.01 || i0 <= 0.01 || s0 + i0 >= 0.99) return;
+    clear(gCustom);
+    drawOrbit(gCustom, rk4Orbit(s0, i0, betaOf(mode), 460, 0.06), true);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

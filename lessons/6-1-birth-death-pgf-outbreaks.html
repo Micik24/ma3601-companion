@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>6.1 Birth–Death Processes, Generating Functions &amp; Early Outbreaks · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 6.1: stochastic logistic and linear birth–death processes, probability generating functions, the four sum-shift rules, extinction probability 1/R0, early outbreak growth, and Sheet 8 Exercises 2–4.">
+<meta name="theme-color" content="#ffffff">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
+<script defer src="../assets/app.js"></script>
+<style>
+  .l61-fig svg { display: block; width: 100%; height: auto; color: inherit; overflow: visible; }
+  .l61-fig text { fill: currentColor; font-family: var(--font); }
+  .l61-axis { stroke: currentColor; stroke-opacity: .5; stroke-width: 1.1; fill: none; }
+  .l61-grid { stroke: currentColor; stroke-opacity: .16; stroke-width: 1; fill: none; }
+  .l61-dash { stroke: currentColor; stroke-opacity: .42; stroke-width: 1.1; stroke-dasharray: 3.5 3; fill: none; }
+  .l61-curve { stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .l61-curve-alt { stroke: currentColor; stroke-opacity: .36; stroke-width: 1.25; stroke-dasharray: 4 3; fill: none; }
+  .l61-sig-line { stroke: var(--signal); stroke-width: 1.3; stroke-dasharray: 2.5 2.5; fill: none; opacity: .7; }
+  .l61-sig-solid { stroke: var(--signal); stroke-width: 1.5; fill: none; }
+  .l61-sig-dot { fill: var(--signal); }
+  .l61-sig-txt { fill: var(--signal); }
+  .l61-box { fill: none; stroke: currentColor; stroke-opacity: .32; stroke-width: 1.1; }
+  .l61-box-strong { fill: none; stroke: currentColor; stroke-width: 1.45; }
+  .l61-arrow { stroke: currentColor; stroke-opacity: .68; stroke-width: 1.15; fill: none; }
+  .l61-muted { opacity: .62; }
+  .l61-sep { opacity: .35; margin: 0 2px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+<header class="lesson-header">
+  <p class="kicker">Chapter 6 · Lesson 1 of 1</p>
+  <h1>Birth–Death Processes, Generating Functions &amp; Early Outbreaks</h1>
+  <p class="lead">Why a single infected individual can still fail to spark an epidemic even when $R_0 \gt 1$, how probability generating functions collapse an infinite system of master equations into a single transport PDE, and how to read $R_0$ directly off early log-linear case counts.</p>
+</header>
+
+<h2>1. Small populations and the linear birth–death process</h2>
+
+<p>Deterministic ODEs work well once thousands of individuals are already present. At the very start of an outbreak or a biological invasion, when only one or two individuals exist, the deterministic picture misses something basic. The logistic ODE $z' = \beta z(1 - z) - \mu z$ and the early SIR equation $I' = (\beta S - \alpha)I$ both claim that whenever the birth rate beats the death rate, the population must grow. In reality, a single infected traveler can easily recover before passing the virus to anyone, snuffing the outbreak out by pure luck.</p>
+
+<p>To capture that randomness, start with the <strong>stochastic logistic process</strong> for a population count $X_t \in \{0, 1, \dots, N\}$ with carrying capacity $N$. Each individual dies at constant rate $\mu \gt 0$, while crowding reduces each individual's birth rate to $\beta(1 - X_t/N)$. Over a short time window $\Delta t$, the transition probabilities from state $i$ are</p>
+
+<div class="math-scroll">
+$$P(X_{t+\Delta t} = i + 1 \mid X_t = i) = \beta\!\left(1 - \frac{i}{N}\right)i\,\Delta t + o(\Delta t), \qquad P(X_{t+\Delta t} = i - 1 \mid X_t = i) = \mu i\,\Delta t + o(\Delta t).$$
+</div>
+
+<p>State $0$ is an <strong>absorbing state</strong>: once $X_t$ reaches $0$, both transition rates vanish and the population stays extinct forever. Near that lower boundary, when the population is tiny compared to the carrying capacity ($i \ll N$), the crowding factor $1 - i/N$ is close to $1$. The same simplification applies at the onset of an SIR epidemic when the infected count is small ($I \ll N$): almost everyone is still susceptible, so $S(t) \approx S_0$ stays nearly constant, and each infected individual triggers new infections at an effective per-capita birth rate $\beta_{\text{eff}} = \beta S_0$ while recovering at death rate $\mu = \alpha$.</p>
+
+<p>Dropping the crowding term leaves the <strong>linear birth–death process</strong> $Z_t \in \mathbb{N}_0$, where every living individual acts independently: each gives birth at rate $\beta \gt 0$ and dies at rate $\mu \gt 0$. When $Z_t = i$, independent competing exponential clocks add their rates, giving total birth rate $\beta i$ (jump $i \to i+1$) and total death rate $\mu i$ (jump $i \to i-1$). Let $p_i(t) = P(Z_t = i)$ be the probability of having $i$ individuals at time $t$. Reading inflow minus outflow off the chain $0 \leftarrow 1 \leftrightarrow 2 \leftrightarrow 3 \leftrightarrow \cdots$ gives the master equations:</p>
+
+<div class="math-scroll">
+$$\begin{aligned}
+p_0'(t) &= \mu p_1(t), \\
+p_i'(t) &= -i(\beta + \mu)\,p_i(t) + (i - 1)\beta\,p_{i-1}(t) + (i + 1)\mu\,p_{i+1}(t), \qquad i \ge 1.
+\end{aligned}$$
+</div>
+
+<p>Check the boundary states $i = 0$ and $i = 1$ before moving on, because the bottom edge of the chain is the easiest place to drop a term. At $i = 0$, the absorbing state $0$ receives probability $\mu p_1$ from a death in state $1$ and sends nothing out, since nobody is alive to reproduce or die. At $i = 1$, the general formula gives $p_1' = -(\beta + \mu)p_1 + 0 \cdot \beta p_0 + 2\mu p_2$: the factor $(i - 1)$ automatically zeroes out any jump from $0$ to $1$.</p>
+
+<h2>2. Packing infinitely many probabilities into one generating function</h2>
+
+<p>Unlike a finite chain on $\{0, \dots, N\}$, the linear birth–death process has no upper cap. We are staring at infinitely many coupled ODEs for $p_0(t), p_1(t), p_2(t), \dots$, so matrix algebra will not close the system. The trick is to bundle the entire sequence $(p_i(t))_{i \ge 0}$ into a single smooth function of two variables, the <strong>probability generating function (PGF)</strong>:</p>
+
+<div class="math-scroll">
+$$f(s, t) = \sum_{i=0}^{\infty} s^i\,p_i(t) = p_0(t) + s\,p_1(t) + s^2 p_2(t) + s^3 p_3(t) + \cdots, \qquad s \in [0, 1],\; t \ge 0.$$
+</div>
+
+<p>Here $s$ is a formal bookkeeping variable: think of $s^i$ as a numbered hook holding the probability $p_i(t)$. Because $p_i(t) \ge 0$ and $\sum_{i=0}^\infty p_i(t) = 1$, the power series converges absolutely on $|s| \le 1$ and can be differentiated term by term for $|s| \lt 1$. Four basic evaluations extract the main summaries of $Z_t$ directly from $f$:</p>
+
+<ul>
+  <li><strong>Total probability:</strong> plugging in $s = 1$ turns every $s^i$ into $1$, so $f(1, t) = \sum_{i=0}^\infty p_i(t) = 1$.</li>
+  <li><strong>Extinction probability:</strong> plugging in $s = 0$ kills every term with $i \ge 1$ and leaves the constant term alone, so $f(0, t) = p_0(t) = P(Z_t = 0)$.</li>
+  <li><strong>Expected population size:</strong> differentiating with respect to $s$ gives $f_s(s, t) = \sum_{i=1}^\infty i s^{i-1} p_i(t)$. Evaluating at $s = 1$ gives $f_s(1, t) = \sum_{i=1}^\infty i p_i(t) = E[Z_t]$.</li>
+  <li><strong>Deterministic initial condition:</strong> starting with $Z_0 = k$ individuals means $p_k(0) = 1$ and $p_i(0) = 0$ for every $i \ne k$, so $f(s, 0) = s^k$. Watch the case $Z_0 = 0$: that gives $f(s, 0) = s^0 = 1$, not $0$.</li>
+</ul>
+
+<p>Once you solve for $f(s, t)$, you also recover every individual probability $p_i(t)$ either by expanding $f(s, t)$ as a power series in $s$ and reading off the coefficient of $s^i$, or by differentiating: $p_i(t) = \frac{1}{i!}\left.\frac{\partial^i f}{\partial s^i}(s, t)\right|_{s=0}$.</p>
+
+<div class="key-idea">
+  <p><strong>PGF readout toolkit (A4 box [04.4]):</strong> $f(s, t) = \sum_{i=0}^\infty s^i p_i(t)$ satisfies $f(1, t) = 1$, $f(0, t) = p_0(t)$, $f_s(1, t) = E[Z_t]$, and $Z_0 = k \implies f(s, 0) = s^k$.</p>
+</div>
+
+<h2>3. The four sum-shift rules: master equations to one PDE</h2>
+
+<p>To find an equation for the probability generating function $f(s, t)$, multiply each master equation $p_i'(t) = \dots$ by $s^i$ and sum over all $i \ge 0$. The left-hand side collapses right away into a time derivative:</p>
+
+<div class="math-scroll">
+$$\sum_{i=0}^{\infty} s^i p_i'(t) = \frac{\partial}{\partial t}\!\left(\sum_{i=0}^{\infty} s^i p_i(t)\right) = f_t(s, t).$$
+</div>
+
+<p>On the right-hand side, every birth, death, or immigration term produces one of four standard sums. Writing out the index shift cleanly once saves you from sign and power mistakes on every problem that follows.</p>
+
+<p><strong>Rule 1 (constant inflow from $i - 1$, such as immigration):</strong> set $j = i - 1$, so $i = j + 1$. As $i$ runs from $1$ to $\infty$, the new index $j$ runs from $0$ to $\infty$:</p>
+
+<div class="math-scroll">
+$$\sum_{i=1}^{\infty} s^i p_{i-1} = \sum_{j=0}^{\infty} s^{j+1} p_j = s \sum_{j=0}^{\infty} s^j p_j = s f.$$
+</div>
+
+<p><strong>Rule 2 (linear outflow from state $i$):</strong> the $i = 0$ term vanishes because of the factor $i$, so we can start at $i = 1$ and pull one factor of $s$ outside to reveal $f_s = \sum_{i=1}^\infty i s^{i-1} p_i$:</p>
+
+<div class="math-scroll">
+$$\sum_{i=0}^{\infty} i s^i p_i = \sum_{i=1}^{\infty} i s^i p_i = s \sum_{i=1}^{\infty} i s^{i-1} p_i = s f_s.$$
+</div>
+
+<p><strong>Rule 3 (linear death inflow from $i + 1$):</strong> set $j = i + 1$, so $i = j - 1$. As $i$ runs from $0$ to $\infty$, $j$ runs from $1$ to $\infty$, landing straight on the derivative $f_s$ with no extra factor of $s$:</p>
+
+<div class="math-scroll">
+$$\sum_{i=0}^{\infty} (i + 1) s^i p_{i+1} = \sum_{j=1}^{\infty} j s^{j-1} p_j = f_s.$$
+</div>
+
+<p><strong>Rule 4 (linear birth inflow from $i - 1$):</strong> set $j = i - 1$, so $i = j + 1$. As $i$ runs from $1$ to $\infty$, $j$ runs from $0$ to $\infty$, and the $j = 0$ term drops out because it is multiplied by $j$. To turn $s^{j+1}$ into the $s^{j-1}$ needed for $f_s$, we have to pull out <em>two</em> powers of $s$:</p>
+
+<div class="math-scroll">
+$$\sum_{i=1}^{\infty} (i - 1) s^i p_{i-1} = \sum_{j=0}^{\infty} j s^{j+1} p_j = s^2 \sum_{j=1}^{\infty} j s^{j-1} p_j = s^2 f_s.$$
+</div>
+
+<p>Pause on Rule 4 for a second, because writing $s f_s$ instead of $s^2 f_s$ is the single most common slip in PGF derivations. Differentiating $s^j$ drops the exponent down by one to $s^{j-1}$, so climbing from $s^{j-1}$ back up to $s^{j+1}$ requires multiplying by $s^2$, not $s$.</p>
+
+<figure class="ink-figure l61-fig" id="fig-pgf-shifts">
+  <svg viewBox="0 0 400 248" width="100%" role="img" aria-label="Four horizontal pipelines turning master-equation sums into s f, s f_s, f_s, and s squared f_s via index shifts and differentiation with respect to s.">
+    <g font-size="10" text-anchor="middle" class="l61-muted">
+      <text x="77" y="26">Master sum</text>
+      <text x="232" y="26">After index shift</text>
+      <text x="354" y="26">PGF</text>
+    </g>
+    <line x1="18" y1="34" x2="382" y2="34" class="l61-grid"/>
+
+    <!-- Row 1: sum_{i>=1} s^i p_{i-1} -> s sum s^j p_j -> s f -->
+    <g>
+      <rect x="18" y="50" width="118" height="32" rx="4" class="l61-box"/>
+      <text x="77" y="70" font-size="11.5" text-anchor="middle">Σ<tspan dy="3" font-size="8">i≥1</tspan><tspan dy="-3"> s</tspan><tspan dy="-4" font-size="8">i</tspan><tspan dy="4"> p</tspan><tspan dy="3" font-size="8">i−1</tspan></text>
+      <line x1="140" y1="66" x2="171" y2="66" class="l61-arrow"/>
+      <polygon points="176,66 169,62.5 169,69.5" fill="currentColor" opacity="0.72"/>
+      <text x="158" y="58" font-size="9.5" text-anchor="middle" opacity="0.78">j = i−1</text>
+      <rect x="180" y="50" width="104" height="32" rx="4" class="l61-box"/>
+      <text x="232" y="70" font-size="11.5" text-anchor="middle">s Σ<tspan dy="3" font-size="8">j≥0</tspan><tspan dy="-3"> s</tspan><tspan dy="-4" font-size="8">j</tspan><tspan dy="4"> p</tspan><tspan dy="3" font-size="8">j</tspan></text>
+      <line x1="288" y1="66" x2="317" y2="66" class="l61-arrow"/>
+      <polygon points="322,66 315,62.5 315,69.5" fill="currentColor" opacity="0.72"/>
+      <text x="305" y="58" font-size="9.5" text-anchor="middle" opacity="0.78">def. f</text>
+      <rect x="326" y="50" width="56" height="32" rx="4" class="l61-box-strong"/>
+      <text x="354" y="70" font-size="13" font-weight="650" text-anchor="middle">s f</text>
+    </g>
+
+    <!-- Row 2: sum_{i>=0} i s^i p_i -> s sum i s^{i-1} p_i -> s f_s -->
+    <g>
+      <rect x="18" y="98" width="118" height="32" rx="4" class="l61-box"/>
+      <text x="77" y="118" font-size="11.5" text-anchor="middle">Σ<tspan dy="3" font-size="8">i≥0</tspan><tspan dy="-3"> i s</tspan><tspan dy="-4" font-size="8">i</tspan><tspan dy="4"> p</tspan><tspan dy="3" font-size="8">i</tspan></text>
+      <line x1="140" y1="114" x2="171" y2="114" class="l61-arrow"/>
+      <polygon points="176,114 169,110.5 169,117.5" fill="currentColor" opacity="0.72"/>
+      <text x="158" y="106" font-size="9.5" text-anchor="middle" opacity="0.78">pull s</text>
+      <rect x="180" y="98" width="104" height="32" rx="4" class="l61-box"/>
+      <text x="232" y="118" font-size="11.5" text-anchor="middle">s Σ<tspan dy="3" font-size="8">i≥1</tspan><tspan dy="-3"> i s</tspan><tspan dy="-4" font-size="8">i−1</tspan><tspan dy="4"> p</tspan><tspan dy="3" font-size="8">i</tspan></text>
+      <line x1="288" y1="114" x2="317" y2="114" class="l61-arrow"/>
+      <polygon points="322,114 315,110.5 315,117.5" fill="currentColor" opacity="0.72"/>
+      <text x="305" y="106" font-size="9.5" text-anchor="middle" opacity="0.78">∂/∂s</text>
+      <rect x="326" y="98" width="56" height="32" rx="4" class="l61-box-strong"/>
+      <text x="354" y="118" font-size="13" font-weight="650" text-anchor="middle">s f<tspan dy="3" font-size="9">s</tspan></text>
+    </g>
+
+    <!-- Row 3: sum_{i>=0} (i+1) s^i p_{i+1} -> sum j s^{j-1} p_j -> f_s -->
+    <g>
+      <rect x="18" y="146" width="118" height="32" rx="4" class="l61-box"/>
+      <text x="77" y="166" font-size="11.2" text-anchor="middle">Σ<tspan dy="3" font-size="8">i≥0</tspan><tspan dy="-3"> (i+1) s</tspan><tspan dy="-4" font-size="8">i</tspan><tspan dy="4"> p</tspan><tspan dy="3" font-size="8">i+1</tspan></text>
+      <line x1="140" y1="162" x2="171" y2="162" class="l61-arrow"/>
+      <polygon points="176,162 169,158.5 169,165.5" fill="currentColor" opacity="0.72"/>
+      <text x="158" y="154" font-size="9.5" text-anchor="middle" opacity="0.78">j = i+1</text>
+      <rect x="180" y="146" width="104" height="32" rx="4" class="l61-box"/>
+      <text x="232" y="166" font-size="11.5" text-anchor="middle">Σ<tspan dy="3" font-size="8">j≥1</tspan><tspan dy="-3"> j s</tspan><tspan dy="-4" font-size="8">j−1</tspan><tspan dy="4"> p</tspan><tspan dy="3" font-size="8">j</tspan></text>
+      <line x1="288" y1="162" x2="317" y2="162" class="l61-arrow"/>
+      <polygon points="322,162 315,158.5 315,165.5" fill="currentColor" opacity="0.72"/>
+      <text x="305" y="154" font-size="9.5" text-anchor="middle" opacity="0.78">∂/∂s</text>
+      <rect x="326" y="146" width="56" height="32" rx="4" class="l61-box-strong"/>
+      <text x="354" y="166" font-size="13" font-weight="650" text-anchor="middle">f<tspan dy="3" font-size="9">s</tspan></text>
+    </g>
+
+    <!-- Row 4: sum_{i>=1} (i-1) s^i p_{i-1} -> s^2 sum j s^{j-1} p_j -> s^2 f_s -->
+    <g>
+      <rect x="18" y="194" width="118" height="32" rx="4" class="l61-box"/>
+      <text x="77" y="214" font-size="11.2" text-anchor="middle">Σ<tspan dy="3" font-size="8">i≥1</tspan><tspan dy="-3"> (i−1) s</tspan><tspan dy="-4" font-size="8">i</tspan><tspan dy="4"> p</tspan><tspan dy="3" font-size="8">i−1</tspan></text>
+      <line x1="140" y1="210" x2="171" y2="210" class="l61-arrow"/>
+      <polygon points="176,210 169,206.5 169,213.5" fill="currentColor" opacity="0.72"/>
+      <text x="158" y="202" font-size="9.5" text-anchor="middle" opacity="0.78">j = i−1</text>
+      <rect x="180" y="194" width="104" height="32" rx="4" class="l61-box"/>
+      <text x="232" y="214" font-size="11.5" text-anchor="middle">s<tspan dy="-4" font-size="8" class="l61-sig-txt">2</tspan><tspan dy="4"> Σ</tspan><tspan dy="3" font-size="8">j≥1</tspan><tspan dy="-3"> j s</tspan><tspan dy="-4" font-size="8">j−1</tspan><tspan dy="4"> p</tspan><tspan dy="3" font-size="8">j</tspan></text>
+      <line x1="288" y1="210" x2="317" y2="210" class="l61-arrow"/>
+      <polygon points="322,210 315,206.5 315,213.5" fill="currentColor" opacity="0.72"/>
+      <text x="305" y="202" font-size="9.5" text-anchor="middle" opacity="0.78">∂/∂s</text>
+      <rect x="326" y="194" width="56" height="32" rx="4" class="l61-box-strong"/>
+      <text x="354" y="214" font-size="13" font-weight="650" text-anchor="middle">s<tspan dy="-4" font-size="9" class="l61-sig-txt">2</tspan><tspan dy="4"> f</tspan><tspan dy="3" font-size="9">s</tspan></text>
+    </g>
+  </svg>
+  <figcaption>The four sum-shift pipelines that collapse a linear master equation into a first-order PDE in $(s, t)$. Notice the highlighted $s^2$ in the bottom row: shifting $j = i - 1$ turns $s^i$ into $s^{j+1} = s^2 \cdot s^{j-1}$, leaving two powers of $s$ outside $f_s$.</figcaption>
+</figure>
+
+<div class="key-idea">
+  <p><strong>PGF sum-shift rules (A4 box [04.5]):</strong> $\sum_{i \ge 1} s^i p_{i-1} = sf$, $\;\sum_{i \ge 0} i s^i p_i = s f_s$, $\;\sum_{i \ge 0} (i+1) s^i p_{i+1} = f_s$, and $\;\sum_{i \ge 1} (i-1) s^i p_{i-1} = s^2 f_s$.</p>
+</div>
+
+<p>These four rules collapse an infinite system of ODEs into a single first-order transport PDE for $f(s, t)$, which we already know how to solve by the method of characteristics from Lesson 3.2 (A4 boxes [04.1] and [04.3]). If you only want the stationary distribution $p_i^*$ after a long time, the shortcut is even faster (A4 box [04.6]): set $f_t = 0$, cancel the common factor $(s - 1)$ that always appears from probability conservation, solve the resulting first-order ODE in $s$, and pin down the integration constant using $f^*(1) = 1$.</p>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: in the birth-inflow sum $\sum_{i=1}^\infty (i - 1) s^i p_{i-1}$, the first nonzero term ($i = 2$) is $1 \cdot s^2 p_1$. Which PGF expression matches that term?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Expand f_s = p_1 + 2 s p_2 + 3 s^2 p_3 + …. Multiplying by s gives s p_1 + 2 s^2 p_2 + …, whose p_1 term has s^1 instead of s^2.">$\;s f_s$</button>
+    <button type="button" data-answer="correct" data-feedback="Exact. Since f_s = p_1 + 2 s p_2 + …, multiplying by s^2 gives s^2 p_1 + 2 s^3 p_2 + …, matching every single term of Σ (i − 1) s^i p_{i−1}.">$\;s^2 f_s$</button>
+    <button type="button" data-answer="wrong" data-feedback="Multiplying f = p_0 + s p_1 + … by s^2 gives s^2 p_0 + s^3 p_1 + …, which has a p_0 term and the wrong coefficient on p_2, p_3, …">$\;s^2 f$</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<p>Try the complete PGF workflow on a clean model where new individuals arrive from outside at constant rate $\beta$ rather than reproducing inside the population.</p>
+
+<section class="exercise" id="ex-s8-2">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 8 · Exercise 2 · A4 [04.3] [04.4] [04.5] [04.6]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">Immigration–death process via generating functions</h3>
+  <p class="ex-cue">Work parts (a)–(d) on paper for 8 minutes: write the $p_0'$ boundary equation separately, apply Rules 1–3, solve the characteristic ODE, and verify your final $f(s, t)$ satisfies the PDE.</p>
+  <p>Consider an immigration–death process. Let $Z_t \in \mathbb{N}_0$ denote the population size. If $Z_t = i$, the death rate is $\mu i$ (each individual dies at rate $\mu$) and the immigration rate is $\beta$ (constant immigration from outside).</p>
+  <ol type="a">
+    <li>Set up the master equations for $p_i(t) = P(Z_t = i)$.</li>
+    <li>Find a partial differential equation for the time evolution of the generating function $f(s, t) = \sum_{i=0}^\infty s^i p_i(t)$.</li>
+    <li>Use the method of characteristics to solve this equation if $Z_0 = 0$. What is $f(s, 0)$ in that case?</li>
+    <li>Find the stationary solution of $f(s, t)$, that is, the solution for $\partial_t f(s, t) = 0$. What is the expected population size $E[Z]$ in that equilibrium?</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>For (a), state $0$ has outflow $\beta p_0$ (immigration still happens when the population is empty!) and inflow $\mu p_1$. For (b), multiply by $s^i$, sum over $i \ge 0$, and use Rules 1, 2, and 3 to reach $f_t + \mu(s - 1)f_s = \beta(s - 1)f$. For (c), use the non-homogeneous characteristic recipe (A4 box [04.3]): first solve $S'(\tau) = \mu(S - 1)$ with $S(0) = s_0$, invert $S(t; s_0) = s$ for $s_0 = g(s, t)$, and solve $v'(\tau) = \beta(S(\tau; s_0) - 1)\,v(\tau)$ with $v(0) = f(s_0, 0) = 1$. For (d), set $f_t = 0$, cancel $(s - 1)$, and normalize via $f^*(1) = 1$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Master equations.</strong> From state $i \ge 0$, an immigration moves $i \to i + 1$ at constant rate $\beta$, and a death moves $i \to i - 1$ at rate $\mu i$ (only possible when $i \ge 1$). Balancing inflow minus outflow gives</p>
+    <div class="math-scroll">
+    $$\begin{aligned}
+    p_0'(t) &= -\beta p_0(t) + \mu p_1(t), \\
+    p_i'(t) &= -(\beta + \mu i)\,p_i(t) + \beta\,p_{i-1}(t) + \mu(i + 1)\,p_{i+1}(t), \qquad i \ge 1.
+    \end{aligned}$$
+    </div>
+    <p>Check that state $0$ is <em>not</em> absorbing here: even when $Z_t = 0$, immigrants still arrive at rate $\beta$, producing the outflow $-\beta p_0$.</p>
+
+    <p><strong>(b) PDE for the generating function.</strong> Multiply the $i = 0$ equation by $s^0 = 1$, multiply the $i \ge 1$ equations by $s^i$, and sum all of them together:</p>
+    <div class="math-scroll">
+    $$\begin{aligned}
+    f_t(s, t) &= \sum_{i=0}^{\infty} s^i p_i'(t) \\
+    &= (-\beta p_0 + \mu p_1) + \sum_{i=1}^{\infty} s^i \Big[-(\beta + \mu i)p_i + \beta p_{i-1} + \mu(i + 1)p_{i+1}\Big].
+    \end{aligned}$$
+    </div>
+    <p>Merge the $i = 0$ terms into the matching sums: $-\beta p_0$ combines with $-\beta \sum_{i=1}^\infty s^i p_i$ to form $-\beta \sum_{i=0}^\infty s^i p_i = -\beta f$, and $\mu p_1 = \mu(0 + 1)s^0 p_{0+1}$ combines with $\mu \sum_{i=1}^\infty (i + 1)s^i p_{i+1}$ to start at $i = 0$. Now apply Rules 1, 2, and 3:</p>
+    <div class="math-scroll">
+    $$\begin{aligned}
+    f_t(s, t) &= -\beta \underbrace{\sum_{i=0}^{\infty} s^i p_i}_{f} - \mu \underbrace{\sum_{i=1}^{\infty} i s^i p_i}_{s f_s} + \beta \underbrace{\sum_{i=1}^{\infty} s^i p_{i-1}}_{s f} + \mu \underbrace{\sum_{i=0}^{\infty} (i + 1)s^i p_{i+1}}_{f_s} \\
+    &= \beta(s - 1)f - \mu(s - 1)f_s.
+    \end{aligned}$$
+    </div>
+    <p>Moving the $f_s$ term to the left-hand side puts the PDE in standard transport form:</p>
+    <div class="math-scroll">
+    $$f_t(s, t) + \mu(s - 1)\,f_s(s, t) = \beta(s - 1)\,f(s, t).$$
+    </div>
+
+    <p><strong>(c) Method of characteristics with $Z_0 = 0$.</strong> Starting from $Z_0 = 0$ means $p_0(0) = 1$ and $p_i(0) = 0$ for $i \ge 1$, so the initial generating function is</p>
+    <div class="math-scroll">
+    $$f(s, 0) = s^0 \cdot 1 + 0 = 1.$$
+    </div>
+    <p>Compare the PDE $f_t + \mu(s - 1)f_s = \beta(s - 1)f$ with the non-homogeneous transport template $u_t + a(s)u_s = h(s)u$, where $a(s) = \mu(s - 1)$ and $h(s) = \beta(s - 1)$.</p>
+    <p><em>Step 1 (characteristic curve):</em> solve $S'(\tau) = \mu(S(\tau) - 1)$ with $S(0) = s_0$. Setting $w(\tau) = S(\tau) - 1$ gives $w' = \mu w$ and $w(0) = s_0 - 1$, so $w(\tau) = (s_0 - 1)e^{\mu \tau}$ and</p>
+    <div class="math-scroll">
+    $$S(\tau; s_0) = 1 + (s_0 - 1)e^{\mu \tau}.$$
+    </div>
+    <p><em>Step 2 (invert for $s_0$ at time $t$):</em> set $S(t; s_0) = s$ and isolate $s_0$:</p>
+    <div class="math-scroll">
+    $$1 + (s_0 - 1)e^{\mu t} = s \quad\Longrightarrow\quad s_0 - 1 = (s - 1)e^{-\mu t} \quad\Longrightarrow\quad s_0 = g(s, t) = 1 + (s - 1)e^{-\mu t}.$$
+    </div>
+    <p><em>Step 3 (solve along the characteristic):</em> let $v(\tau) = f(S(\tau; s_0), \tau)$. By the chain rule and the PDE,</p>
+    <div class="math-scroll">
+    $$v'(\tau) = \beta\big(S(\tau; s_0) - 1\big)v(\tau) = \beta(s_0 - 1)e^{\mu \tau}\,v(\tau), \qquad v(0) = f(s_0, 0) = 1.$$
+    </div>
+    <p>Separate variables and integrate from $\tau = 0$ to $\tau = t$:</p>
+    <div class="math-scroll">
+    $$\ln v(t) - \ln 1 = \beta(s_0 - 1)\int_0^t e^{\mu \tau}\,d\tau = \beta(s_0 - 1)\left[\frac{e^{\mu \tau}}{\mu}\right]_0^t = \frac{\beta}{\mu}(s_0 - 1)\big(e^{\mu t} - 1\big).$$
+    </div>
+    <p>Now substitute $s_0 - 1 = (s - 1)e^{-\mu t}$ from Step 2 and distribute $e^{-\mu t}$ into $(e^{\mu t} - 1)$:</p>
+    <div class="math-scroll">
+    $$\ln f(s, t) = \frac{\beta}{\mu}(s - 1)e^{-\mu t}\big(e^{\mu t} - 1\big) = \frac{\beta}{\mu}(s - 1)\big(1 - e^{-\mu t}\big),$$
+    </div>
+    <p>which yields the exact solution</p>
+    <div class="math-scroll">
+    $$f(s, t) = \exp\!\left(\frac{\beta}{\mu}(s - 1)\big(1 - e^{-\mu t}\big)\right).$$
+    </div>
+    <p>Quick check on the PDE: $f_t = \beta(s - 1)e^{-\mu t}f$ and $f_s = \frac{\beta}{\mu}(1 - e^{-\mu t})f$, so $f_t + \mu(s - 1)f_s = \beta(s - 1)\big(e^{-\mu t} + 1 - e^{-\mu t}\big)f = \beta(s - 1)f$. Also $f(s, 0) = e^0 = 1$ and $f(1, t) = e^0 = 1$. Expanding in $s$ reveals that $Z_t \sim \mathrm{Poisson}\!\big(\frac{\beta}{\mu}(1 - e^{-\mu t})\big)$ at every time $t$.</p>
+
+    <p><strong>(d) Stationary PGF and expected size.</strong> Set $\partial_t f = 0$ in the PDE:</p>
+    <div class="math-scroll">
+    $$\mu(s - 1)\,\frac{df^*}{ds}(s) = \beta(s - 1)\,f^*(s).$$
+    </div>
+    <p>For $s \ne 1$, divide both sides by $\mu(s - 1)$ to obtain $(f^*)'(s) = \frac{\beta}{\mu}f^*(s)$, whose general solution is $f^*(s) = C e^{(\beta/\mu)s}$ (which extends smoothly to $s = 1$). Fix the constant $C$ using $f^*(1) = 1$:</p>
+    <div class="math-scroll">
+    $$1 = f^*(1) = C e^{\beta/\mu} \quad\Longrightarrow\quad C = e^{-\beta/\mu} \quad\Longrightarrow\quad f^*(s) = \exp\!\left(\frac{\beta}{\mu}(s - 1)\right).$$
+    </div>
+    <p>This matches $\lim_{t \to \infty} f(s, t)$ from part (c) and is the PGF of a $\mathrm{Poisson}(\beta/\mu)$ distribution. Differentiating at $s = 1$ gives the equilibrium mean:</p>
+    <div class="math-scroll">
+    $$E[Z] = (f^*)'(1) = \left.\frac{\beta}{\mu}\exp\!\left(\frac{\beta}{\mu}(s - 1)\right)\right|_{s=1} = \frac{\beta}{\mu}.$$
+    </div>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s8-2">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s8-2" hidden>Exercise: Sheet 8 Ex. 2 (Immigration-death process via PGF, A4 [04.3]-[04.6]).
+Sub-parts to walk me through one at a time:
+(a) Master equations: p_0' = -beta p_0 + mu p_1; p_i' = -(beta + mu i) p_i + beta p_{i-1} + mu (i+1) p_{i+1} for i >= 1.
+(b) PGF PDE via Rules 1-3: f_t + mu (s - 1) f_s = beta (s - 1) f.
+(c) Characteristics with Z_0 = 0 => f(s,0) = 1: S(tau; s_0) = 1 + (s_0 - 1) e^{mu tau}, invert s_0 - 1 = (s - 1) e^{-mu t}, integrate v'/v = beta (s_0 - 1) e^{mu tau} to get f(s,t) = exp((beta/mu)(s - 1)(1 - e^{-mu t})).
+(d) Stationary PGF (f_t = 0): cancel (s - 1), solve (f^*)' = (beta/mu) f^*, normalize f^*(1) = 1 => f^*(s) = exp((beta/mu)(s - 1)) [Poisson(beta/mu)], E[Z] = (f^*)'(1) = beta/mu.</pre>
+</section>
+
+<h2>4. Solving linear birth–death and finding the outbreak threshold</h2>
+
+<p>Now apply the exact same PGF machinery to the linear birth–death master equations from Section 1. Multiply $p_0' = \mu p_1$ by $s^0$ and the $i \ge 1$ equations by $s^i$, then sum over all $i \ge 0$:</p>
+
+<div class="math-scroll">
+$$f_t(s, t) = \mu p_1 + \sum_{i=1}^{\infty} s^i\Big[-i(\beta + \mu)p_i + (i - 1)\beta p_{i-1} + (i + 1)\mu p_{i+1}\Big].$$
+</div>
+
+<p>Watch how cleanly the boundary term $\mu p_1$ merges with the third sum: it is simply the $i = 0$ term of $\mu \sum_{i=0}^\infty (i + 1) s^i p_{i+1}$. Applying Rules 2, 3, and 4 turns all three sums into multiples of $f_s$:</p>
+
+<div class="math-scroll">
+$$\begin{aligned}
+f_t(s, t) &= -(\beta + \mu)\underbrace{\sum_{i=1}^{\infty} i s^i p_i}_{s f_s} + \beta\underbrace{\sum_{i=1}^{\infty} (i - 1) s^i p_{i-1}}_{s^2 f_s} + \mu\underbrace{\sum_{i=0}^{\infty} (i + 1) s^i p_{i+1}}_{f_s} \\
+&= \big(\beta s^2 - (\beta + \mu)s + \mu\big)\,f_s(s, t).
+\end{aligned}$$
+</div>
+
+<p>Factor that quadratic by checking $s = 1$: $\beta - (\beta + \mu) + \mu = 0$, so $(s - 1)$ is a factor, and multiplying out confirms $\beta s^2 - (\beta + \mu)s + \mu = (\beta s - \mu)(s - 1)$. Bringing it to the left-hand side gives a homogeneous transport PDE (no $f$ term on the right-hand side at all!):</p>
+
+<div class="math-scroll">
+$$f_t(s, t) - (\beta s - \mu)(s - 1)\,f_s(s, t) = 0.$$
+</div>
+
+<p>Assume we start from a single individual, $Z_0 = 1$, which sets the initial condition $f(s, 0) = s$. Because the right-hand side of the PDE is zero, $f(S(\tau), \tau)$ stays constant along any characteristic curve $S(\tau)$ satisfying</p>
+
+<div class="math-scroll">
+$$S'(\tau) = -(\beta S - \mu)(S - 1), \qquad S(0) = s_0.$$
+</div>
+
+<p>For $\beta \ne \mu$, separate variables and integrate from $\tau = 0$ to $\tau = t$ (so $S$ moves from $s_0$ to $S(t)$). Check the partial-fraction decomposition by putting the two fractions back over a common denominator:</p>
+
+<div class="math-scroll">
+$$\frac{1}{(u - 1)(\beta u - \mu)} = \frac{1}{\beta - \mu}\left(\frac{1}{u - 1} - \frac{\beta}{\beta u - \mu}\right).$$
+</div>
+
+<p>Integrating both sides from $0$ to $t$ gives</p>
+
+<div class="math-scroll">
+$$-t = \int_{s_0}^{S} \frac{du}{(u - 1)(\beta u - \mu)} = \frac{1}{\beta - \mu}\left[\ln\!\left|\frac{u - 1}{\beta u - \mu}\right|\right]_{s_0}^{S} = \frac{1}{\beta - \mu}\ln\!\left(\frac{S - 1}{\beta S - \mu}\cdot\frac{\beta s_0 - \mu}{s_0 - 1}\right).$$
+</div>
+
+<p>The absolute-value bars drop cleanly because $u = 1$ and $u = \mu/\beta$ are equilibria of $S'(\tau) = -(\beta S - \mu)(S - 1)$, so no characteristic trajectory can cross them; hence $\frac{S - 1}{\beta S - \mu}$ and $\frac{s_0 - 1}{\beta s_0 - \mu}$ always share the same sign, making their ratio positive.</p>
+
+<p>Multiply by $\beta - \mu$ and exponentiate both sides. Write $E = e^{-(\beta - \mu)t}$ for a moment so the algebra stays tidy while we solve for $s_0$:</p>
+
+<div class="math-scroll">
+$$\frac{S - 1}{\beta S - \mu}\cdot\frac{\beta s_0 - \mu}{s_0 - 1} = E \quad\Longrightarrow\quad (S - 1)(\beta s_0 - \mu) = (\beta S - \mu)E\,(s_0 - 1).$$
+</div>
+
+<p>Collect the terms containing $s_0$ on the left and the remaining terms on the right:</p>
+
+<div class="math-scroll">
+$$s_0\Big[\beta(S - 1) - (\beta S - \mu)E\Big] = \mu(S - 1) - (\beta S - \mu)E.$$
+</div>
+
+<p>Because $f$ is constant along the characteristic, $f(S, t) = f(s_0, 0) = s_0$. Renaming the endpoint $S$ back to $s$ and substituting $E = e^{-(\beta - \mu)t}$ yields the exact probability generating function for one initial individual ($\beta \ne \mu$):</p>
+
+<div class="math-scroll">
+$$f(s, t) = \frac{\mu(s - 1) - (\beta s - \mu)e^{-(\beta - \mu)t}}{\beta(s - 1) - (\beta s - \mu)e^{-(\beta - \mu)t}}.$$
+</div>
+
+<p>Writing $f = N/D$ with $E = e^{-(\beta - \mu)t}$, we have $N(1) = D(1) = -(\beta - \mu)E$, $N'(s) = \mu - \beta E$, and $D'(s) = \beta - \beta E$, so the quotient rule gives the expected population size $E[Z_t] = f_s(1, t) = \frac{N'(1) - D'(1)}{D(1)} = \frac{-(\beta - \mu)}{-(\beta - \mu)E} = e^{(\beta - \mu)t}$, matching the deterministic linear ODE $z' = (\beta - \mu)z$. Evaluating at $s = 0$ instead gives the extinction probability $p_0(t) = f(0, t)$ by time $t$:</p>
+
+<div class="math-scroll">
+$$p_0(t) = f(0, t) = \frac{-\mu + \mu e^{-(\beta - \mu)t}}{-\beta + \mu e^{-(\beta - \mu)t}} = \frac{\mu\big(1 - e^{-(\beta - \mu)t}\big)}{\beta - \mu e^{-(\beta - \mu)t}}.$$
+</div>
+
+<p>Now let $t \to \infty$ to find the <strong>ultimate extinction probability</strong> $q = \lim_{t \to \infty} p_0(t)$. Pause carefully on the sign of the exponent $-(\beta - \mu)t$, because it flips across the threshold $\beta = \mu$:</p>
+
+<ul>
+  <li><strong>Subcritical ($\beta \lt \mu$):</strong> here $-(\beta - \mu) = \mu - \beta \gt 0$, so $e^{-(\beta - \mu)t} \to +\infty$. Dividing numerator and denominator by $e^{-(\beta - \mu)t}$ leaves $p_0(t) = \frac{\mu e^{(\beta - \mu)t} - \mu}{\beta e^{(\beta - \mu)t} - \mu} \to \frac{-\mu}{-\mu} = 1$. Extinction is certain.</li>
+  <li><strong>Supercritical ($\beta \gt \mu$):</strong> here $-(\beta - \mu) \lt 0$, so $e^{-(\beta - \mu)t} \to 0$, leaving $p_0(t) \to \frac{\mu}{\beta} \lt 1$. Even though the mean $e^{(\beta - \mu)t}$ grows exponentially, a fraction $\mu/\beta$ of realizations still die out early!</li>
+  <li><strong>Critical ($\beta = \mu$):</strong> rewriting the denominator as $\beta - \mu e^{-(\beta-\mu)t} = (\beta - \mu) + \mu\big(1 - e^{-(\beta-\mu)t}\big)$ and using $1 - e^{-(\beta-\mu)t} \approx (\beta - \mu)t$ turns it into $(\beta - \mu)(1 + \mu t)$, while the numerator is $\approx \mu(\beta - \mu)t$; cancelling $(\beta - \mu)$ and sending $\mu \to \beta$ yields $p_0(t) = \frac{\beta t}{1 + \beta t} \to 1$. Right at the threshold, extinction is still certain, though it takes much longer to happen.</li>
+</ul>
+
+<p>Recall how the ratio $\beta/\mu$ connects to the <strong>basic reproduction number</strong> $R_0$. One individual lives for a random exponential lifetime $T \sim \mathrm{Exp}(\mu)$ with mean $E[T] = 1/\mu$, and produces offspring at rate $\beta$ while alive, so its expected total number of offspring is $R_0 = E[\beta T] = \beta/\mu$. In terms of $R_0$, the ultimate extinction probability from one initial individual is simply</p>
+
+<div class="key-idea">
+  <div class="math-scroll">
+  $$q = \lim_{t \to \infty} P(Z_t = 0) = \min\!\left(1,\, \frac{\mu}{\beta}\right) = \min\!\left(1,\, \frac{1}{R_0}\right).$$
+  </div>
+  <p><strong>Major outbreak probability (A4 boxes [01.6] &amp; [08.3]):</strong> Starting from $Z_0 = 1$ case with $R_0 \gt 1$, a major outbreak occurs with probability $1 - q = 1 - 1/R_0$. Starting from $Z_0 = k$ independent cases, $f_k(s, 0) = s^k$ gives $f_k(s, t) = [f(s, t)]^k$: all $k$ lineages must die out for total extinction (probability $q^k$), so the chance of a major outbreak rises to $1 - (1/R_0)^k$.</p>
+</div>
+
+<p>Slide $R_0$ across the threshold $R_0 = 1$ below and switch between one and two initial cases to see how steeply the risk of a major outbreak climbs once $R_0$ crosses $1$.</p>
+
+<figure class="ink-figure l61-fig" id="fig-outbreak-threshold">
+  <svg viewBox="0 0 360 236" width="100%" role="img" aria-label="Plot of major outbreak probability 1 minus (1/R0)^k versus R0 from 0 to 5, showing a sharp threshold at R0 = 1.">
+    <!-- Subcritical shading (0 <= R0 <= 1) -->
+    <rect x="46" y="32" width="58.4" height="158" fill="currentColor" opacity="0.045"/>
+    <text x="75" y="174" font-size="10" text-anchor="middle" class="l61-muted">q = 1</text>
+
+    <!-- Grid & asymptote -->
+    <line x1="46" y1="32" x2="338" y2="32" class="l61-dash" opacity="0.55"/>
+    <line x1="46" y1="111" x2="338" y2="111" class="l61-grid"/>
+    <line x1="104.4" y1="32" x2="104.4" y2="190" class="l61-dash"/>
+
+    <!-- Axes -->
+    <line x1="46" y1="190" x2="344" y2="190" class="l61-axis"/>
+    <line x1="46" y1="190" x2="46" y2="26" class="l61-axis"/>
+
+    <!-- Y-axis ticks & labels -->
+    <g font-size="10" text-anchor="end" class="l61-muted">
+      <line x1="42" y1="190" x2="46" y2="190" class="l61-axis"/>
+      <text x="38" y="193">0</text>
+      <line x1="42" y1="111" x2="46" y2="111" class="l61-axis"/>
+      <text x="38" y="114">0.5</text>
+      <line x1="42" y1="32" x2="46" y2="32" class="l61-axis"/>
+      <text x="38" y="35">1</text>
+    </g>
+    <text x="46" y="19" font-size="10.5" text-anchor="middle" font-weight="600">P(outbreak)</text>
+
+    <!-- X-axis ticks & labels -->
+    <g font-size="10" text-anchor="middle" class="l61-muted">
+      <line x1="46" y1="190" x2="46" y2="194" class="l61-axis"/>
+      <text x="46" y="206">0</text>
+      <line x1="104.4" y1="190" x2="104.4" y2="194" class="l61-axis"/>
+      <line x1="162.8" y1="190" x2="162.8" y2="194" class="l61-axis"/>
+      <text x="162.8" y="206">2</text>
+      <line x1="221.2" y1="190" x2="221.2" y2="194" class="l61-axis"/>
+      <text x="221.2" y="206">3</text>
+      <line x1="279.6" y1="190" x2="279.6" y2="194" class="l61-axis"/>
+      <text x="279.6" y="206">4</text>
+      <line x1="338" y1="190" x2="338" y2="194" class="l61-axis"/>
+      <text x="338" y="206">5</text>
+    </g>
+    <text x="104.4" y="206" font-size="10.5" text-anchor="middle" font-weight="650">1</text>
+    <text x="344" y="222" font-size="10.5" text-anchor="end" font-weight="600">R<tspan dy="2.5" font-size="8">0</tspan></text>
+
+    <!-- Curves -->
+    <path data-curve-1 class="l61-curve" d=""/>
+    <path data-curve-2 class="l61-curve-alt" d=""/>
+
+    <!-- Clean curve tags placed where curves are well separated and shifted dynamically if guide lines approach -->
+    <text x="196" y="126" font-size="10" text-anchor="start" data-tag-1>Z<tspan dy="2.5" font-size="8">0</tspan><tspan dy="-2.5"> = 1</tspan></text>
+    <text x="160" y="52" font-size="10" text-anchor="end" class="l61-muted" data-tag-2>Z<tspan dy="2.5" font-size="8">0</tspan><tspan dy="-2.5"> = 2</tspan></text>
+
+    <!-- Active guide lines & dot -->
+    <line data-drop-x class="l61-sig-line" x1="0" y1="0" x2="0" y2="190"/>
+    <line data-drop-y class="l61-sig-line" x1="46" y1="0" x2="0" y2="0"/>
+    <circle data-dot class="l61-sig-dot" cx="0" cy="0" r="4.5"/>
+  </svg>
+  <div class="ink-controls">
+    <label class="ink-range">R<sub>0</sub> <input type="range" min="0.4" max="5.0" step="0.05" value="3.30" data-r0> <output data-r0-out>3.30</output></label>
+    <span class="l61-sep">·</span>
+    <button type="button" data-z0="1" aria-pressed="true">Z<sub>0</sub> = 1</button>
+    <button type="button" data-z0="2" aria-pressed="false">Z<sub>0</sub> = 2</button>
+  </div>
+  <p class="ink-readout" data-readout aria-live="polite"></p>
+  <figcaption>Major outbreak probability $\max\big(0, 1 - (1/R_0)^{Z_0}\big)$ as a function of $R_0 = \beta/\mu$. Below the threshold $R_0 = 1$, extinction is guaranteed ($q = 1$). Above $R_0 = 1$, starting with two independent cases squares the extinction chance from $q$ down to $q^2$.</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: suppose a pathogen has $R_0 = 2$, and two independent infected travelers arrive in a fully susceptible city ($Z_0 = 2$). What is the probability of a major outbreak?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="50% is the outbreak probability for a single case (1 − 1/2 = 0.5). With two independent chains, both must die out to prevent an outbreak, which has probability (1/2)² = 1/4.">50%</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Each independent chain goes extinct with probability q = 1/R₀ = 1/2, so total extinction occurs with probability q² = 1/4, leaving 1 − 1/4 = 3/4 = 75% for a major outbreak.">75%</button>
+    <button type="button" data-answer="wrong" data-feedback="Even with R₀ = 2 and two initial cases, both individuals can still recover before transmitting. Total extinction drops to (1/2)² = 25%, not zero.">100%</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<p>The next exercise puts the linear birth–death PDE to work in two ways: first you solve the pure birth special case ($\mu = 0$) from scratch and unpack its full discrete distribution, and then you use that exact distribution to prove that a linear birth–death process cannot explode to infinitely many births in finite time.</p>
+
+<section class="exercise" id="ex-s8-3">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 8 · Exercise 3 · A4 [04.1] [04.5] [08.3]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">Pure birth distribution &amp; finite births via living and ghost individuals</h3>
+  <p class="ex-cue">Do part (a) cleanly on paper via the PGF PDE and a geometric series; for part (b), sketch the living/ghost rules on paper and verify the behavior of both counts (living alone and living plus ghosts) before opening the proof.</p>
+  <ol type="a">
+    <li>Consider a pure birth process ($\mu = 0$, $\beta \gt 0$), starting at $t = 0$ with one individual. What is the distribution at time $t$?</li>
+    <li>Consider a linear birth–death process; couple this process with a pure birth process (mortality is zero) via colouring the individuals, that is, introducing "living" and "ghost" individuals. Show that we only have a finite number of birth events a.s. in a given time interval $[0, T]$.</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>For (a), set $\mu = 0$ in the birth–death PGF PDE to get $f_t - \beta s(s - 1)f_s = 0$ with $f(s, 0) = s$. Solve $S' = -\beta S(S - 1)$ using $\frac{1}{u(u - 1)} = \frac{1}{u - 1} - \frac{1}{u}$, isolate $s_0$, and expand $\frac{1}{1 - s(1 - e^{-\beta t})}$ as a geometric series. For (b), instead of removing a dying individual, turn it into a ghost that keeps giving birth to new ghosts at rate $\beta$. Then living individuals follow the birth–death process while living $+$ ghosts follow the pure birth process from part (a).</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Distribution of the pure birth process ($\mu = 0$, $Z_0 = 1$).</strong> With no deaths, $p_0'(t) = 0$ and $p_i'(t) = -i\beta p_i(t) + (i - 1)\beta p_{i-1}(t)$ for $i \ge 1$. Multiplying by $s^i$, summing over $i \ge 0$, and applying Rules 2 and 4 gives the homogeneous transport PDE</p>
+    <div class="math-scroll">
+    $$f_t(s, t) = -\beta s f_s + \beta s^2 f_s = \beta s(s - 1)f_s \quad\Longleftrightarrow\quad f_t(s, t) - \beta s(s - 1)\,f_s(s, t) = 0,$$
+    </div>
+    <p>with initial condition $f(s, 0) = s$ (since $Z_0 = 1$).</p>
+    <p>Along a characteristic curve $S(\tau)$ starting at $S(0) = s_0 \in (0, 1)$, we have $S'(\tau) = -\beta S(S - 1)$ and $f(S(\tau), \tau) = f(s_0, 0) = s_0$. Because $0$ and $1$ are equilibria of $S'$, the trajectory stays trapped in $(0, 1)$, so $1 - S(\tau) \gt 0$ and $S(\tau) \gt 0$ throughout and the absolute-value bars drop cleanly. Separate variables using $\frac{1}{u(u - 1)} = \frac{1}{u - 1} - \frac{1}{u}$ and integrate from $0$ to $t$:</p>
+    <div class="math-scroll">
+    $$-\beta t = \int_{s_0}^{S} \left(\frac{1}{u - 1} - \frac{1}{u}\right)du = \left[\ln\!\left|\frac{u - 1}{u}\right|\right]_{s_0}^{S} = \ln\!\left(\frac{1 - S}{S}\cdot\frac{s_0}{1 - s_0}\right).$$
+    </div>
+    <p>Exponentiate both sides and solve for $s_0$:</p>
+    <div class="math-scroll">
+    $$\frac{1 - S}{S}\cdot\frac{s_0}{1 - s_0} = e^{-\beta t} \quad\Longrightarrow\quad \frac{1 - s_0}{s_0} = \frac{1 - S}{S}\,e^{\beta t} \quad\Longrightarrow\quad \frac{1}{s_0} = 1 + \frac{1 - S}{S}\,e^{\beta t} = \frac{S + (1 - S)e^{\beta t}}{S}.$$
+    </div>
+    <p>Invert the fraction, multiply numerator and denominator by $e^{-\beta t}$, and rename $S$ back to $s$:</p>
+    <div class="math-scroll">
+    $$f(s, t) = s_0 = \frac{s\,e^{-\beta t}}{s\,e^{-\beta t} + (1 - s)} = \frac{s\,e^{-\beta t}}{1 - s\big(1 - e^{-\beta t}\big)}.$$
+    </div>
+    <p>(Notice this matches setting $\mu = 0$ directly in the general birth–death formula from Section 4.) For any $s \in [0, 1)$ and $t \ge 0$, we have $0 \le s(1 - e^{-\beta t}) \lt 1$, so we can expand the denominator with the geometric series $\frac{1}{1 - r} = \sum_{j=0}^\infty r^j$:</p>
+    <div class="math-scroll">
+    $$f(s, t) = s\,e^{-\beta t}\sum_{j=0}^{\infty} s^j\big(1 - e^{-\beta t}\big)^j = \sum_{j=0}^{\infty} s^{j+1}\,e^{-\beta t}\big(1 - e^{-\beta t}\big)^j = \sum_{k=1}^{\infty} s^k\,e^{-\beta t}\big(1 - e^{-\beta t}\big)^{k-1},$$
+    </div>
+    <p>where we shifted $k = j + 1$ in the last step. Reading off the coefficient of $s^k$ gives $p_0(t) = 0$ and</p>
+    <div class="math-scroll">
+    $$P(Z_t = k) = e^{-\beta t}\big(1 - e^{-\beta t}\big)^{k-1}, \qquad k = 1, 2, 3, \dots$$
+    </div>
+    <p>At any fixed time $t \ge 0$, $Z_t$ follows a <strong>shifted geometric distribution</strong> on $\{1, 2, 3, \dots\}$ with success parameter $p = e^{-\beta t}$ (and mean $E[Z_t] = 1/p = e^{\beta t}$).</p>
+
+    <p><strong>(b) Living–ghost coupling and almost-sure finiteness of births on $[0, T]$.</strong> Construct two populations simultaneously on the same probability space: $X_t$ counts <em>living</em> individuals and $G_t$ counts <em>ghost</em> individuals, starting from $X_0 = 1$ and $G_0 = 0$ (total $Y_0 = X_0 + G_0 = 1$). Define the transitions by two simple rules:</p>
+    <ol>
+      <li><strong>Births:</strong> every individual (living or ghost) gives birth at constant per-capita rate $\beta$. A newborn inherits its parent's color: a living parent adds $+1$ to $X_t$, while a ghost parent adds $+1$ to $G_t$.</li>
+      <li><strong>Deaths (becoming a ghost):</strong> every living individual turns into a ghost at per-capita rate $\mu$ ($X_t \to X_t - 1$, $G_t \to G_t + 1$). Ghosts never disappear.</li>
+    </ol>
+    <p>Now check the two marginal processes—that is, the distribution of each count watched on its own—in the coupled pair $(X_t, G_t)$:</p>
+    <ul>
+      <li>Watching only the living individuals $X_t$, births happen at rate $\beta X_t$ (only living parents make living babies) and deaths happen at rate $\mu X_t$. So $X_t$ is an exact <strong>linear birth–death process</strong> with rates $(\beta, \mu)$.</li>
+      <li>Watching the combined total $Y_t = X_t + G_t$, every individual gives birth at rate $\beta$, so $Y_t$ jumps up by $1$ at rate $\beta Y_t$. Whenever a living individual turns into a ghost, $X_t$ drops by $1$ and $G_t$ rises by $1$, leaving $Y_t$ completely unchanged. So $Y_t$ is an exact <strong>pure birth process</strong> with birth rate $\beta$ and death rate $0$.</li>
+    </ul>
+    <p>Every birth in the living process $X_t$ is also a birth in the combined pure birth process $Y_t$ (which simply adds ghost births on top). Because $Y_t$ never decreases, the total number of births in $Y$ during $[0, T]$ is $Y_T - Y_0 = Y_T - 1$. Letting $\hat{B}_X(T)$ denote the number of birth events in the linear birth–death process on $[0, T]$, we get a pathwise bound—an inequality that holds along every individual random trajectory:</p>
+    <div class="math-scroll">
+    $$0 \le \hat{B}_X(T) \le Y_T - 1.$$
+    </div>
+    <p>From part (a), $Y_T$ has the shifted geometric distribution $P(Y_T = k) = e^{-\beta T}(1 - e^{-\beta T})^{k-1}$ for $k = 1, 2, \dots$. Summing these probabilities over all finite integers $k \ge 1$ gives</p>
+    <div class="math-scroll">
+    $$P(Y_T \lt \infty) = \sum_{k=1}^{\infty} e^{-\beta T}\big(1 - e^{-\beta T}\big)^{k-1} = \frac{e^{-\beta T}}{1 - \big(1 - e^{-\beta T}\big)} = 1.$$
+    </div>
+    <p>Hence $P(Y_T = \infty) = 0$ (no probability mass escapes to infinity in finite time). By the bound $\hat{B}_X(T) \le Y_T - 1$, it follows immediately that $P(\hat{B}_X(T) = \infty) \le P(Y_T = \infty) = 0$, so the linear birth–death process experiences only finitely many birth events on $[0, T]$ almost surely. (If the process starts with $X_0 = k_0 \ge 1$ living individuals, $Y_T$ is the sum of $k_0$ independent copies of the $k_0 = 1$ pure birth count, each finite almost surely, so their sum is still finite almost surely.)</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s8-3">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s8-3" hidden>Exercise: Sheet 8 Ex. 3 (Pure birth distribution &amp; living-ghost coupling, A4 [04.1] [04.5] [08.3]).
+Sub-parts to walk me through one at a time:
+(a) Pure birth (mu = 0, beta > 0, Z_0 = 1): PGF PDE f_t - beta s (s - 1) f_s = 0 with f(s,0) = s; solve characteristic ODE S' = -beta S(S - 1) via partial fractions to get f(s,t) = s e^{-beta t} / (1 - s(1 - e^{-beta t})); expand geometric series to get P(Z_t = k) = e^{-beta t}(1 - e^{-beta t})^{k-1} for k >= 1.
+(b) Living + ghost coupling: living X_t and ghosts G_t both reproduce at rate beta inheriting color; living turn into ghosts at rate mu. Verify X_t is linear birth-death, Y_t = X_t + G_t is pure birth, births in X on [0,T] <= Y_T - 1, and sum_{k>=1} P(Y_T = k) = 1 => P(Y_T = inf) = 0 => finitely many births a.s.</pre>
+</section>
+
+<h2>5. Early outbreak growth and estimating $R_0$ from log data</h2>
+
+<p>Once an outbreak survives the early stochastic hurdle and reaches dozens of cases, random fluctuations average out and the infected count tracks its expected exponential growth. Return to the SIR equation $I' = \beta S I - \alpha I$ at the start of an epidemic, where $I \ll N$ and the susceptible count $S$ stays practically constant. Factoring out $I$ turns it into a linear ODE:</p>
+
+<div class="math-scroll">
+$$I'(t) = (\beta S - \alpha)\,I(t) = \lambda\,I(t), \qquad \lambda := \beta S - \alpha.$$
+</div>
+
+<p>Here $\lambda$ is the net exponential growth rate (the exact counterpart of $\beta_{\text{eff}} - \mu$ in the linear birth–death mean $E[Z_t] = Z_0 e^{(\beta_{\text{eff}} - \mu)t}$). Solving $I' = \lambda I$ gives $I(t) = I_0 e^{\lambda t}$, and taking natural logarithms straightens that exponential curve into a line:</p>
+
+<div class="math-scroll">
+$$\ln I(t) = \ln I_0 + \lambda t.$$
+</div>
+
+<p>Fitting a straight line to $\ln I(t)$ versus time $t$ reads the growth rate $\lambda$ straight off the slope. Notice, though, that $\lambda$ alone cannot pin down the basic reproduction number $R_0 = \beta S / \alpha$: a disease that spreads fast because people stay sick for a long time has a much higher $R_0$ than one with the same daily growth rate $\lambda$ but a brief infectious period. You need one extra clinical number, the mean infectious period $T_{\text{inf}} = 1/\alpha$ (so the recovery rate is $\alpha = 1/T_{\text{inf}}$). Rearranging $\lambda = \beta S - \alpha$ gives $\beta S = \lambda + \alpha$, and dividing by $\alpha$ connects all three quantities cleanly:</p>
+
+<div class="key-idea">
+  <div class="math-scroll">
+  $$R_0 = \frac{\beta S}{\alpha} = \frac{\lambda + \alpha}{\alpha} = 1 + \frac{\lambda}{\alpha} = 1 + \lambda\,T_{\text{inf}}.$$
+  </div>
+  <p><strong>Early-outbreak plug-in (A4 box [01.6]):</strong> regress $\ln I(t)$ on $t$ to estimate the growth rate $\lambda$, convert the mean infectious period $T_{\text{inf}}$ into $\alpha = 1/T_{\text{inf}}$, compute $R_0 = 1 + \lambda/\alpha$, and plug into $1 - 1/R_0$ for the major outbreak probability of a single introduced case. Always check units: $\lambda$ and $\alpha$ share the same unit (such as $\text{day}^{-1}$), so $\lambda/\alpha$ is dimensionless.</p>
+</div>
+
+<p>Toggle between the semi-log view and raw counts below for the five-day January 2020 case series you are about to analyze in Exercise 4. On raw axes the counts bend sharply upward; on a natural-log vertical axis the exact same five points line up on a clean straight line whose slope is $\lambda = 0.457\,\text{day}^{-1}$.</p>
+
+<figure class="ink-figure l61-fig" id="fig-semilog-covid">
+  <svg viewBox="0 0 360 234" width="100%" role="img" aria-label="Semi-log and raw count plots of confirmed cases on January 17 to 21, 2020 with fitted exponential model and slope triangle lambda equals 0.457 per day.">
+    <!-- Horizontal grid lines (populated by JS per mode) -->
+    <g data-grid-layer></g>
+
+    <!-- Axes -->
+    <line x1="48" y1="188" x2="340" y2="188" class="l61-axis"/>
+    <line x1="48" y1="188" x2="48" y2="28" class="l61-axis"/>
+
+    <!-- Y-axis ticks & title -->
+    <g data-yticks font-size="10" text-anchor="end" class="l61-muted"></g>
+    <text x="48" y="19" font-size="10.5" text-anchor="middle" font-weight="600" data-ylabel>ln I(t)</text>
+
+    <!-- X-axis ticks (Days 17-21) -->
+    <g font-size="10" text-anchor="middle" class="l61-muted">
+      <line x1="76.8" y1="188" x2="76.8" y2="192" class="l61-axis"/>
+      <text x="76.8" y="204">17</text>
+      <line x1="134.4" y1="188" x2="134.4" y2="192" class="l61-axis"/>
+      <text x="134.4" y="204">18</text>
+      <line x1="192.0" y1="188" x2="192.0" y2="192" class="l61-axis"/>
+      <text x="192.0" y="204">19</text>
+      <line x1="249.6" y1="188" x2="249.6" y2="192" class="l61-axis"/>
+      <text x="249.6" y="204">20</text>
+      <line x1="307.2" y1="188" x2="307.2" y2="192" class="l61-axis"/>
+      <text x="307.2" y="204">21</text>
+    </g>
+    <text x="340" y="221" font-size="10.5" text-anchor="end" font-weight="600">Day (Jan 2020)</text>
+
+    <!-- Fit path -->
+    <path data-fit class="l61-curve" d=""/>
+
+    <!-- Slope triangle (visible in log mode) -->
+    <g data-tri>
+      <polyline data-tri-lines class="l61-sig-solid" points=""/>
+      <text data-tri-dx font-size="9.5" text-anchor="middle" class="l61-sig-txt"></text>
+      <text data-tri-dy font-size="9.5" text-anchor="start" class="l61-sig-txt"></text>
+      <text data-tri-lam font-size="9.5" font-weight="650" text-anchor="start" class="l61-sig-txt"></text>
+    </g>
+
+    <!-- Formula label (visible in raw mode) -->
+    <text data-raw-tag x="116" y="84" font-size="10.5" class="l61-muted" style="display:none">Î(t) = C e<tspan dy="-4" font-size="8">0.457t</tspan></text>
+
+    <!-- Data dots -->
+    <g data-pts></g>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Vertical scale">
+    <button type="button" data-scale="log" aria-pressed="true">Log scale (ln I)</button>
+    <button type="button" data-scale="raw" aria-pressed="false">Raw counts I(t)</button>
+  </div>
+  <p class="ink-readout" data-readout aria-live="polite"></p>
+  <figcaption>Confirmed cases in mainland China on 17–21 January 2020 ($72, 120, 212, 305, 444$) with the log-linear regression fit $\widehat{\ln I}(t) = -3.438 + 0.457t$. Taking logs exposes a straight line whose slope is the exponential growth rate $\lambda$.</figcaption>
+</figure>
+
+<section class="exercise" id="ex-s8-4">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 8 · Exercise 4 · A4 [01.6] [08.3]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
+  <h3 class="ex-title">Early 2019-nCoV growth rate, $R_0$, and outbreak probability</h3>
+  <p class="ex-cue">Read $\lambda$ straight off the R table, compute $\alpha$, $R_0$, and $1 - 1/R_0$ in your head or on scrap paper, and list at least three neglected real-world factors before checking the solution.</p>
+  <p>In Wu et al. (Eurosurveillance, Jan 2020), a time series for the coronavirus 2019-nCoV in mainland China is given. For the days 17–21 January 2020, we have approximately:</p>
+
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Day (Jan 2020)</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Confirmed infecteds (approx.)</td><td>72</td><td>120</td><td>212</td><td>305</td><td>444</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>These data are fit by an exponential curve $I(t) = C e^{\lambda t}$. An R script for the semi-logarithmic fit produces the following output (note that <code>log</code> in R is the natural logarithm $\ln$):</p>
+
+<pre>&gt; x = c(17,18,19,20,21)
+&gt; y = c(72,120,212,305,444)
+&gt; summary(lm(log(y)~x))
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept) -3.43778    0.48826  -7.041 0.005887 **
+x            0.45711    0.02563  17.837 0.000384 ***
+
+Residual standard error: 0.08104 on 3 degrees of freedom
+Multiple R-squared: 0.9907, Adjusted R-squared: 0.9875
+F-statistic: 318.2 on 1 and 3 DF, p-value: 0.0003842</pre>
+
+  <p>Recall: in the SIR model, $I' = \beta S I - \alpha I = (\beta S - \alpha)I$. At onset, $S(t)$ is approximately constant, so $\lambda = \beta S - \alpha$ and $R_0 = \frac{\beta S}{\alpha}$.</p>
+  <ol type="a">
+    <li>What is the exponent (in units "per day") of the exponential growth?</li>
+    <li>There is an indication that the infectious period for the coronavirus is somewhere between $2$ and $10$ days. Assume an infectious period of $5$ days. How large is the reproduction number $R_0$?</li>
+    <li>On 28 January, a primary infected person was detected in Starnberg. How likely is it that this person triggers a larger outbreak?</li>
+    <li>Is this estimation appropriate? Which factors did we neglect?</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>In <code>lm(log(y) ~ x)</code>, the equation being fit is $\ln y = \text{Intercept} + (\text{slope})\,x$, so the row labeled <code>x</code> gives $\lambda$ directly. For (b), a mean infectious period of $5\text{ days}$ means $1/\alpha = 5\text{ days}$, so $\alpha = 0.2\,\text{day}^{-1}$; plug into $R_0 = 1 + \lambda/\alpha$. For (c), a single introduced case triggers a major outbreak with probability $1 - 1/R_0$. For (d), think about both the <em>data</em> (only 5 days, testing ramp-up) and the <em>model</em> (exposed/latent phase, non-exponential recovery, contact tracing, superspreading).</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Exponential growth exponent $\lambda$.</strong> Taking natural logs of $I(t) = C e^{\lambda t}$ gives $\ln I(t) = \ln C + \lambda t$. In the R regression <code>lm(log(y) ~ x)</code>, the slope on <code>x</code> is $\lambda$:</p>
+    <div class="math-scroll">
+    $$\lambda \approx 0.45711\,\text{day}^{-1} \quad (\text{standard error } 0.02563\,\text{day}^{-1}).$$
+    </div>
+    <p>That corresponds to a doubling time of $\frac{\ln 2}{\lambda} \approx \frac{0.693}{0.457} \approx 1.52\text{ days}$.</p>
+
+    <p><strong>(b) Basic reproduction number $R_0$.</strong> An average infectious period of $T_{\text{inf}} = 5\text{ days}$ means the per-capita recovery rate is</p>
+    <div class="math-scroll">
+    $$\alpha = \frac{1}{5\text{ days}} = 0.2\,\text{day}^{-1}.$$
+    </div>
+    <p>Using $\lambda = \beta S - \alpha \implies \beta S = \lambda + \alpha$, we substitute into $R_0 = \beta S / \alpha$:</p>
+    <div class="math-scroll">
+    $$R_0 = 1 + \frac{\lambda}{\alpha} = 1 + \frac{0.45711\,\text{day}^{-1}}{0.2\,\text{day}^{-1}} = 1 + 2.28555 = 3.28555 \approx 3.29.$$
+    </div>
+
+    <p><strong>(c) Probability of a major outbreak from one introduced case.</strong> Under the linear birth–death approximation for a single primary case ($Z_0 = 1$) with $R_0 \approx 3.286 \gt 1$, the extinction probability is $q = 1/R_0 \approx 0.304$, so the probability of triggering a major outbreak is</p>
+    <div class="math-scroll">
+    $$P(\text{major outbreak}) = 1 - \frac{1}{R_0} = 1 - \frac{1}{3.28555} \approx 0.6956 \approx 69.6\%.$$
+    </div>
+
+    <p><strong>(d) Appropriateness and neglected factors.</strong> As a quick back-of-the-envelope estimate in January 2020 it is informative, but it should not be taken at face value because several strong assumptions are violated:</p>
+    <ul>
+      <li><strong>Uncertainty in the infectious period:</strong> the formula $R_0 = 1 + \lambda T_{\text{inf}}$ is highly sensitive to $T_{\text{inf}}$. Varying the infectious period across the plausible $2$ to $10$ day window swings $R_0$ all the way from $1.91$ ($T_{\text{inf}} = 2\text{ d}$) to $5.57$ ($T_{\text{inf}} = 10\text{ d}$).</li>
+      <li><strong>Testing ramp-up and reporting delays:</strong> those 5 days come from confirmed cases right as PCR diagnostics and surveillance were scaling up rapidly in Wuhan. Part of the steep slope $\lambda = 0.457\,\text{day}^{-1}$ reflects rising detection rates rather than true transmission growth, and $n = 5$ data points is a very short window.</li>
+      <li><strong>Latent (exposed) period:</strong> the plain SIR model assumes someone becomes infectious the instant they are infected. Including an incubation/exposed compartment (SEIR) changes the relation between $\lambda$ and $R_0$.</li>
+      <li><strong>Non-exponential infectious period:</strong> assuming an exponential recovery time gives an unrealistically wide variance; more peaked infectious-period distributions alter both the $\lambda \to R_0$ link and the extinction probability.</li>
+      <li><strong>Heterogeneity, superspreading, and interventions:</strong> the linear birth–death model assumes homogeneous mixing and no behavioral change. Individual variation in contacts (superspreading) raises the chance of early extinction above $1/R_0$, and in Starnberg specifically, immediate detection, isolation, and contact tracing sharply lowered the effective reproduction number below $R_0$.</li>
+    </ul>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s8-4">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s8-4" hidden>Exercise: Sheet 8 Ex. 4 (Early 2019-nCoV growth rate &amp; R_0, A4 [01.6] [08.3]).
+Data: days 17..21 -> cases 72, 120, 212, 305, 444. R lm(log(y)~x): Intercept = -3.43778, slope x = 0.45711 (SE 0.02563, R^2 = 0.9907).
+Sub-parts to walk me through one at a time:
+(a) Read exponential growth rate lambda = 0.45711 day^-1 from the slope of lm(log(y)~x).
+(b) Infectious period 5 days => alpha = 0.2 day^-1 => R_0 = 1 + lambda/alpha = 1 + 0.45711/0.2 = 3.28555 (approx 3.29).
+(c) Single primary case outbreak probability 1 - 1/R_0 = 1 - 1/3.28555 approx 0.696 (69.6%).
+(d) Critique and neglected factors: extreme sensitivity to 2-10 day infectious period (R_0 in [1.91, 5.57]), testing ramp-up/reporting delay &amp; tiny 5-day window, latent/exposed phase (SEIR), non-exponential infectious periods, superspreading/heterogeneity, and active isolation/contact tracing in Starnberg.</pre>
+</section>
+
+<h2>6. Looking across the full toolkit</h2>
+
+<p>The early-outbreak calculation ties together ideas from across the whole course. Master equations from Chapter 1 turned individual birth and death events into coupled rate equations; probability generating functions folded infinitely many ODEs into the first-order transport PDEs of Chapter 3; and the epidemic threshold $R_0 = 1$ echoed the transcritical bifurcation of Chapter 5, now paired with an explicit probability $1/R_0$ of early stochastic extinction. With all six chapters complete, you can open the Master A4 Cheat Sheet next to review every formula side by side.</p>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="6-1">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="5-3-chemostat-bifurcations-consistency.html"><small>Previous</small>← 5.3 Chemostat, Bifurcations &amp; Consistency</a>
+  <a class="next" href="../cheat-sheet.html"><small>Reference</small>Master A4 Cheat Sheet →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 6.1: Birth-Death Processes, Generating Functions &amp; Early Outbreaks.
+- Stochastic logistic (birth beta(1-i/N)i, death mu i) and SIR (I &lt;&lt; N, S approx const) linearize near small counts to a linear birth-death process: i -&gt; i+1 at rate beta i, i -&gt; i-1 at rate mu i (SIR: beta_eff = beta S, mu = alpha). State 0 is absorbing.
+- Master eqs (linear BD): p_0' = mu p_1; p_i' = -i(beta+mu)p_i + (i-1)beta p_{i-1} + (i+1)mu p_{i+1} (i &gt;= 1).
+- PGF: f(s,t) = sum_{i&gt;=0} s^i p_i(t). Readouts: f(1,t) = 1, f(0,t) = p_0(t), f_s(1,t) = E[Z_t], Z_0 = k =&gt; f(s,0) = s^k (A4 [04.4]).
+- Four sum-shift rules (A4 [04.5]): sum_{i&gt;=1} s^i p_{i-1} = sf; sum_{i&gt;=0} i s^i p_i = s f_s; sum_{i&gt;=0} (i+1) s^i p_{i+1} = f_s; sum_{i&gt;=1} (i-1) s^i p_{i-1} = s^2 f_s.
+- Linear BD PGF PDE: f_t - (beta s - mu)(s - 1) f_s = 0. For Z_0 = 1, beta != mu: f(s,t) = [mu(s-1) - (beta s - mu)e^{-(beta-mu)t}] / [beta(s-1) - (beta s - mu)e^{-(beta-mu)t}].
+- Ultimate extinction prob: q = lim_{t-&gt;inf} f(0,t) = min(1, mu/beta) = min(1, 1/R_0) (also q = 1 at beta = mu). Major outbreak prob from Z_0 = k independent cases (R_0 &gt; 1): 1 - (1/R_0)^k (A4 [08.3]).
+- Early outbreak R_0 (A4 [01.6]): I' = (beta S - alpha)I = lambda I =&gt; ln I(t) = ln I_0 + lambda t; R_0 = beta S / alpha = 1 + lambda/alpha = 1 + lambda * T_inf.
+- Sheet 8 Ex. 2 (immigration-death): p_0' = -beta p_0 + mu p_1; f_t + mu(s-1)f_s = beta(s-1)f; Z_0=0 =&gt; f(s,t) = exp((beta/mu)(s-1)(1 - e^{-mu t})); stationary f^*(s) = exp((beta/mu)(s-1)) [Poisson(beta/mu)], E[Z] = beta/mu.
+- Sheet 8 Ex. 3 (pure birth &amp; ghost coupling): (a) f(s,t) = s e^{-beta t}/(1 - s(1 - e^{-beta t})), P(Z_t = k) = e^{-beta t}(1 - e^{-beta t})^{k-1} (k &gt;= 1); (b) living+ghost coupling bounds linear BD births on [0,T] by Y_T - 1 where sum_{k&gt;=1} P(Y_T = k) = 1 =&gt; finite births a.s.
+- Sheet 8 Ex. 4 (Jan 2020 COVID-19 lm fit): lambda = 0.45711 day^-1; T_inf = 5 d =&gt; alpha = 0.2 day^-1 =&gt; R_0 = 3.286; P(outbreak) = 1 - 1/R_0 = 69.6%; critique covers T_inf sensitivity, testing ramp-up, SEIR latent period, non-exponential recovery, superspreading, interventions.</pre>
+
+</main>
+
+<script>
+(function () {
+  /* Visual 2: Interactive Outbreak Threshold Plot */
+  var fig = document.getElementById("fig-outbreak-threshold");
+  if (fig) {
+    var r0Input = fig.querySelector("[data-r0]");
+    var r0Out = fig.querySelector("[data-r0-out]");
+    var z0Btns = fig.querySelectorAll("[data-z0]");
+    var curve1 = fig.querySelector("[data-curve-1]");
+    var curve2 = fig.querySelector("[data-curve-2]");
+    var tag1 = fig.querySelector("[data-tag-1]");
+    var tag2 = fig.querySelector("[data-tag-2]");
+    var dropX = fig.querySelector("[data-drop-x]");
+    var dropY = fig.querySelector("[data-drop-y]");
+    var dot = fig.querySelector("[data-dot]");
+    var readout = fig.querySelector("[data-readout]");
+
+    var X0 = 46, X1 = 338, YTOP = 32, YBOT = 190, RMAX = 5.0;
+    function sx(r) { return X0 + (r / RMAX) * (X1 - X0); }
+    function sy(p) { return YBOT - p * (YBOT - YTOP); }
+    function prob(r, k) {
+      if (r <= 1) return 0;
+      return 1 - Math.pow(1 / r, k);
+    }
+    function buildPath(k) {
+      var pts = ["M " + sx(0).toFixed(1) + " " + sy(0).toFixed(1), "L " + sx(1).toFixed(1) + " " + sy(0).toFixed(1)];
+      var steps = 90;
+      for (var i = 1; i <= steps; i++) {
+        var r = 1 + (RMAX - 1) * (i / steps);
+        pts.push("L " + sx(r).toFixed(1) + " " + sy(prob(r, k)).toFixed(1));
+      }
+      return pts.join(" ");
+    }
+    curve1.setAttribute("d", buildPath(1));
+    curve2.setAttribute("d", buildPath(2));
+
+    var z0 = 1;
+    function render() {
+      var r = parseFloat(r0Input.value);
+      r0Out.textContent = r.toFixed(2);
+      var p = prob(r, z0);
+      var qSingle = r <= 1 ? 1 : (1 / r);
+      var qAll = Math.pow(qSingle, z0);
+      var cx = sx(r), cy = sy(p);
+
+      dot.setAttribute("cx", cx.toFixed(1));
+      dot.setAttribute("cy", cy.toFixed(1));
+      if (r <= 1) {
+        dropX.style.display = "none";
+        dropY.style.display = "none";
+      } else {
+        dropX.style.display = "";
+        dropY.style.display = "";
+        dropX.setAttribute("x1", cx.toFixed(1));
+        dropX.setAttribute("x2", cx.toFixed(1));
+        dropX.setAttribute("y1", cy.toFixed(1));
+        dropX.setAttribute("y2", YBOT.toFixed(1));
+        dropY.setAttribute("x1", X0.toFixed(1));
+        dropY.setAttribute("x2", cx.toFixed(1));
+        dropY.setAttribute("y1", cy.toFixed(1));
+        dropY.setAttribute("y2", cy.toFixed(1));
+      }
+
+      // Keep curve tags clear of active drop lines across the full slider range
+      if (r > 1 && cx >= 186 && cx <= 246) {
+        tag1.setAttribute("x", "256");
+      } else {
+        tag1.setAttribute("x", "196");
+      }
+      if (r > 1 && cy >= 38 && cy <= 60 && cx > 120) {
+        tag2.setAttribute("x", "144");
+        tag2.setAttribute("y", "76");
+      } else {
+        tag2.setAttribute("x", "160");
+        tag2.setAttribute("y", "52");
+      }
+
+      curve1.setAttribute("class", z0 === 1 ? "l61-curve" : "l61-curve-alt");
+      curve2.setAttribute("class", z0 === 2 ? "l61-curve" : "l61-curve-alt");
+      tag1.setAttribute("class", z0 === 1 ? "" : "l61-muted");
+      tag2.setAttribute("class", z0 === 2 ? "" : "l61-muted");
+
+      for (var i = 0; i < z0Btns.length; i++) {
+        var on = Number(z0Btns[i].getAttribute("data-z0")) === z0;
+        z0Btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+      }
+
+      if (r <= 1) {
+        readout.textContent = "R\u2080 = " + r.toFixed(2) + " \u2264 1 \u00b7 Extinction guaranteed (q = 1.000) \u00b7 Major outbreak: 0.0%";
+      } else {
+        var qLabel = z0 === 1 ? "q" : "q\u00b2";
+        readout.textContent = "R\u2080 = " + r.toFixed(2) + " (Z\u2080 = " + z0 + ") \u00b7 Extinction " + qLabel + " = " + qAll.toFixed(3) + " \u00b7 Major outbreak: " + (p * 100).toFixed(1) + "%";
+      }
+    }
+
+    r0Input.addEventListener("input", render);
+    for (var i = 0; i < z0Btns.length; i++) {
+      z0Btns[i].addEventListener("click", function (ev) {
+        z0 = Number(ev.currentTarget.getAttribute("data-z0"));
+        render();
+      });
+    }
+    render();
+  }
+
+  /* Visual 3: Interactive Semi-log vs. Raw Case-Count Plot */
+  var fig2 = document.getElementById("fig-semilog-covid");
+  if (fig2) {
+    var NS = "http://www.w3.org/2000/svg";
+    var gridLayer = fig2.querySelector("[data-grid-layer]");
+    var yticksLayer = fig2.querySelector("[data-yticks]");
+    var ylabel = fig2.querySelector("[data-ylabel]");
+    var fitPath = fig2.querySelector("[data-fit]");
+    var triGroup = fig2.querySelector("[data-tri]");
+    var triLines = fig2.querySelector("[data-tri-lines]");
+    var triDx = fig2.querySelector("[data-tri-dx]");
+    var triDy = fig2.querySelector("[data-tri-dy]");
+    var triLam = fig2.querySelector("[data-tri-lam]");
+    var rawTag = fig2.querySelector("[data-raw-tag]");
+    var ptsLayer = fig2.querySelector("[data-pts]");
+    var scaleBtns = fig2.querySelectorAll("[data-scale]");
+    var readout2 = fig2.querySelector("[data-readout]");
+
+    var DATA = [
+      { day: 17, count: 72 },
+      { day: 18, count: 120 },
+      { day: 19, count: 212 },
+      { day: 20, count: 305 },
+      { day: 21, count: 444 }
+    ];
+    var INTERCEPT = -3.43778, SLOPE = 0.45711;
+    var X0 = 48, X1 = 336, YTOP = 30, YBOT = 188;
+    var TMIN = 16.5, TMAX = 21.5;
+
+    function sx(t) { return X0 + ((t - TMIN) / (TMAX - TMIN)) * (X1 - X0); }
+    function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+    function svgEl(tag, attrs, text) {
+      var el = document.createElementNS(NS, tag);
+      for (var k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) el.setAttribute(k, attrs[k]);
+      }
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function setScale(mode) {
+      var isLog = mode === "log";
+      for (var i = 0; i < scaleBtns.length; i++) {
+        var on = scaleBtns[i].getAttribute("data-scale") === mode;
+        scaleBtns[i].setAttribute("aria-pressed", on ? "true" : "false");
+      }
+
+      clear(gridLayer);
+      clear(yticksLayer);
+      clear(ptsLayer);
+
+      var yMin = isLog ? 3.8 : 0;
+      var yMax = isLog ? 6.4 : 520;
+      var ticks = isLog ? [4.0, 5.0, 6.0] : [0, 100, 200, 300, 400, 500];
+      function sy(v) { return YBOT - ((v - yMin) / (yMax - yMin)) * (YBOT - YTOP); }
+
+      ylabel.textContent = isLog ? "ln I(t)" : "I(t)";
+
+      for (var j = 0; j < ticks.length; j++) {
+        var val = ticks[j];
+        var yy = sy(val);
+        if (val !== yMin) {
+          gridLayer.appendChild(svgEl("line", { x1: X0, y1: yy.toFixed(1), x2: X1, y2: yy.toFixed(1), "class": "l61-grid" }));
+        }
+        yticksLayer.appendChild(svgEl("line", { x1: X0 - 4, y1: yy.toFixed(1), x2: X0, y2: yy.toFixed(1), "class": "l61-axis" }));
+        yticksLayer.appendChild(svgEl("text", { x: X0 - 8, y: (yy + 3.5).toFixed(1) }, isLog ? val.toFixed(1) : String(val)));
+      }
+
+      var pathPts = [];
+      var tEnd = isLog ? 21.3 : 21.12;
+      var steps = isLog ? 2 : 70;
+      for (var k = 0; k <= steps; k++) {
+        var t = 16.7 + (tEnd - 16.7) * (k / steps);
+        var lnVal = INTERCEPT + SLOPE * t;
+        var yVal = isLog ? lnVal : Math.exp(lnVal);
+        pathPts.push((k === 0 ? "M " : "L ") + sx(t).toFixed(1) + " " + sy(yVal).toFixed(1));
+      }
+      fitPath.setAttribute("d", pathPts.join(" "));
+
+      for (var m = 0; m < DATA.length; m++) {
+        var d = DATA[m];
+        var yv = isLog ? Math.log(d.count) : d.count;
+        ptsLayer.appendChild(svgEl("circle", {
+          cx: sx(d.day).toFixed(1),
+          cy: sy(yv).toFixed(1),
+          r: "3.8",
+          fill: "currentColor"
+        }));
+      }
+
+      if (isLog) {
+        triGroup.style.display = "";
+        rawTag.style.display = "none";
+        var xA = sx(18), xB = sx(20);
+        var yA = sy(INTERCEPT + SLOPE * 18);
+        var yB = sy(INTERCEPT + SLOPE * 20);
+        triLines.setAttribute("points", xA.toFixed(1) + "," + yA.toFixed(1) + " " + xB.toFixed(1) + "," + yA.toFixed(1) + " " + xB.toFixed(1) + "," + yB.toFixed(1));
+        triDx.setAttribute("x", ((xA + xB) / 2).toFixed(1));
+        triDx.setAttribute("y", (yA + 14).toFixed(1));
+        triDx.textContent = "\u0394t = 2";
+        triDy.setAttribute("x", (xB + 7).toFixed(1));
+        triDy.setAttribute("y", ((yA + yB) / 2 - 6).toFixed(1));
+        triDy.textContent = "\u0394 ln I = 0.914";
+        triLam.setAttribute("x", (xB + 7).toFixed(1));
+        triLam.setAttribute("y", ((yA + yB) / 2 + 7.5).toFixed(1));
+        triLam.textContent = "\u03bb = 0.457";
+        readout2.textContent = "Linear slope \u03bb = 0.457 day\u207b\u00b9 \u00b7 R\u00b2 = 0.991 \u00b7 Doubling time \u2248 1.52 days";
+      } else {
+        triGroup.style.display = "none";
+        rawTag.style.display = "";
+        readout2.textContent = "Raw exponential curve \u00ce(t) = exp(\u22123.438 + 0.457 t) \u00b7 Day 21: observed 444 vs. fit 474";
+      }
+    }
+
+    for (var s = 0; s < scaleBtns.length; s++) {
+      scaleBtns[s].addEventListener("click", function (ev) {
+        setScale(ev.currentTarget.getAttribute("data-scale"));
+      });
+    }
+    setScale("log");
+  }
+})();
+</script>
+</body>
+</html>

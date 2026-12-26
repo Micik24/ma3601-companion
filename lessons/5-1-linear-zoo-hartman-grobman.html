@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5.1 1D Flows, Linear Zoo &amp; Hartman–Grobman · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 5.1: 1D continuous flows, carrying capacity, separation of variables, 2D linear systems, trace-determinant linear zoo, Hartman-Grobman linearization, Hepatitis C viral decay, and Sheet 6 Exercises 1, 3, 4, 5.">
+<meta name="theme-color" content="#ffffff">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+<header class="lesson-header">
+  <p class="kicker">Chapter 5 · Lesson 1 of 3</p>
+  <h1>1D Flows, the Linear Zoo &amp; Hartman–Grobman</h1>
+  <p class="lead">Reading 1D flows straight off a phase line, classifying every 2D linear system on the trace–determinant plane, linearizing nonlinear equilibria with Hartman–Grobman, and explaining biphasic viral decay in Hepatitis C.</p>
+</header>
+
+<h2>1. Continuous 1D flows, phase lines, and separation of variables</h2>
+
+<p>When a population breeds continuously rather than on an annual seasonal clock (think yeast in a sugar solution, or pollutant washing out of a lake), we replace discrete jumps by an <strong>autonomous</strong> ordinary differential equation $\dot x = f(x)$ (depending only on the current state $x$, not explicitly on time $t$). Write $\Phi_t(x_0)$ for the solution starting at $x(0) = x_0$. The map $t \mapsto \Phi_t(x_0)$ is called a <strong>flow</strong>, and a point $x^*$ with $f(x^*) = 0$ is a <strong>stationary point</strong> (equilibrium).</p>
+
+<p>In one dimension, you can determine the long-term fate of every trajectory without solving the ODE at all. Sketch the graph of $f(x)$ versus $x$. Wherever $f(x) \gt 0$, $\dot x$ is positive so the state moves to the right along the $x$-axis; wherever $f(x) \lt 0$, $\dot x$ is negative so the state moves to the left. That horizontal axis decorated with left/right arrows is the <strong>phase line</strong>. At any crossing $f(x^*) = 0$:</p>
+
+<ul>
+  <li>If $f'(x^*) \lt 0$, the graph slopes downward through the axis: $f \gt 0$ on the left pushes states right, and $f \lt 0$ on the right pushes states left, so $x^*$ is <strong>locally asymptotically stable</strong>.</li>
+  <li>If $f'(x^*) \gt 0$, arrows point away on both sides, so $x^*$ is <strong>unstable</strong>.</li>
+  <li>If $f'(x^*) = 0$, the slope test is inconclusive and higher-order terms decide stability.</li>
+</ul>
+
+<p>Compare this with discrete maps from Lesson 4.1. In a 1D continuous flow, trajectories can never jump past an equilibrium because uniqueness forbids crossing $x(t) \equiv x^*$. As a result, a 1D autonomous ODE can never oscillate or turn chaotic: every bounded trajectory moves monotonically toward a stationary point.</p>
+
+<p>The prototype 1D population model is the <strong>continuous logistic equation</strong>. If per-capita birth drops linearly with crowding ($\beta(x) = \beta_0 - \beta_1 x$) and per-capita death rises linearly ($\mu(x) = \mu_0 + \mu_1 x$), the net rate of change is</p>
+
+<div class="math-scroll">
+$$\dot x = \big(\beta(x) - \mu(x)\big)x = (\beta_0 - \mu_0)x - (\beta_1 + \mu_1)x^2 = r\,x\!\left(1 - \frac{x}{K}\right),$$
+</div>
+
+<p>with low-density growth rate $r = \beta_0 - \mu_0$ and <strong>carrying capacity</strong> $K = \frac{\beta_0 - \mu_0}{\beta_1 + \mu_1}$. For $r \gt 0$ ($\beta_0 \gt \mu_0$), $x_0^* = 0$ has $f'(0) = r \gt 0$ (unstable) while $x_1^* = K$ has $f'(K) = -r \lt 0$ (stable). Crossing $\beta_0 = \mu_0$ swaps their stability in a transcritical bifurcation. Separating variables with partial fractions $\frac{1}{x(1 - x/K)} = \frac{1}{x} + \frac{1/K}{1 - x/K}$ and integrating (using the chain-rule minus sign $\int \frac{1/K}{1 - y/K}\,dy = -\ln|1 - y/K|$) gives</p>
+
+<div class="math-scroll">
+$$\int_{x_0}^{x(t)} \left(\frac{1}{y} + \frac{1/K}{1 - y/K}\right)dy = \int_0^t r\,ds \implies \ln\!\left(\frac{x(1 - x_0/K)}{x_0(1 - x/K)}\right) = rt.$$
+</div>
+
+<p>Exponentiating yields $\frac{x}{1 - x/K} = \frac{x_0}{1 - x_0/K}e^{rt}$, and solving this linear equation for $x$ produces the explicit solution</p>
+
+<div class="math-scroll">
+$$x(t) = \frac{x_0 e^{rt}}{1 + \frac{x_0}{K}(e^{rt} - 1)},$$
+</div>
+
+<p>which approaches $K$ smoothly from any positive initial size $x_0 \gt 0$.</p>
+
+<figure class="ink-figure" id="fig-phase-line">
+  <svg viewBox="0 -6 360 200" width="100%" role="img" aria-label="1D phase line showing f(x) vs x for continuous logistic and continuous Ricker equations, with arrows on the x-axis flowing away from hollow dot 0 and toward solid dot K.">
+    <defs>
+      <marker id="pl-sig" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0,1 L7,4 L0,7 Z" fill="var(--signal)"/>
+      </marker>
+    </defs>
+    <!-- Axes -->
+    <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.5">
+      <line x1="44" y1="18" x2="44" y2="180"/>
+      <line x1="34" y1="102" x2="334" y2="102"/>
+    </g>
+    <!-- Curves -->
+    <polyline data-curve="log" fill="none" stroke="currentColor" stroke-width="1.75"
+      points="44.0,102.0 49.0,97.2 54.0,92.6 59.0,88.3 64.0,84.2 69.0,80.4 74.0,76.9 79.0,73.7 84.0,70.7 89.0,68.0 94.1,65.6 99.1,63.4 104.1,61.5 109.1,59.9 114.1,58.5 119.1,57.5 124.1,56.6 129.1,56.1 134.1,55.8 139.1,55.8 144.1,56.0 149.1,56.5 154.1,57.3 159.1,58.4 164.1,59.7 169.1,61.3 174.1,63.2 179.1,65.3 184.2,67.7 189.2,70.4 194.2,73.3 199.2,76.5 204.2,80.0 209.2,83.7 214.2,87.8 219.2,92.0 224.2,96.6 229.2,101.4 234.2,106.5 239.2,111.8 244.2,117.5 249.2,123.4 254.2,129.5 259.2,135.9 264.2,142.6 269.2,149.6 274.2,156.8 279.3,164.3 284.3,172.1 289.3,180.1"/>
+    <polyline data-curve="ric" fill="none" stroke="currentColor" stroke-width="1.75" opacity="0.28" stroke-dasharray="4 3"
+      points="44.0,102.0 49.6,96.8 55.2,92.3 60.8,88.5 66.4,85.2 72.1,82.5 77.7,80.3 83.3,78.5 88.9,77.1 94.5,76.1 100.1,75.4 105.7,75.0 111.3,74.9 117.0,75.1 122.6,75.4 128.2,75.9 133.8,76.7 139.4,77.5 145.0,78.5 150.6,79.7 156.2,80.9 161.9,82.2 167.5,83.6 173.1,85.1 178.7,86.6 184.3,88.2 189.9,89.8 195.5,91.5 201.1,93.1 206.8,94.9 212.4,96.6 218.0,98.3 223.6,100.1 229.2,101.8 234.8,103.6 240.4,105.3 246.0,107.0 251.6,108.8 257.3,110.5 262.9,112.2 268.5,113.9 274.1,115.6 279.7,117.3 285.3,118.9 290.9,120.6 296.5,122.2 302.2,123.8 307.8,125.3 313.4,126.9 319.0,128.4"/>
+    <!-- Phase line flow arrows -->
+    <g fill="none" stroke="var(--signal)" stroke-width="1.8">
+      <line x1="78" y1="102" x2="114" y2="102" marker-end="url(#pl-sig)"/>
+      <line x1="148" y1="102" x2="184" y2="102" marker-end="url(#pl-sig)"/>
+      <line x1="306" y1="102" x2="266" y2="102" marker-end="url(#pl-sig)"/>
+    </g>
+    <!-- Equilibria: 0 hollow, K solid -->
+    <circle cx="44" cy="102" r="4" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="229.8" cy="102" r="4.2" fill="currentColor"/>
+    <!-- Minimal labels -->
+    <g fill="currentColor" font-size="11">
+      <text x="38" y="16" text-anchor="end" opacity="0.72">f(x)</text>
+      <text x="339" y="106" opacity="0.72">x</text>
+      <text x="36" y="117" text-anchor="end" opacity="0.78">0</text>
+      <text x="229.8" y="121" text-anchor="middle" font-weight="600">K</text>
+      <text x="136" y="42" text-anchor="middle" opacity="0.65">+</text>
+      <text x="292" y="148" text-anchor="middle" opacity="0.65">−</text>
+    </g>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="1D growth law">
+    <button type="button" data-pl="log" aria-pressed="true">Logistic</button>
+    <button type="button" data-pl="ric" aria-pressed="false">Continuous Ricker (γ = 2)</button>
+  </div>
+  <figcaption>Phase line for 1D density-dependent growth. Between $0$ and $K$, $f(x) \gt 0$ drives the population right; above $K$, $f(x) \lt 0$ drives it left. Toggle between the logistic parabola and continuous Ricker ($\gamma = 2$): both share the exact same phase-line arrows, unstable $0$, and attracting carrying capacity $K$.</figcaption>
+</figure>
+
+<p>Before moving to two dimensions, warm up with two short 1D integrations that cover nearly every explicit calculation you will meet here:</p>
+
+<ul>
+  <li><strong>Separable refresher ($x' = e^{-x}e^{-t}$, $x(0) = 0$):</strong> move all $x$-factors left and $t$-factors right, then integrate directly from the initial point $(0, 0)$ to $(t, x(t))$:
+    <div class="math-scroll">
+    $$e^x\,dx = e^{-t}\,dt \implies \int_0^x e^y\,dy = \int_0^t e^{-\tau}\,d\tau \implies e^x - 1 = 1 - e^{-t} \implies e^x = 2 - e^{-t} \implies x(t) = \ln(2 - e^{-t}),$$
+    </div>
+    which converges smoothly to $\lim_{t \to \infty} x(t) = \ln 2$.</li>
+  <li><strong>Linear washout ODE (A4 box [01.5]):</strong> a constant-volume reservoir $V$ with inflow/outflow $r$ and constant pollutant input $s$ satisfies $c' = \frac{s}{V} - \frac{r}{V}c = -\frac{r}{V}\big(c - \frac{s}{r}\big)$. Writing $u = c - \frac{s}{r}$ gives $u' = -\frac{r}{V}u$, so $u(t) = u(0)e^{-(r/V)t}$, which immediately yields:
+    <div class="math-scroll">
+    $$c(t) = \frac{s}{r} + \left(c_0 - \frac{s}{r}\right)e^{-(r/V)t} \xrightarrow{t \to \infty} \frac{s}{r}.$$
+    </div>
+  </li>
+</ul>
+
+<section class="exercise" id="ex-s6-3">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 6 · Exercise 3 · A4 [06.2]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
+  <h3 class="ex-title">Continuous Ricker equation and its logistic limit</h3>
+  <p class="ex-cue">Solve for the positive equilibrium $K$, rewrite $\dot N$ using $\gamma = \alpha K$ and $\varrho = \mu(e^{\alpha K} - 1)$, and check the $\gamma \to 0$ Taylor expansion before opening the solution.</p>
+  <p>The time-continuous version of the Ricker equation is an ordinary differential equation of the form</p>
+  <div class="math-scroll">
+  $$\dot N(t) = b N(t) e^{-\alpha N(t)} - \mu N(t)$$
+  </div>
+  <p>with $b, \alpha, \mu \gt 0$. Rewrite this equation in a form that displays a carrying capacity $K$. Define this carrying capacity beforehand. Is there a connection between the Ricker equation and the logistic equation?</p>
+  <p><em>Hint:</em> Consider the biological meaning of the carrying capacity. In the rewritten form you can use the variables $\gamma = \alpha K$ and $\varrho = \mu(e^{\alpha K} - 1)$ to replace $\mu$ for finding the connection to the logistic equation.</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Set $\dot N = 0$ for $N \gt 0$ to find $K = \frac{1}{\alpha}\ln(b/\mu)$ (assuming $b \gt \mu$), then replace $b$ by $\mu e^{\alpha K}$ everywhere in $\dot N$. Substitute $\alpha = \gamma/K$ and $\mu = \varrho/(e^\gamma - 1)$, and take the limit $\gamma \to 0$ with $\varrho$ and $K$ held fixed.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>1. Defining the carrying capacity $K$.</strong> Biologically, the carrying capacity is the positive equilibrium population size at which density-dependent births exactly balance deaths (so the population stabilizes there). Setting $\dot N = 0$ for $N \gt 0$:</p>
+    <div class="math-scroll">
+    $$b N e^{-\alpha N} - \mu N = 0 \iff b e^{-\alpha K} = \mu \iff e^{\alpha K} = \frac{b}{\mu} \iff K = \frac{1}{\alpha}\ln\!\left(\frac{b}{\mu}\right).$$
+    </div>
+    <p>This carrying capacity is strictly positive precisely when $b \gt \mu$ (low-density birth rate exceeds death rate). Check stability on the phase line: writing $f(N) = b N e^{-\alpha N} - \mu N$, we have $f'(N) = b e^{-\alpha N}(1 - \alpha N) - \mu$. At $N = K$, $b e^{-\alpha K} = \mu$, so $f'(K) = \mu(1 - \alpha K) - \mu = -\mu \alpha K \lt 0$: indeed $K$ is locally asymptotically stable (and globally attracting for all $N(0) \gt 0$).</p>
+
+    <p><strong>2. Rewriting in terms of $K$, $\gamma$, and $\varrho$.</strong> From $e^{\alpha K} = b/\mu$, substitute $b = \mu e^{\alpha K}$ into the ODE:</p>
+    <div class="math-scroll">
+    $$\dot N = \mu e^{\alpha K} N e^{-\alpha N} - \mu N = \mu N\Big(e^{\alpha(K - N)} - 1\Big) = \mu N\Big(e^{\alpha K(1 - N/K)} - 1\Big).$$
+    </div>
+    <p>Now introduce $\gamma = \alpha K \gt 0$ and $\varrho = \mu(e^{\alpha K} - 1) = \mu(e^\gamma - 1) = b - \mu \gt 0$ (notice $\varrho = b - \mu$ is the low-density net growth rate $f'(0)$). Solving for $\mu = \frac{\varrho}{e^\gamma - 1}$ and substituting $\alpha K = \gamma$ produces the clean rescaled form:</p>
+    <div class="math-scroll">
+    $$\dot N = \varrho\,N\,\frac{e^{\gamma(1 - N/K)} - 1}{e^\gamma - 1}.$$
+    </div>
+
+    <p><strong>3. Connection to the logistic equation.</strong> Hold the net growth rate $\varrho$ and carrying capacity $K$ fixed, and send the dimensionless crowding parameter $\gamma = \alpha K \to 0$ (meaning $b/\mu = e^\gamma$ is close to $1$, so births only modestly exceed deaths and crowding enters gently). Expand both exponentials in Taylor series around $0$:</p>
+    <div class="math-scroll">
+    $$e^{\gamma(1 - N/K)} - 1 = \gamma\!\left(1 - \frac{N}{K}\right) + O(\gamma^2), \qquad e^\gamma - 1 = \gamma + O(\gamma^2).$$
+    </div>
+    <p>Taking the ratio and letting $\gamma \to 0$:</p>
+    <div class="math-scroll">
+    $$\lim_{\gamma \to 0}\,\varrho\,N\,\frac{e^{\gamma(1 - N/K)} - 1}{e^\gamma - 1} = \varrho\,N\,\lim_{\gamma \to 0}\frac{\gamma(1 - N/K) + O(\gamma^2)}{\gamma + O(\gamma^2)} = \varrho\,N\!\left(1 - \frac{N}{K}\right).$$
+    </div>
+    <p>Thus the continuous logistic equation is the exact small-$\gamma$ (weak-nonlinearity) limit of the continuous Ricker equation, with the same carrying capacity $K$ and low-density growth rate $\varrho = b - \mu$.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s6-3">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s6-3" hidden>Exercise: Sheet 6 Ex. 3 (Continuous Ricker N' = b N e^{-alpha N} - mu N).
+Sub-parts to walk me through one at a time:
+(a) Define carrying capacity K = (1/alpha) ln(b/mu) for b > mu and check f'(K) = -mu*alpha*K < 0.
+(b) Substitute b = mu*e^{alpha K}, gamma = alpha K, rho = mu(e^{alpha K} - 1) = b - mu to obtain N' = rho * N * (e^{gamma(1 - N/K)} - 1) / (e^gamma - 1).
+(c) Take the Taylor limit gamma -> 0 with rho, K fixed to recover the logistic equation N' = rho N (1 - N/K).</pre>
+</section>
+
+<section class="exercise" id="ex-s6-4">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 6 · Exercise 4 · A4 [01.5]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
+  <h3 class="ex-title">Pollution washout in Lake Chiemsee</h3>
+  <p class="ex-cue">Write the mass balance first (keep units straight!), solve the linear washout ODE, and watch the threshold on $s$ in part (b) before checking the solution.</p>
+  <p>A lake contains the constant amount of water $V\ \mathrm{m}^3$. Rivers discharge a total amount of water of $r\ \mathrm{m}^3$ (in and out) each year. Additionally the water is polluted by $s\ \mathrm{kg}$ of harmful substances per year. It is assumed that these substances are instantaneously homogeneously distributed within the whole lake. Let $c_0$ be the concentration of the pollutants at time $t_0 = 0$.</p>
+  <p>(a) Describe the evolution of the concentration of pollution (harmful substances) by an ODE model and determine its solution. Which concentration will the pollution tend to?</p>
+  <p>(b) Lake Chiemsee contains a water volume of approximately $2.048\ \mathrm{km}^3$. There is an annual discharge of about $2.365\ \mathrm{km}^3$. After which time will the initial pollution $c_0$ be reduced to $10\%$ of its original value in dependence of $s$? And which time is required if $s = 0$?</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Track total pollutant mass $M(t) = V c(t)$ (in $\mathrm{kg}$): inflow is $s\ \mathrm{kg/yr}$, outflow is $r c(t)\ \mathrm{kg/yr}$. Divide by $V$ to get the ODE for $c(t)$. In part (b), set $c(t) = 0.1 c_0$ and check when the fraction inside the logarithm is actually positive.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) ODE model, explicit solution, and limit.</strong> Let $c(t)$ be the pollutant concentration in $\mathrm{kg/m}^3$, so the total pollutant mass in the lake is $M(t) = V c(t)\ \mathrm{kg}$. Over one year, $s\ \mathrm{kg}$ enter and $r\ \mathrm{m}^3$ of well-mixed water leave carrying concentration $c(t)$, removing $r c(t)\ \mathrm{kg/yr}$. Mass balance gives:</p>
+    <div class="math-scroll">
+    $$\frac{d}{dt}\big(V c(t)\big) = s - r c(t) \implies c'(t) = \frac{s}{V} - \frac{r}{V}\,c(t), \qquad c(0) = c_0.$$
+    </div>
+    <p>Rewrite the right-hand side as $c'(t) = -\frac{r}{V}\!\left(c(t) - \frac{s}{r}\right)$ and shift to $u(t) = c(t) - \frac{s}{r}$. Then $u'(t) = -\frac{r}{V} u(t)$ with $u(0) = c_0 - \frac{s}{r}$, so $u(t) = \left(c_0 - \frac{s}{r}\right)e^{-(r/V)t}$. Adding back $\frac{s}{r}$ gives the explicit solution:</p>
+    <div class="math-scroll">
+    $$c(t) = \frac{s}{r} + \left(c_0 - \frac{s}{r}\right)e^{-(r/V)t}.$$
+    </div>
+    <p>Since $r/V \gt 0$, the exponential vanishes as $t \to \infty$, so the concentration tends to the steady state</p>
+    <div class="math-scroll">
+    $$\lim_{t \to \infty} c(t) = \frac{s}{r}\ \mathrm{kg/m}^3,$$
+    </div>
+    <p>which depends only on the pollution load $s$ divided by the annual river flow $r$, not on the lake volume $V$ or initial concentration $c_0$.</p>
+
+    <p><strong>(b) Time to reach $10\%$ of $c_0$ for Lake Chiemsee.</strong> First check the units: both $V = 2.048\ \mathrm{km}^3$ and $r = 2.365\ \mathrm{km}^3/\mathrm{yr}$ are in cubic kilometers, so the $\mathrm{km}^3$ units cancel directly in the flushing timescale (the mean water residence time):</p>
+    <div class="math-scroll">
+    $$\frac{V}{r} = \frac{2.048}{2.365}\ \mathrm{yr} \approx 0.8660\ \mathrm{yr}.$$
+    </div>
+    <p>Set $c(t) = 0.1 c_0$ and solve for $t$:</p>
+    <div class="math-scroll">
+    $$\frac{s}{r} + \left(c_0 - \frac{s}{r}\right)e^{-(r/V)t} = 0.1 c_0 \implies e^{-(r/V)t} = \frac{0.1 c_0 - s/r}{c_0 - s/r} = \frac{0.1 r c_0 - s}{r c_0 - s}.$$
+    </div>
+    <p>Taking the natural logarithm and flipping the minus sign by inverting the fraction:</p>
+    <div class="math-scroll">
+    $$t_{10\%}(s) = \frac{V}{r}\ln\!\left(\frac{c_0 - s/r}{0.1 c_0 - s/r}\right) = \frac{V}{r}\ln\!\left(\frac{r c_0 - s}{0.1 r c_0 - s}\right).$$
+    </div>
+    <p>Check the domain carefully! Because $c(t)$ decreases monotonically toward $s/r$ (when $s/r \lt c_0$), the lake can only drop down to $0.1 c_0$ if the steady state $s/r$ lies strictly below $0.1 c_0$, meaning $s \lt 0.1\,r c_0$. If $s \ge 0.1\,r c_0$, ongoing pollution keeps the concentration at or above $10\%$ of $c_0$ forever, so no finite $t_{10\%}$ exists. (When plugging numbers into the general formula with $s$ in $\mathrm{kg/yr}$ and $c_0$ in $\mathrm{kg/m}^3$, convert $r = 2.365 \times 10^9\ \mathrm{m}^3/\mathrm{yr}$.)</p>
+    <p>For zero ongoing pollution ($s = 0$), the $r c_0$ factors cancel completely:</p>
+    <div class="math-scroll">
+    $$t_{10\%}(0) = \frac{V}{r}\ln\!\left(\frac{1}{0.1}\right) = \frac{2.048}{2.365}\ln(10) \approx 0.86596 \times 2.30259 \approx 1.994\ \mathrm{years}$$
+    </div>
+    <p>(essentially $2$ years, or about $23.9$ months).</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s6-4">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s6-4" hidden>Exercise: Sheet 6 Ex. 4 (Chiemsee polluted lake, A4 [01.5]).
+Sub-parts to walk me through one at a time:
+(a) From mass balance (V c)' = s - r c, derive c' = s/V - (r/V)c, solve c(t) = s/r + (c0 - s/r)exp(-r*t/V), and take t -> inf to get s/r.
+(b) With V = 2.048 km^3, r = 2.365 km^3/yr (V/r ~ 0.866 yr), solve c(t) = 0.1*c0 to get t_10%(s) = (V/r) ln((r*c0 - s)/(0.1*r*c0 - s)) valid iff s < 0.1*r*c0; evaluate s = 0 -> (2.048/2.365) ln(10) ~ 1.994 yr.</pre>
+</section>
+
+<h2>2. 2D linear systems, spectral decomposition, and the Linear Zoo</h2>
+
+<p>Moving from one variable to two opens up an entirely new geometry: trajectories live in the $(x_1, x_2)$ <strong>phase plane</strong>, where every point $x$ carries a tangent velocity vector $\dot x = f(x)$. Start with a constant-coefficient linear system</p>
+
+<div class="math-scroll">
+$$\dot x = A x, \qquad A = \begin{pmatrix} a_{11} &amp; a_{12} \\ a_{21} &amp; a_{22} \end{pmatrix} \in \mathbb{R}^{2 \times 2}.$$
+</div>
+
+<p>The origin $x^* = 0$ is always an equilibrium. Everything about how solutions move around $0$ is encoded in the eigenvalues $\lambda_1, \lambda_2$ of $A$, which are the roots of the characteristic polynomial $\det(A - \lambda I) = 0$. Expanding the $2 \times 2$ determinant turns out to depend on just two numbers: the <strong>trace</strong> $\tau = \mathrm{tr}\,A = a_{11} + a_{22}$ and the <strong>determinant</strong> $\Delta = \det A = a_{11}a_{22} - a_{12}a_{21}$:</p>
+
+<div class="math-scroll">
+$$\lambda^2 - \tau\lambda + \Delta = 0 \quad\Longrightarrow\quad \lambda_{1,2} = \frac{\tau \pm \sqrt{\tau^2 - 4\Delta}}{2}.$$
+</div>
+
+<p>Because $\lambda_1 + \lambda_2 = \tau$ and $\lambda_1 \lambda_2 = \Delta$, you can read the signs and character of both eigenvalues straight off the pair $(\tau, \Delta)$ without even factoring the quadratic. First check how the eigenvectors build explicit solutions $\dot x = Ax$:</p>
+
+<ul>
+  <li><strong>Two distinct real eigenvalues ($\tau^2 \gt 4\Delta$):</strong> find eigenvectors $A v_1 = \lambda_1 v_1$ and $A v_2 = \lambda_2 v_2$. Every solution is a linear combination of the two straight-line eigenmodes:
+    <div class="math-scroll">
+    $$x(t) = c_1 e^{\lambda_1 t} v_1 + c_2 e^{\lambda_2 t} v_2,$$
+    </div>
+    where $c_1, c_2$ are fixed by matching $c_1 v_1 + c_2 v_2 = x(0)$. Notice which straight line controls the late-time geometry when both eigenvalues are negative (say $\lambda_2 \lt \lambda_1 \lt 0$): $e^{\lambda_2 t}$ dies much faster than $e^{\lambda_1 t}$, so generic trajectories bend and enter the origin tangent to the <em>slower</em> eigenvector $v_1$.</li>
+  <li><strong>Complex conjugate eigenvalues ($\tau^2 \lt 4\Delta$):</strong> write $\lambda_{1,2} = \alpha \pm i\omega$ with $\alpha = \tau/2$ and $\omega = \frac{1}{2}\sqrt{4\Delta - \tau^2} \gt 0$. Take one complex eigenvector $v = u + iw$ for $\alpha + i\omega$; Euler's formula $e^{(\alpha + i\omega)t}(u + iw) = e^{\alpha t}(\cos\omega t + i\sin\omega t)(u + iw)$ splits into two real independent solutions (its real and imaginary parts). The amplitude scales as $e^{\alpha t}$ while the angle rotates at speed $\omega$. To see whether the spiral turns clockwise or counterclockwise, just plug one test point such as $(1, 0)^T$ into $Ax$ and inspect the sign of the vertical component.</li>
+  <li><strong>Repeated or zero eigenvalues ($\tau^2 = 4\Delta$ or $\Delta = 0$):</strong> if $\lambda_1 = \lambda_2 = \lambda$ has two independent eigenvectors ($A = \lambda I$), every radial ray is an eigenline, forming a <strong>star</strong>; if only one eigenvector $v_1$ exists, a generalized eigenvector gives a $t e^{\lambda t}$ term and a <strong>one-tangent (improper) node</strong>. If $\Delta = 0$ and $\tau \ne 0$, one eigenvalue is $0$ and the other is $\tau$: the entire kernel $\mathrm{span}(v_1)$ is a <strong>line of equilibria</strong>, and all other trajectories move along straight lines parallel to $v_2$ (toward the line if $\tau \lt 0$, away if $\tau \gt 0$).</li>
+</ul>
+
+<p>Plotting $(\tau, \Delta)$ in the plane puts all of these portraits onto one map, known as the <strong>Linear Zoo</strong>:</p>
+
+<ul>
+  <li><strong>$\Delta \lt 0$ (lower half-plane):</strong> $\lambda_1 \lambda_2 \lt 0$ forces one positive and one negative real eigenvalue $\implies$ <strong>saddle</strong> (always unstable).</li>
+  <li><strong>$\Delta \gt 0,\; \tau \lt 0,\; \tau^2 \gt 4\Delta$:</strong> two negative real eigenvalues $\implies$ <strong>stable node</strong> (asymptotically stable).</li>
+  <li><strong>$\Delta \gt 0,\; \tau \lt 0,\; \tau^2 \lt 4\Delta$:</strong> complex conjugates with $\mathrm{Re}\,\lambda = \tau/2 \lt 0$ $\implies$ <strong>stable spiral</strong> (asymptotically stable).</li>
+  <li><strong>$\Delta \gt 0,\; \tau = 0$ (positive vertical axis):</strong> purely imaginary $\pm i\omega$ $\implies$ <strong>center</strong> (closed ellipses; Lyapunov stable, not asymptotically stable).</li>
+  <li><strong>$\Delta \gt 0,\; \tau \gt 0$:</strong> exact mirror image with time reversed $\implies$ <strong>unstable spiral</strong> inside the parabola ($\tau^2 \lt 4\Delta$) and <strong>unstable node</strong> below it ($\tau^2 \gt 4\Delta$).</li>
+</ul>
+
+<p>For any linear system $\dot x = Ax$ (in any dimension), the exact stability criterion depends solely on the eigenvalues of $A$:</p>
+
+<ol>
+  <li>$0$ is <strong>asymptotically stable</strong> if and only if every eigenvalue satisfies $\mathrm{Re}\,\lambda \lt 0$.</li>
+  <li>$0$ is <strong>Lyapunov stable</strong> if and only if every eigenvalue satisfies $\mathrm{Re}\,\lambda \le 0$ <em>and</em> every eigenvalue on the imaginary axis ($\mathrm{Re}\,\lambda = 0$) is semi-simple (its geometric multiplicity equals its algebraic multiplicity, so no polynomial $t e^{\lambda t}$ growth occurs).</li>
+  <li>$0$ is <strong>unstable</strong> if at least one eigenvalue has $\mathrm{Re}\,\lambda \gt 0$ (or has $\mathrm{Re}\,\lambda = 0$ and fails to be semi-simple).</li>
+</ol>
+
+<figure class="ink-figure" id="fig-linear-zoo">
+  <svg viewBox="0 0 370 216" width="100%" role="img" aria-label="Interactive trace-determinant Linear Zoo map on the left paired with a live phase portrait on the right.">
+    <defs>
+      <marker id="lz-ink" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0,1 L6,3.5 L0,6 Z" fill="currentColor"/>
+      </marker>
+      <marker id="lz-sig" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0,1 L6,3.5 L0,6 Z" fill="var(--signal)"/>
+      </marker>
+    </defs>
+    <!-- Left panel: (tau, Delta) map -->
+    <g stroke="currentColor" stroke-width="1.1" fill="none" opacity="0.65">
+      <line x1="14" y1="150" x2="194" y2="150"/>
+      <line x1="104" y1="200" x2="104" y2="18"/>
+    </g>
+    <!-- Parabola tau^2 = 4 Delta -->
+    <path d="M 28,30 Q 104,270 180,30" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.7"/>
+    <g fill="currentColor" font-size="10.2" opacity="0.72">
+      <text x="195" y="145" text-anchor="end">τ</text>
+      <text x="110" y="23">Δ</text>
+      <text x="184" y="24" text-anchor="end">τ² = 4Δ</text>
+      <text x="72" y="54" text-anchor="middle" opacity="0.62">spiral</text>
+      <text x="136" y="54" text-anchor="middle" opacity="0.62">spiral</text>
+      <text x="42" y="109" text-anchor="middle" opacity="0.62">node</text>
+      <text x="166" y="109" text-anchor="middle" opacity="0.62">node</text>
+      <text x="146" y="182" text-anchor="middle" opacity="0.62">saddle</text>
+    </g>
+    <!-- Clickable markers on the map -->
+    <g data-zoo-pts=""></g>
+    <circle data-zoo-active="" cx="46" cy="124" r="5" fill="var(--signal)"/>
+
+    <!-- Divider -->
+    <line x1="206" y1="18" x2="206" y2="198" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3" opacity="0.28"/>
+
+    <!-- Right panel: live phase portrait -->
+    <g stroke="currentColor" stroke-width="0.9" fill="none" opacity="0.32">
+      <line x1="224" y1="108" x2="342" y2="108"/>
+      <line x1="283" y1="46" x2="283" y2="170"/>
+    </g>
+    <g fill="currentColor" font-size="10.5" opacity="0.65">
+      <text x="345" y="111">x<tspan dy="3" font-size="9.5">1</tspan></text>
+      <text x="288" y="45">x<tspan dy="3" font-size="9.5">2</tspan></text>
+    </g>
+    <g data-portrait="" transform="translate(283,108)"></g>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Linear zoo region">
+    <button type="button" data-zoo="saddle" aria-pressed="false">Saddle</button>
+    <button type="button" data-zoo="snode" aria-pressed="true">Stable node</button>
+    <button type="button" data-zoo="sspiral" aria-pressed="false">Stable spiral</button>
+    <button type="button" data-zoo="center" aria-pressed="false">Center</button>
+    <button type="button" data-zoo="uspiral" aria-pressed="false">Unstable spiral</button>
+    <button type="button" data-zoo="unode" aria-pressed="false">Unstable node</button>
+    <button type="button" data-zoo="line" aria-pressed="false">Line (Δ = 0)</button>
+  </div>
+  <p class="ink-readout" data-readout aria-live="polite"></p>
+  <figcaption>The $(\tau, \Delta)$ Linear Zoo map paired with its local phase portrait. Select any region (or tap a dot on the $(\tau, \Delta)$ plane) to move the highlighted point and inspect the matching trajectories and stability.</figcaption>
+</figure>
+
+<div class="key-idea">
+  <p><strong>A4 box [06.1]:</strong> for $\dot x = Ax$, set $\tau = \mathrm{tr}\,A = \lambda_1 + \lambda_2$ and $\Delta = \det A = \lambda_1\lambda_2$. $\Delta \lt 0$: saddle. $\Delta \gt 0, \tau \lt 0$: stable node if $\tau^2 \gt 4\Delta$, stable spiral if $\tau^2 \lt 4\Delta$. $\Delta \gt 0, \tau \gt 0$: unstable node or spiral. $\Delta \gt 0, \tau = 0$: center (Lyapunov stable only). $\Delta = 0$: line of equilibria.</p>
+</div>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: a 2D linear system has real negative eigenvalues $\lambda_1 = -1$ (eigenvector $v_1$) and $\lambda_2 = -5$ (eigenvector $v_2$). For a generic initial condition with $c_1 \ne 0$ and $c_2 \ne 0$, which eigenline do trajectories become tangent to as $t \to \infty$?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="correct" data-feedback="Right. Write x(t) = e^(-t)[c1 v1 + c2 e^(-4t) v2]. As t grows, e^(-4t) vanishes rapidly, leaving the trajectory aligned with the slower eigenvector v1.">The slower eigenvector $v_1$ ($\lambda_1 = -1$)</button>
+    <button type="button" data-answer="wrong" data-feedback="The fast mode e^(-5t) collapses toward zero much sooner than e^(-t). Once the v2 component is gone, what remains is c1 e^(-t) v1, so orbits hug the slower direction v1.">The faster eigenvector $v_2$ ($\lambda_2 = -5$)</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<section class="exercise" id="ex-s6-1">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 6 · Exercise 1 · A4 [06.1]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">Three systems from the Linear Zoo</h3>
+  <p class="ex-cue">Grab scrap paper (6–8 minutes): compute $\tau$, $\Delta$, eigenvalues, eigenvectors, explicit solutions $x(t)$, and sketch all three phase portraits before opening the solution.</p>
+  <p>Consider $\dot x = Ax$. Find the explicit solution, determine the type ("zoo") and the stability of the trivial solution, and sketch the phase portrait for each of the following matrices:</p>
+  <div class="math-scroll">
+  $$\text{(a)}\;\; A = \begin{pmatrix}-1 &amp; 0 \\ 0 &amp; -2\end{pmatrix},\; x(0) = \begin{pmatrix}1 \\ 1\end{pmatrix}, \qquad \text{(b)}\;\; A = \begin{pmatrix}2 &amp; -1 \\ 1 &amp; 2\end{pmatrix},\; x(0) = \begin{pmatrix}4 \\ 0\end{pmatrix}, \qquad \text{(c)}\;\; A = \begin{pmatrix}1 &amp; 5 \\ 0 &amp; -2\end{pmatrix},\; x(0) = \begin{pmatrix}1 \\ 3\end{pmatrix}.$$
+  </div>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Start every part by reading $\tau = \mathrm{tr}\,A$, $\Delta = \det A$, and $\tau^2 - 4\Delta$. Matrix (a) is diagonal (decoupled coordinates). Matrix (b) equals $2I + \begin{pmatrix}0 &amp; -1\\ 1 &amp; 0\end{pmatrix}$, a commuting sum of scaling and rotation. Matrix (c) is upper triangular, so its eigenvalues sit on the diagonal; find both eigenvectors and match $c_1 v_1 + c_2 v_2 = (1, 3)^T$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Stable two-tangent node.</strong> Compute $\tau = -1 + (-2) = -3 \lt 0$, $\Delta = (-1)(-2) = 2 \gt 0$, and $\tau^2 - 4\Delta = 9 - 8 = 1 \gt 0$. Because $A$ is diagonal, the eigenvalues are $\lambda_1 = -1$ with $v_1 = (1, 0)^T$ and $\lambda_2 = -2$ with $v_2 = (0, 1)^T$. The equations decouple into $\dot x_1 = -x_1$ and $\dot x_2 = -2x_2$. Matching $x(0) = (1, 1)^T$ gives</p>
+    <div class="math-scroll">
+    $$x(t) = \begin{pmatrix} e^{-t} \\ e^{-2t} \end{pmatrix}.$$
+    </div>
+    <p><strong>Type &amp; stability:</strong> <strong>stable node</strong>; the trivial equilibrium $(0, 0)$ is <strong>asymptotically stable</strong> (both eigenvalues are strictly negative). <strong>Phase portrait:</strong> eliminate $t$ to see the trajectories explicitly: $x_2 = c\,x_1^2$ (parabolas opening vertically, with $x_2 = x_1^2$ for our initial condition). Every non-vertical orbit enters $(0, 0)$ tangent to the slower $x_1$-axis ($\lambda_1 = -1$); vertical orbits fall straight down the $x_2$-axis.</p>
+
+    <p><strong>(b) Unstable spiral.</strong> Compute $\tau = 2 + 2 = 4 \gt 0$, $\Delta = 2 \cdot 2 - (-1)(1) = 5 \gt 0$, and $\tau^2 - 4\Delta = 16 - 20 = -4 \lt 0$. The eigenvalues are complex conjugates:</p>
+    <div class="math-scroll">
+    $$\lambda_{1,2} = \frac{4 \pm \sqrt{-4}}{2} = 2 \pm i.$$
+    </div>
+    <p>Find a complex eigenvector for $\lambda_1 = 2 + i$: $(A - (2+i)I)v = \begin{pmatrix}-i &amp; -1\\ 1 &amp; -i\end{pmatrix}v = 0$ gives $v = \begin{pmatrix}1 \\ -i\end{pmatrix}$. Expand the complex solution $e^{(2+i)t}\begin{pmatrix}1 \\ -i\end{pmatrix}$:</p>
+    <div class="math-scroll">
+    $$e^{2t}(\cos t + i\sin t)\begin{pmatrix}1 \\ -i\end{pmatrix} = e^{2t}\begin{pmatrix}\cos t + i\sin t \\ \sin t - i\cos t\end{pmatrix} = e^{2t}\begin{pmatrix}\cos t \\ \sin t\end{pmatrix} + i\,e^{2t}\begin{pmatrix}\sin t \\ -\cos t\end{pmatrix}.$$
+    </div>
+    <p>Taking the real and imaginary parts yields the general real solution $x(t) = c_1 e^{2t}\begin{pmatrix}\cos t\\ \sin t\end{pmatrix} + c_2 e^{2t}\begin{pmatrix}\sin t\\ -\cos t\end{pmatrix}$. (Equivalently, since $2I$ and $J = \begin{pmatrix}0 &amp; -1\\ 1 &amp; 0\end{pmatrix}$ commute, $e^{At} = e^{2t}\begin{pmatrix}\cos t &amp; -\sin t\\ \sin t &amp; \cos t\end{pmatrix}$.) Setting $t = 0$ to match $x(0) = (4, 0)^T$ gives $c_1 = 4$ and $c_2 = 0$, so</p>
+    <div class="math-scroll">
+    $$x(t) = 4 e^{2t}\begin{pmatrix}\cos t \\ \sin t\end{pmatrix}.$$
+    </div>
+    <p><strong>Type &amp; stability:</strong> <strong>unstable spiral</strong> (focus); $(0, 0)$ is <strong>unstable</strong> because $\mathrm{Re}\,\lambda = 2 \gt 0$. <strong>Phase portrait:</strong> test the direction at $(1, 0)^T$: $A(1, 0)^T = (2, 1)^T$, pointing right and upward, so trajectories spiral <em>counterclockwise</em> outward with exponentially growing radius $r(t) = r_0 e^{2t}$.</p>
+
+    <p><strong>(c) Saddle.</strong> Because $A$ is upper triangular, its eigenvalues sit straight on the diagonal: $\lambda_1 = 1$ and $\lambda_2 = -2$. Checking the invariants: $\tau = -1$, $\Delta = -2 \lt 0$, $\tau^2 - 4\Delta = 9 \gt 0$. Find both eigenvectors:</p>
+    <ul>
+      <li>For $\lambda_1 = 1$: $(A - I)v_1 = \begin{pmatrix}0 &amp; 5\\ 0 &amp; -3\end{pmatrix}\begin{pmatrix}v_{11}\\ v_{12}\end{pmatrix} = 0 \implies v_{12} = 0$, so $v_1 = \begin{pmatrix}1 \\ 0\end{pmatrix}$.</li>
+      <li>For $\lambda_2 = -2$: $(A + 2I)v_2 = \begin{pmatrix}3 &amp; 5\\ 0 &amp; 0\end{pmatrix}\begin{pmatrix}v_{21}\\ v_{22}\end{pmatrix} = 0 \implies 3v_{21} + 5v_{22} = 0$, so $v_2 = \begin{pmatrix}-5 \\ 3\end{pmatrix}$.</li>
+    </ul>
+    <p>Thus $x(t) = c_1 e^{t}\begin{pmatrix}1 \\ 0\end{pmatrix} + c_2 e^{-2t}\begin{pmatrix}-5 \\ 3\end{pmatrix}$. Matching $x(0) = (1, 3)^T$:</p>
+    <div class="math-scroll">
+    $$3 c_2 = 3 \implies c_2 = 1, \qquad c_1 - 5 c_2 = 1 \implies c_1 = 6,$$
+    </div>
+    <p>giving the explicit solution</p>
+    <div class="math-scroll">
+    $$x(t) = 6 e^{t}\begin{pmatrix}1 \\ 0\end{pmatrix} + e^{-2t}\begin{pmatrix}-5 \\ 3\end{pmatrix} = \begin{pmatrix}6 e^t - 5 e^{-2t} \\ 3 e^{-2t}\end{pmatrix}.$$
+    </div>
+    <p><strong>Type &amp; stability:</strong> <strong>saddle</strong>; $(0, 0)$ is <strong>unstable</strong> because $\lambda_1 = 1 \gt 0$. <strong>Phase portrait:</strong> draw the two invariant straight lines through the origin: the horizontal $x_1$-axis $\mathrm{span}(1, 0)^T$ carries outward arrows (unstable manifold), and the slanted line $x_2 = -\frac{3}{5} x_1$ along $\mathrm{span}(-5, 3)^T$ carries inward arrows (stable manifold). All other orbits are hyperbola-like curves sweeping in along the slanted line and bending sharply outward parallel to the $x_1$-axis.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s6-1">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s6-1" hidden>Exercise: Sheet 6 Ex. 1 (Linear Zoo, A4 [06.1]).
+Sub-parts to walk me through one at a time:
+(a) A = [[-1,0],[0,-2]], x(0)=(1,1)^T -> stable node, x(t) = (e^{-t}, e^{-2t})^T, asymptotically stable, orbits tangent to x1-axis.
+(b) A = [[2,-1],[1,2]], x(0)=(4,0)^T -> tau=4, det=5, lambda=2+-i, unstable counterclockwise spiral, x(t) = 4 e^{2t}(cos t, sin t)^T.
+(c) A = [[1,5],[0,-2]], x(0)=(1,3)^T -> lambda=1,-2, det=-2 < 0, unstable saddle, v1=(1,0)^T, v2=(-5,3)^T, x(t) = (6 e^t - 5 e^{-2t}, 3 e^{-2t})^T.</pre>
+</section>
+
+<h2>3. Linearizing nonlinear systems: Hartman–Grobman</h2>
+
+<p>Real biological systems are almost always nonlinear: infections multiply $S$ and $I$, competition multiplies $x^2$, enzyme kinetics divide by $K + x$. Near a stationary point $x^*$ where $f(x^*) = 0$, however, a smooth nonlinear vector field looks almost linear when you zoom in closely. Introduce local coordinates $y = x - x^*$ centered at $x^*$ and expand $f(x^* + y)$ in a Taylor series:</p>
+
+<div class="math-scroll">
+$$\dot y = \dot x = f(x^* + y) = \underbrace{f(x^*)}_{=\,0} + J(x^*)\,y + O(\|y\|^2), \qquad J(x^*) = \left.\frac{\partial f}{\partial x}\right|_{x = x^*}.$$
+</div>
+
+<p>Here $J(x^*)$ is the <strong>Jacobian matrix</strong> of partial derivatives $\big(\frac{\partial f_i}{\partial x_j}(x^*)\big)$ evaluated at the equilibrium $x^*$. Dropping the tiny quadratic remainder $O(\|y\|^2)$ gives the linearized ODE $\dot y = J(x^*) y$, which we already know how to classify completely via the Linear Zoo.</p>
+
+<p>The <strong>Hartman–Grobman Theorem</strong> tells us exactly when that linearization can be trusted. Call $x^*$ <strong>hyperbolic</strong> if no eigenvalue of $J(x^*)$ lies on the imaginary axis, meaning $\mathrm{Re}\,\lambda \ne 0$ for every $\lambda$ in the spectrum $\sigma(J(x^*))$ of eigenvalues. If $x^*$ is hyperbolic, then there exists an open neighborhood $U$ of $x^*$ and a homeomorphism $h$ on $U$ that maps trajectories of the nonlinear system $\dot x = f(x)$ onto trajectories of the linear system $\dot y = J(x^*) y$ with the same timing and direction (local topological conjugacy).</p>
+
+<p>In practical terms, Hartman–Grobman gives two direct stability rules and one boundary case where it stays silent:</p>
+
+<ul>
+  <li><strong>Linear stability implies local asymptotic stability:</strong> if every eigenvalue of $J(x^*)$ has $\mathrm{Re}\,\lambda \lt 0$, then $x^*$ is locally asymptotically stable for the full nonlinear system.</li>
+  <li><strong>Linear instability implies instability:</strong> if at least one eigenvalue of $J(x^*)$ has $\mathrm{Re}\,\lambda \gt 0$, then $x^*$ is unstable for the full nonlinear system.</li>
+  <li><strong>The non-hyperbolic boundary ($\mathrm{Re}\,\lambda = 0$):</strong> whenever $J(x^*)$ has a purely imaginary pair $\pm i\omega$ (a linear center, $\tau = 0$ and $\Delta \gt 0$) or a zero eigenvalue ($\Delta = 0$), Hartman–Grobman does <em>not</em> apply. The neglected $O(\|y\|^2)$ and $O(\|y\|^3)$ terms can gently push linear circles inward into a stable spiral, push them outward into an unstable spiral, or keep them closed. You must analyze the nonlinear terms directly.</li>
+</ul>
+
+<figure class="ink-figure" id="fig-hg-zoom">
+  <svg viewBox="0 0 360 192" width="100%" role="img" aria-label="Hartman-Grobman zoom diagram comparing a nonlinear vector field near x* on the left with its linear Jacobian portrait on the right, toggling between hyperbolic matching and non-hyperbolic center failure.">
+    <defs>
+      <marker id="hg-ink" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0,1 L6,3.5 L0,6 Z" fill="currentColor"/>
+      </marker>
+      <marker id="hg-sig" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0,1 L6,3.5 L0,6 Z" fill="var(--signal)"/>
+      </marker>
+    </defs>
+    <!-- Frames -->
+    <g fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.55">
+      <rect x="16" y="26" width="132" height="136" rx="4"/>
+      <rect x="212" y="26" width="132" height="136" rx="4"/>
+    </g>
+    <!-- Zoom box & rays -->
+    <rect x="64" y="76" width="36" height="36" fill="none" stroke="var(--signal)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <g stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.35">
+      <line x1="100" y1="76" x2="212" y2="26"/>
+      <line x1="100" y1="112" x2="212" y2="162"/>
+    </g>
+    <!-- Connecting arrow -->
+    <line x1="156" y1="94" x2="202" y2="94" stroke="var(--signal)" stroke-width="1.5" marker-end="url(#hg-sig)"/>
+    <text x="179" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="var(--signal)">J(x*)</text>
+
+    <!-- Panel titles (symbols only) -->
+    <g fill="currentColor" font-size="11" text-anchor="middle" opacity="0.78">
+      <text x="82" y="18">ẋ = f(x)</text>
+      <text x="278" y="18">ẏ = J(x*)y</text>
+      <text data-hg-eq="" x="179" y="180" font-size="11.5" font-weight="600" opacity="0.88">Re λ ≠ 0 :  f ∼ J(x*)</text>
+    </g>
+
+    <!-- Dynamic layers -->
+    <g data-hg-left="" transform="translate(82,94)"></g>
+    <g data-hg-right="" transform="translate(278,94)"></g>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Hartman-Grobman case">
+    <button type="button" data-hg="hyp" aria-pressed="true">Hyperbolic (Re λ ≠ 0)</button>
+    <button type="button" data-hg="non" aria-pressed="false">Non-hyperbolic (Re λ = 0)</button>
+  </div>
+  <p class="ink-readout" data-hg-readout aria-live="polite"></p>
+  <figcaption>Zooming into a nonlinear equilibrium $x^*$. When every eigenvalue of $J(x^*)$ has $\mathrm{Re}\,\lambda \ne 0$, the curved nonlinear saddle straightens into the linear saddle portrait inside the dashed window. When $\mathrm{Re}\,\lambda = 0$ (a linear center on the right), tiny nonlinear terms can bend closed loops into an inward or outward spiral on the left, so linearization alone is inconclusive.</figcaption>
+</figure>
+
+<div class="key-idea">
+  <p><strong>A4 box [06.2]:</strong> compute the Jacobian $J(x^*) = \frac{\partial f}{\partial x}(x^*)$. If no eigenvalue has $\mathrm{Re}\,\lambda = 0$ (hyperbolic), the nonlinear flow near $x^*$ is locally topologically conjugate to $\dot y = J(x^*)y$: all $\mathrm{Re}\,\lambda \lt 0 \implies$ locally asymptotically stable; any $\mathrm{Re}\,\lambda \gt 0 \implies$ unstable.</p>
+</div>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: for a nonlinear 2D ODE $\dot x = f(x)$ at an equilibrium $x^*$, you compute the Jacobian $J(x^*)$ and find $\tau = 0$ and $\Delta = 4$ (eigenvalues $\pm 2i$). Can you conclude that $x^*$ is a center surrounded by closed orbits in the nonlinear system?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Careful! Eigenvalues ±2i lie right on the imaginary axis (Re λ = 0), so x* is non-hyperbolic and Hartman-Grobman does not apply. Higher-order terms can easily turn those circles into a stable or unstable spiral.">Yes, because the Linear Zoo puts $(\tau, \Delta) = (0, 4)$ on the center axis</button>
+    <button type="button" data-answer="correct" data-feedback="Exactly right. Because Re λ = 0 violates hyperbolicity, Hartman-Grobman fails here: nonlinear terms decide whether nearby orbits close up, spiral inward, or spiral outward.">No, because $\mathrm{Re}\,\lambda = 0$ is non-hyperbolic; nonlinear terms decide</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<h2>4. Linear systems in medicine: Hepatitis C and Interferon-$\alpha$</h2>
+
+<p>In some clinical settings, a separation of biological timescales makes a 2D linear ODE directly accurate on patient data. In chronic Hepatitis C virus (HCV) infection, healthy liver target cells $T$ are abundant and change slowly over the first two weeks of antiviral therapy, so holding $T$ constant reduces the viral kinetics of infected cells $I(t)$ and free blood virions $V(t)$ to a linear system $\dot x = A x$.</p>
+
+<p>Sheet 6 Exercise 5 puts the trace–determinant plane to work on this model: a persistent pre-treatment infection sits right on the degenerate $\Delta = 0$ boundary of the Linear Zoo (a Lyapunov stable line of equilibria), and administering Interferon-$\alpha$ nudges $\Delta$ strictly positive, turning that line into a stable node with two separated negative eigenvalues. Those two eigenvalues directly produce the two-slope ("biphasic") drop in patient viral loads shown in Figure 2 below.</p>
+
+<section class="exercise" id="ex-s6-5">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 6 · Exercise 5 · A4 [06.1]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">Hepatitis C kinetics and Interferon-$\alpha$ therapy</h3>
+  <p class="ex-cue">Work through parts (a)–(f) on scrap paper (10 minutes) using the two figures below: write the $2 \times 2$ matrix $A$, find $T^*$ from $\det A = 0$, compute both eigenvectors, and track how $(1 - \varepsilon)p$ moves the eigenvalues before opening the solution.</p>
+  <p>In the context of treatment of Hepatitis C, Neumann et al. (1998) introduced a model for the human immune system, describing how virions $V$ (Hepatitis C viruses swimming in the blood) infect target cells $T$. An infected target cell $I$ releases new virions. The processes and transition rates are shown in Figure 1 below.</p>
+
+  <figure class="ink-figure" id="fig-hcv">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;align-items:start;">
+      <!-- Figure 1: Compartment diagram -->
+      <svg viewBox="0 0 340 205" width="100%" role="img" aria-label="Figure 1: Hepatitis C compartment diagram. Target cells T turn into infected cells I at rate beta V T catalyzed by V; infected cells I produce virions V at rate p I; infected cells die at rate delta I and virions clear at rate c V.">
+        <defs>
+          <marker id="hcv-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="currentColor"/>
+          </marker>
+          <marker id="hcv-sig" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="var(--signal)"/>
+          </marker>
+        </defs>
+        <text x="14" y="16" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.62">Fig. 1</text>
+        <!-- Boxes -->
+        <g fill="none" stroke="currentColor" stroke-width="1.35">
+          <rect x="14" y="34" width="70" height="42" rx="5"/>
+          <rect x="138" y="34" width="70" height="42" rx="5"/>
+          <rect x="138" y="138" width="70" height="42" rx="5"/>
+          <rect x="262" y="86" width="64" height="42" rx="5"/>
+        </g>
+        <g fill="currentColor" text-anchor="middle">
+          <text x="49" y="59" font-size="14" font-weight="600">T</text>
+          <text x="173" y="59" font-size="14" font-weight="600">I</text>
+          <text x="173" y="163" font-size="14" font-weight="600">V</text>
+          <text x="294" y="111" font-size="11.5" opacity="0.82">Death</text>
+        </g>
+        <!-- Solid transitions -->
+        <g fill="none" stroke="currentColor" stroke-width="1.45">
+          <line x1="84" y1="55" x2="132" y2="55" marker-end="url(#hcv-arr)"/>
+          <line x1="173" y1="76" x2="173" y2="132" marker-end="url(#hcv-arr)"/>
+          <line x1="208" y1="62" x2="258" y2="96" marker-end="url(#hcv-arr)"/>
+          <line x1="208" y1="152" x2="258" y2="118" marker-end="url(#hcv-arr)"/>
+        </g>
+        <!-- Catalytic V arrow onto T -> I -->
+        <path d="M 138,159 Q 108,159 108,62" fill="none" stroke="var(--signal)" stroke-width="1.35" stroke-dasharray="3.5 3" marker-end="url(#hcv-sig)"/>
+        <!-- Rate labels -->
+        <g fill="currentColor" font-size="11.5" text-anchor="middle">
+          <text x="108" y="44">βVT</text>
+          <text x="190" y="110" text-anchor="start">pI</text>
+          <text x="242" y="70">δI</text>
+          <text x="242" y="152">cV</text>
+        </g>
+      </svg>
+
+      <!-- Figure 2: Biphasic viral load plot -->
+      <svg viewBox="0 0 340 218" width="100%" role="img" aria-label="Figure 2: Measured viral load log10 V versus days 0 to 14 under Interferon-alpha, dropping steeply from about 5.5 to 3.0 over days 0 to 2, then decaying slowly from about 3.0 to 1.8 over days 2 to 14.">
+        <text x="322" y="16" text-anchor="end" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.62">Fig. 2</text>
+        <!-- Axes -->
+        <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.55">
+          <line x1="48" y1="24" x2="48" y2="168"/>
+          <line x1="48" y1="168" x2="322" y2="168"/>
+          <!-- t ticks: 0, 2, 6, 10, 14 -->
+          <line x1="86.3" y1="165" x2="86.3" y2="171"/>
+          <line x1="162.9" y1="165" x2="162.9" y2="171"/>
+          <line x1="239.4" y1="165" x2="239.4" y2="171"/>
+          <line x1="316.0" y1="165" x2="316.0" y2="171"/>
+          <!-- y ticks: 1..6 -->
+          <line x1="45" y1="139.2" x2="51" y2="139.2"/>
+          <line x1="45" y1="110.4" x2="51" y2="110.4"/>
+          <line x1="45" y1="81.6" x2="51" y2="81.6"/>
+          <line x1="45" y1="52.8" x2="51" y2="52.8"/>
+          <line x1="45" y1="24.0" x2="51" y2="24.0"/>
+        </g>
+        <g fill="currentColor" font-size="10" opacity="0.72">
+          <text x="48" y="182" text-anchor="middle">0</text>
+          <text x="86.3" y="182" text-anchor="middle">2</text>
+          <text x="162.9" y="182" text-anchor="middle">6</text>
+          <text x="239.4" y="182" text-anchor="middle">10</text>
+          <text x="316.0" y="182" text-anchor="middle">14</text>
+          <text x="184" y="199" text-anchor="middle">t (days)</text>
+          <text x="42" y="171.5" text-anchor="end">1</text>
+          <text x="42" y="142.7" text-anchor="end">2</text>
+          <text x="42" y="113.9" text-anchor="end">3</text>
+          <text x="42" y="85.1" text-anchor="end">4</text>
+          <text x="42" y="56.3" text-anchor="end">5</text>
+          <text x="42" y="27.5" text-anchor="end">6</text>
+          <text x="54" y="18" font-size="10.5">log<tspan dy="2.5" font-size="9.5">10</tspan><tspan dy="-2.5"> V</tspan></text>
+        </g>
+        <!-- Dashed slow & fast slope guides -->
+        <line x1="48.0" y1="102.0" x2="316.0" y2="142.9" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.4"/>
+        <!-- Biphasic model curve -->
+        <polyline fill="none" stroke="var(--signal)" stroke-width="1.75"
+          points="48.0,38.4 52.5,50.0 56.9,61.4 61.4,72.5 65.9,82.8 70.3,91.7 74.8,98.6 79.3,103.1 83.7,105.8 88.2,107.4 92.7,108.5 97.1,109.3 101.6,110.1 106.1,110.8 110.5,111.5 115.0,112.2 119.5,112.9 123.9,113.6 128.4,114.2 132.9,114.9 137.3,115.6 141.8,116.3 146.3,117.0 150.7,117.7 155.2,118.3 159.7,119.0 164.1,119.7 168.6,120.4 173.1,121.1 177.5,121.7 182.0,122.4 186.5,123.1 190.9,123.8 195.4,124.5 199.9,125.2 204.3,125.8 208.8,126.5 213.3,127.2 217.7,127.9 222.2,128.6 226.7,129.2 231.1,129.9 235.6,130.6 240.1,131.3 244.5,132.0 249.0,132.7 253.5,133.3 257.9,134.0 262.4,134.7 266.9,135.4 271.3,136.1 275.8,136.7 280.3,137.4 284.7,138.1 289.2,138.8 293.7,139.5 298.1,140.2 302.6,140.8 307.1,141.5 311.5,142.2 316.0,142.9"/>
+        <!-- Patient measurement dots -->
+        <g fill="currentColor">
+          <circle cx="48.0" cy="37.8" r="2.5"/>
+          <circle cx="52.8" cy="49.3" r="2.5"/>
+          <circle cx="57.6" cy="64.3" r="2.5"/>
+          <circle cx="62.4" cy="76.4" r="2.5"/>
+          <circle cx="67.1" cy="86.8" r="2.5"/>
+          <circle cx="76.7" cy="101.8" r="2.5"/>
+          <circle cx="86.3" cy="108.1" r="2.5"/>
+          <circle cx="105.4" cy="109.2" r="2.5"/>
+          <circle cx="124.6" cy="114.4" r="2.5"/>
+          <circle cx="162.9" cy="118.5" r="2.5"/>
+          <circle cx="182.0" cy="123.4" r="2.5"/>
+          <circle cx="239.4" cy="130.3" r="2.5"/>
+          <circle cx="277.7" cy="138.0" r="2.5"/>
+          <circle cx="316.0" cy="143.8" r="2.5"/>
+        </g>
+        <!-- Phase labels (symbols) -->
+        <text x="80" y="64" font-size="11" fill="var(--signal)" font-weight="600">λ<tspan dy="2.5" font-size="9.5">2</tspan></text>
+        <text x="218" y="114" font-size="11" fill="currentColor" opacity="0.78">λ<tspan dy="2.5" font-size="9.5">1</tspan></text>
+      </svg>
+    </div>
+    <figcaption><strong>Fig. 1 (left):</strong> Hepatitis C viral dynamics with target cells $T$, infected cells $I$, and free virions $V$; the dashed arrow shows $V$ catalyzing infection $T \to I$ at rate $\beta V T$ (note that virion absorption into cells is negligible compared with clearance $cV$). <strong>Fig. 2 (right):</strong> Biphasic patient measurements of $\log_{10} V(t)$ after starting Interferon-$\alpha$ at $t = 0$, falling rapidly over days $0\text{–}2$ (controlled by fast eigenvalue $\lambda_2$) and then gently over days $2\text{–}14$ (controlled by slow eigenvalue $\lambda_1$).</figcaption>
+  </figure>
+
+  <p>(a) Find an ODE system for $I$ and $V$ based on Figure 1.</p>
+  <p>(b) Assume $T$ is large and can be treated as constant in time. Then the ODE model becomes linear in $I$ and $V$. Determine the eigenvalues of the matrix on the right-hand side of the ODE.</p>
+  <p>(c) Assume there is a non-trivial Lyapunov stable stationary state with $I, V \gt 0$. Determine the value of $T$ in terms of the model parameters $\beta, p, \delta$, and $c$.</p>
+  <p>(d) Call the value of $T$ determined in (c) $T^*$. The case $T = T^*$ represents a persistent Hepatitis C infection. Compute and sketch the eigenvectors of the model for this case.</p>
+  <p>(e) Now we administer Interferon-$\alpha$, a medication that decreases $p$. Keep all parameters (including $T = T^*$) as they are, but replace the term $pI$ in the ODE by $(1 - \varepsilon)pI$, where $\varepsilon \gt 0$ is small. How do the eigenvalues and eigenvectors change?</p>
+  <p>(f) Explain the dynamics of the measured data in Figure 2 and judge whether this model can capture these dynamics under suitable parameter values.</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>In (a)–(b), write $\frac{d}{dt}\binom{I}{V} = \begin{pmatrix}-\delta &amp; \beta T\\ p &amp; -c\end{pmatrix}\binom{I}{V}$. In (c), a homogeneous linear system $Ax = 0$ has nonzero solutions if and only if $\det A = 0$. In (e), compute $\tau_\varepsilon$ and $\Delta_\varepsilon$ of the perturbed matrix and expand $\sqrt{(\delta + c)^2 - 4\varepsilon\delta c}$ to first order in $\varepsilon$. In (f), write $V(t) = a_1 e^{\lambda_1 t} + a_2 e^{\lambda_2 t}$ and see how $\log_{10} V(t)$ behaves when $|\lambda_2| \gg |\lambda_1|$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) ODE system for $I$ and $V$.</strong> Reading inflows minus outflows straight off Figure 1: infected cells $I$ are produced when virions infect target cells at rate $\beta V T$ and die at rate $\delta I$; free virions $V$ are released by infected cells at rate $p I$ and cleared at rate $c V$ (producing $V$ from $I$ does not destroy $I$, and the tiny fraction of virions consumed by entering target cells is neglected relative to $cV$):</p>
+    <div class="math-scroll">
+    $$\dot I = \beta V T - \delta I, \qquad \dot V = p I - c V.$$
+    </div>
+
+    <p><strong>(b) Eigenvalues for constant $T \gt 0$.</strong> Writing $x = (I, V)^T$, the system is $\dot x = A x$ with</p>
+    <div class="math-scroll">
+    $$A = \begin{pmatrix} -\delta &amp; \beta T \\ p &amp; -c \end{pmatrix}, \qquad \tau = \mathrm{tr}\,A = -(\delta + c) \lt 0, \qquad \Delta = \det A = \delta c - \beta p T.$$
+    </div>
+    <p>Compute the discriminant carefully:</p>
+    <div class="math-scroll">
+    $$\tau^2 - 4\Delta = (\delta + c)^2 - 4(\delta c - \beta p T) = (\delta - c)^2 + 4\beta p T \gt 0.$$
+    </div>
+    <p>Since $\beta, p, T \gt 0$, the discriminant is strictly positive, so both eigenvalues are always real and distinct:</p>
+    <div class="math-scroll">
+    $$\lambda_{1,2} = \frac{-(\delta + c) \pm \sqrt{(\delta - c)^2 + 4\beta p T}}{2}.$$
+    </div>
+
+    <p><strong>(c) Persistent level $T^*$ in terms of $\beta, p, \delta, c$.</strong> A linear system $Ax = 0$ admits a non-trivial stationary state $(I^*, V^*) \ne (0, 0)$ if and only if $A$ is singular, meaning $\det A = 0$:</p>
+    <div class="math-scroll">
+    $$\Delta = \delta c - \beta p T^* = 0 \quad\Longleftrightarrow\quad T^* = \frac{\delta c}{\beta p}.$$
+    </div>
+    <p>To check Lyapunov stability at $T = T^*$, plug $\Delta = 0$ into part (b) to get $\lambda_1 = 0$ and $\lambda_2 = -(\delta + c) \lt 0$. Because $\lambda_1 = 0$ is simple (algebraic multiplicity $1$ equals geometric multiplicity $1$) and $\lambda_2 \lt 0$, every equilibrium on the kernel line is Lyapunov stable (though not asymptotically stable, since points along the line stay put rather than collapsing to one point). Notice also what happens for other values of $T$: if $T \gt T^*$ then $\Delta \lt 0$ (saddle, viral load explodes); if $T \lt T^*$ then $\Delta \gt 0$ and $\tau \lt 0$ (stable node, virus clears).</p>
+
+    <p><strong>(d) Eigenvectors at $T = T^*$.</strong> Substituting $\beta T^* = \delta c / p$ into $A$ gives</p>
+    <div class="math-scroll">
+    $$A_0 = \begin{pmatrix} -\delta &amp; \delta c / p \\ p &amp; -c \end{pmatrix}.$$
+    </div>
+    <ul>
+      <li><em>For $\lambda_1 = 0$:</em> $A_0 v_1 = 0 \implies p I - c V = 0 \implies V = \frac{p}{c} I$, so $v_1 = \begin{pmatrix} c \\ p \end{pmatrix}$. Both components are positive, so the equilibrium ray $\mathrm{span}(v_1)$ sits cleanly inside the biological first quadrant $(I, V \gt 0)$ with slope $V/I = p/c$.</li>
+      <li><em>For $\lambda_2 = -(\delta + c)$:</em> $(A_0 - \lambda_2 I)v_2 = \begin{pmatrix} c &amp; \delta c / p \\ p &amp; \delta \end{pmatrix} v_2 = 0 \implies p I + \delta V = 0 \implies V = -\frac{p}{\delta} I$, so $v_2 = \begin{pmatrix} \delta \\ -p \end{pmatrix}$ (equivalently $(-\delta, p)^T$). This eigenvector has negative slope $-p/\delta$ (pointing through quadrants II and IV).</li>
+    </ul>
+    <p>In the $(I, V)$ phase plane, $\mathrm{span}(v_1)$ is a solid line of stationary states through the origin in the first quadrant, and all other trajectories drop straight down along lines parallel to $v_2$ (slope $-p/\delta$) onto $\mathrm{span}(v_1)$ at exponential rate $\delta + c$.</p>
+
+    <p><strong>(e) Effect of Interferon-$\alpha$ replacing $p$ by $(1 - \varepsilon)p$ at $T = T^*$.</strong> The perturbed matrix is</p>
+    <div class="math-scroll">
+    $$A_\varepsilon = \begin{pmatrix} -\delta &amp; \delta c / p \\ (1 - \varepsilon)p &amp; -c \end{pmatrix}.$$
+    </div>
+    <p>Compute its trace and determinant:</p>
+    <div class="math-scroll">
+    $$\tau_\varepsilon = -(\delta + c) \lt 0 \quad\text{(unchanged)}, \qquad \Delta_\varepsilon = \delta c - (1 - \varepsilon)p \cdot \frac{\delta c}{p} = \varepsilon\,\delta c \gt 0.$$
+    </div>
+    <p>Because $\tau_\varepsilon^2 - 4\Delta_\varepsilon = (\delta + c)^2 - 4\varepsilon\delta c = (\delta - c)^2 + 4(1 - \varepsilon)\delta c \gt 0$ for every $0 \lt \varepsilon \lt 1$, both eigenvalues remain real and both become <strong>strictly negative</strong>. The persistent line breaks and $(0, 0)$ becomes a <strong>stable node</strong> (asymptotically stable). Using $\sqrt{1 - u} = 1 - \frac{1}{2}u + O(u^2)$ for small $\varepsilon \gt 0$:</p>
+    <div class="math-scroll">
+    $$\sqrt{(\delta + c)^2 - 4\varepsilon\delta c} = (\delta + c)\sqrt{1 - \frac{4\varepsilon\delta c}{(\delta + c)^2}} = (\delta + c) - \frac{2\varepsilon\delta c}{\delta + c} + O(\varepsilon^2),$$
+    </div>
+    <p>so the two eigenvalues shift by the same magnitude in opposite directions (keeping their sum $\tau_\varepsilon = -(\delta + c)$ fixed):</p>
+    <div class="math-scroll">
+    $$\lambda_1(\varepsilon) = -\frac{\varepsilon\delta c}{\delta + c} + O(\varepsilon^2) \lt 0, \qquad \lambda_2(\varepsilon) = -(\delta + c) + \frac{\varepsilon\delta c}{\delta + c} + O(\varepsilon^2) \lt 0.$$
+    </div>
+    <p>Now track the eigenvectors from the first row $(-\delta - \lambda)I + \frac{\delta c}{p}V = 0$, which gives $V/I = \frac{p(\delta + \lambda)}{\delta c}$:</p>
+    <ul>
+      <li><em>Slow eigenvector $v_1(\varepsilon)$ (for $\lambda_1(\varepsilon)$):</em> $\displaystyle v_1(\varepsilon) = \begin{pmatrix} c \\ p\big(1 + \lambda_1(\varepsilon)/\delta\big) \end{pmatrix}$, with slope $\displaystyle \frac{V}{I} = \frac{p}{c} - \frac{\varepsilon p}{\delta + c} + O(\varepsilon^2)$. It tilts slightly downward toward the $I$-axis (still inside the first quadrant), and trajectories now slide slowly along it toward $(0, 0)$.</li>
+      <li><em>Fast eigenvector $v_2(\varepsilon)$ (for $\lambda_2(\varepsilon)$):</em> $\displaystyle v_2(\varepsilon) = \begin{pmatrix} \delta c \\ p\big(\delta + \lambda_2(\varepsilon)\big) \end{pmatrix}$, with slope $\displaystyle \frac{V}{I} = -\frac{p}{\delta} + \frac{\varepsilon p}{\delta + c} + O(\varepsilon^2)$. It rotates slightly counterclockwise (less steep), remaining in quadrants II and IV.</li>
+    </ul>
+
+    <p><strong>(f) Explaining the biphasic data in Figure 2.</strong> Figure 2 plots $\log_{10} V(t)$ against time $t$ (days) after treatment begins. The data exhibit two clear exponential decay phases: a steep initial drop of roughly $2.5$ orders of magnitude (from $\log_{10} V \approx 5.5$ down to $\approx 3.0$) over the first $2$ days, followed by a sharp bend into a much slower linear decay (from $\approx 3.0$ down to $\approx 1.8$) over days $2\text{–}14$.</p>
+    <p>Under Interferon-$\alpha$, our linear model yields a sum of two decaying exponentials with $0 \gt \lambda_1 \gt \lambda_2$:</p>
+    <div class="math-scroll">
+    $$V(t) = a_1 e^{\lambda_1 t} + a_2 e^{\lambda_2 t}.$$
+    </div>
+    <p>Start at the pre-treatment steady state $(I_0, V_0)$ with $p I_0 = c V_0$. Notice that in Hepatitis C, free virions clear from blood much faster than infected liver cells die ($c \gg \delta$, typically $c \approx 4\text{–}6\ \mathrm{day}^{-1}$ vs. $\delta \approx 0.15\text{–}0.25\ \mathrm{day}^{-1}$). In that regime, even for strong drug efficacy $\varepsilon$ close to $1$, the exact eigenvalues separate cleanly into</p>
+    <div class="math-scroll">
+    $$\lambda_2 \approx -c \quad\text{(fast clearance of free virions)}, \qquad \lambda_1 \approx -\varepsilon\delta \quad\text{(slow loss of infected cells)}.$$
+    </div>
+    <p>To obtain the initial weights $a_1, a_2$ right at $t = 0^+$, match $V(0) = a_1 + a_2 = V_0$ and substitute $pI_0 = cV_0$ into the viral ODE:</p>
+    <div class="math-scroll">
+    $$\dot V(0^+) = (1 - \varepsilon)pI_0 - cV_0 = -\varepsilon c V_0 = \lambda_1 a_1 + \lambda_2 a_2 \approx -c\,a_2,$$
+    </div>
+    <p>since $|\lambda_1| \approx \varepsilon\delta \ll c \approx |\lambda_2|$. Hence $a_2 \approx \varepsilon V_0$ and $a_1 = V_0 - a_2 \approx (1 - \varepsilon)V_0$ (both positive). Over days $0\text{–}2$, the large fast term $a_2 e^{\lambda_2 t}$ dominates and plunges steeply on the semi-log graph at slope $\lambda_2 / \ln 10 \approx -c / \ln 10$. Once $a_2 e^{\lambda_2 t}$ drops below the smaller slow term $a_1 e^{\lambda_1 t}$ around day $2$, the curve bends sharply and follows the gentle tail $\log_{10} V(t) \approx \log_{10} a_1 + \frac{\lambda_1}{\ln 10} t$ governed by infected-cell death rate $\varepsilon\delta$. Therefore <strong>yes</strong>, this simple 2D linear model captures the biphasic viral decay remarkably well when $c \gg \delta$ and $\varepsilon$ is close to $1$.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s6-5">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s6-5" hidden>Exercise: Sheet 6 Ex. 5 (Hepatitis C Neumann model, A4 [06.1]).
+Sub-parts to walk me through one at a time:
+(a) Write ODE from Fig. 1: I' = beta*V*T - delta*I, V' = p*I - c*V.
+(b) Constant T: A = [[-delta, beta*T],[p, -c]], tr = -(delta+c), det = delta*c - beta*p*T, real eigenvalues lambda_{1,2} = (-(delta+c) +- sqrt((delta-c)^2 + 4*beta*p*T))/2.
+(c) Non-trivial Lyapunov stable equilibrium requires det A = 0 => T* = delta*c/(beta*p), giving lambda_1 = 0 (simple), lambda_2 = -(delta+c) < 0.
+(d) Eigenvectors at T*: v1 = (c, p)^T for 0 (first quadrant), v2 = (delta, -p)^T for -(delta+c).
+(e) Interferon-alpha replaces p by (1-eps)p at T=T*: tr unchanged, det = eps*delta*c > 0 => stable node with lambda_1 ~ -eps*delta*c/(delta+c) < 0, lambda_2 ~ -(delta+c) + eps*delta*c/(delta+c) < 0; v1 tilts slightly down (slope p/c - eps*p/(delta+c)), v2 tilts slightly counterclockwise (slope -p/delta + eps*p/(delta+c)).
+(f) Explain Fig. 2 biphasic log10 V curve: V(t) = a1 e^{lambda_1 t} + a2 e^{lambda_2 t}; when c >> delta and eps near 1, fast clearance lambda_2 ~ -c gives steep drop over days 0-2 and slow infected-cell death lambda_1 ~ -eps*delta gives gentle slope over days 2-14.</pre>
+</section>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="5-1">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="4-1-discrete-maps-ricker.html"><small>Previous</small>← 4.1 Discrete Maps, Conjugacy &amp; Ricker</a>
+  <a class="next" href="5-2-nullclines-dulac-reduction.html"><small>Next</small>5.2 Nullclines, Bendixson–Dulac &amp; Reduction →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 5.1: 1D Flows, Linear Zoo &amp; Hartman-Grobman (Sheet 6 Extra, Ex. 1, 3, 4, 5).
+- 1D flow x' = f(x): phase line arrows right where f > 0, left where f < 0; stable if f'(x*) < 0, unstable if f'(x*) > 0; no oscillations in 1D autonomous ODEs.
+- Logistic x' = rx(1 - x/K) has explicit solution x_0 e^{rt} / (1 + (x_0/K)(e^{rt}-1)); transcritical bifurcation at r = 0.
+- Sheet 6 Extra Ex: x' = e^{-x}e^{-t}, x(0)=0 => x(t) = ln(2 - e^{-t}) -> ln 2.
+- Sheet 6 Ex 3 (continuous Ricker): N' = b N e^{-alpha N} - mu N => K = (1/alpha)ln(b/mu); with gamma = alpha K, rho = mu(e^{alpha K}-1) = b - mu: N' = rho N (e^{gamma(1-N/K)}-1)/(e^gamma-1) -> rho N(1-N/K) as gamma -> 0.
+- Sheet 6 Ex 4 (Chiemsee): c' = s/V - (r/V)c => c(t) = s/r + (c0 - s/r)e^{-(r/V)t} -> s/r; V=2.048 km^3, r=2.365 km^3/yr => t_10%(s) = (V/r)ln((r*c0 - s)/(0.1*r*c0 - s)) for s < 0.1*r*c0; t_10%(0) = (2.048/2.365)ln 10 ~ 1.994 yr.
+- 2D Linear Zoo (x' = Ax): tau = tr A = lambda1 + lambda2, Delta = det A = lambda1*lambda2, parabola tau^2 = 4*Delta. Delta < 0 saddle; Delta > 0, tau < 0 stable node (tau^2 > 4*Delta) or spiral (tau^2 < 4*Delta); tau = 0, Delta > 0 center (Lyapunov stable only); tau > 0 unstable; Delta = 0 line of equilibria.
+- Linear stability: asymptotically stable iff all Re(lambda) < 0; Lyapunov stable iff all Re(lambda) <= 0 and Re(lambda) = 0 eigenvalues are semi-simple.
+- Sheet 6 Ex 1: (a) diag(-1,-2), stable node, (e^{-t}, e^{-2t})^T; (b) [[2,-1],[1,2]], unstable counterclockwise spiral, 4 e^{2t}(cos t, sin t)^T; (c) [[1,5],[0,-2]], saddle, (6 e^t - 5 e^{-2t}, 3 e^{-2t})^T.
+- Hartman-Grobman: near x* with f(x*)=0, nonlinear flow is locally topologically conjugate to y' = J(x*)y iff hyperbolic (no Re(lambda) = 0). Non-hyperbolic centers/zero eigenvalues require nonlinear analysis.
+- Sheet 6 Ex 5 (Hepatitis C): I' = beta*V*T - delta*I, V' = p*I - c*V; T* = delta*c/(beta*p); at T* eigs 0 and -(delta+c) with v1=(c,p)^T, v2=(delta,-p)^T; Interferon-alpha (1-eps)p gives det = eps*delta*c > 0, stable node; c >> delta yields biphasic log10 V decay (fast -c, slow -eps*delta).</pre>
+
+</main>
+
+<script>
+(function () {
+  var fig = document.getElementById("fig-phase-line");
+  if (!fig) return;
+  var logEl = fig.querySelector('[data-curve="log"]');
+  var ricEl = fig.querySelector('[data-curve="ric"]');
+  var btns = fig.querySelectorAll("[data-pl]");
+
+  function setMode(m) {
+    var isLog = m === "log";
+    logEl.setAttribute("opacity", isLog ? "1" : "0.28");
+    if (isLog) logEl.removeAttribute("stroke-dasharray"); else logEl.setAttribute("stroke-dasharray", "4 3");
+    ricEl.setAttribute("opacity", isLog ? "0.28" : "1");
+    if (!isLog) ricEl.removeAttribute("stroke-dasharray"); else ricEl.setAttribute("stroke-dasharray", "4 3");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-pl") === m ? "true" : "false");
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function (ev) {
+      setMode(ev.currentTarget.getAttribute("data-pl"));
+    });
+  }
+})();
+
+(function () {
+  var fig = document.getElementById("fig-linear-zoo");
+  if (!fig) return;
+  var NS = "http://www.w3.org/2000/svg";
+  var ptsLayer = fig.querySelector("[data-zoo-pts]");
+  var activeDot = fig.querySelector("[data-zoo-active]");
+  var portrait = fig.querySelector("[data-portrait]");
+  var readout = fig.querySelector("[data-readout]");
+  var btns = fig.querySelectorAll("[data-zoo]");
+
+  var CASES = {
+    saddle: {
+      px: 104, py: 178,
+      info: "Δ < 0 · real λ₁ < 0 < λ₂ · saddle (unstable)"
+    },
+    snode: {
+      px: 46, py: 124,
+      info: "Δ > 0, τ < 0, τ² > 4Δ · real λ₂ < λ₁ < 0 · stable node (asymptotically stable)"
+    },
+    sspiral: {
+      px: 76, py: 72,
+      info: "Δ > 0, τ < 0, τ² < 4Δ · λ = α ± iω, α < 0 · stable spiral (asymptotically stable)"
+    },
+    center: {
+      px: 104, py: 62,
+      info: "Δ > 0, τ = 0 · λ = ±iω · center (Lyapunov stable, not asymptotically stable)"
+    },
+    uspiral: {
+      px: 132, py: 72,
+      info: "Δ > 0, τ > 0, τ² < 4Δ · λ = α ± iω, α > 0 · unstable spiral (unstable)"
+    },
+    unode: {
+      px: 162, py: 124,
+      info: "Δ > 0, τ > 0, τ² > 4Δ · real 0 < λ₁ < λ₂ · unstable node (unstable)"
+    },
+    line: {
+      px: 64, py: 150,
+      info: "Δ = 0, τ < 0 · λ₁ = 0, λ₂ = τ < 0 · line of equilibria (Lyapunov stable)"
+    }
+  };
+
+  function el(tag, attrs) {
+    var node = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) node.setAttribute(k, attrs[k]);
+    }
+    return node;
+  }
+
+  function addPath(d, color, width, dash, marker) {
+    var attrs = { d: d, fill: "none", stroke: color || "currentColor", "stroke-width": String(width || 1.35) };
+    if (dash) attrs["stroke-dasharray"] = dash;
+    if (marker) attrs["marker-end"] = marker;
+    portrait.appendChild(el("path", attrs));
+  }
+
+  function addLine(x1, y1, x2, y2, color, width, marker) {
+    var attrs = { x1: x1, y1: y1, x2: x2, y2: y2, stroke: color || "currentColor", "stroke-width": String(width || 1.4) };
+    if (marker) attrs["marker-end"] = marker;
+    portrait.appendChild(el("line", attrs));
+  }
+
+  function addOrigin(filled) {
+    portrait.appendChild(el("circle", {
+      cx: 0, cy: 0, r: 3.6,
+      fill: filled ? "currentColor" : "var(--bg)",
+      stroke: "currentColor", "stroke-width": "1.6"
+    }));
+  }
+
+  function spiralPath(dir) {
+    // dir = -1 inward, +1 outward
+    var pts = [];
+    for (var i = 0; i <= 95; i++) {
+      var u = i / 95;
+      var th = (dir < 0 ? 0.2 + u * 3.4 * Math.PI : 0.4 + u * 3.4 * Math.PI);
+      var r = dir < 0 ? 48 * Math.exp(-0.72 * u * 3.1) : 6.5 * Math.exp(0.64 * u * 3.1);
+      var x = r * Math.cos(th);
+      var y = -r * Math.sin(th);
+      pts.push((i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1));
+    }
+    return pts.join(" ");
+  }
+
+  function renderPortrait(key) {
+    while (portrait.firstChild) portrait.removeChild(portrait.firstChild);
+    if (key === "saddle") {
+      addLine(-48, 0, -9, 0, "currentColor", 1.5, "url(#lz-ink)");
+      addLine(48, 0, 9, 0, "currentColor", 1.5, "url(#lz-ink)");
+      addLine(0, -8, 0, -48, "var(--signal)", 1.5, "url(#lz-sig)");
+      addLine(0, 8, 0, 48, "var(--signal)", 1.5, "url(#lz-sig)");
+      addPath("M -44,-10 Q -12,-12 -10,-44", "currentColor", 1.15, null, "url(#lz-ink)");
+      addPath("M 44,-10 Q 12,-12 10,-44", "currentColor", 1.15, null, "url(#lz-ink)");
+      addPath("M -44,10 Q -12,12 -10,44", "currentColor", 1.15, null, "url(#lz-ink)");
+      addPath("M 44,10 Q 12,12 10,44", "currentColor", 1.15, null, "url(#lz-ink)");
+      addOrigin(false);
+    } else if (key === "snode") {
+      addLine(-50, 0, -9, 0, "var(--signal)", 1.55, "url(#lz-sig)");
+      addLine(50, 0, 9, 0, "var(--signal)", 1.55, "url(#lz-sig)");
+      addLine(0, -48, 0, -9, "currentColor", 1.35, "url(#lz-ink)");
+      addLine(0, 48, 0, 9, "currentColor", 1.35, "url(#lz-ink)");
+      addPath("M -38,-42 Q -32,-6 -9,-2", "currentColor", 1.2, null, "url(#lz-ink)");
+      addPath("M 38,-42 Q 32,-6 9,-2", "currentColor", 1.2, null, "url(#lz-ink)");
+      addPath("M -38,42 Q -32,6 -9,2", "currentColor", 1.2, null, "url(#lz-ink)");
+      addPath("M 38,42 Q 32,6 9,2", "currentColor", 1.2, null, "url(#lz-ink)");
+      addOrigin(true);
+    } else if (key === "unode") {
+      addLine(-9, 0, -50, 0, "var(--signal)", 1.55, "url(#lz-sig)");
+      addLine(9, 0, 50, 0, "var(--signal)", 1.55, "url(#lz-sig)");
+      addLine(0, -9, 0, -48, "currentColor", 1.35, "url(#lz-ink)");
+      addLine(0, 9, 0, 48, "currentColor", 1.35, "url(#lz-ink)");
+      addPath("M -9,-2 Q -32,-6 -38,-42", "currentColor", 1.2, null, "url(#lz-ink)");
+      addPath("M 9,-2 Q 32,-6 38,-42", "currentColor", 1.2, null, "url(#lz-ink)");
+      addPath("M -9,2 Q -32,6 -38,42", "currentColor", 1.2, null, "url(#lz-ink)");
+      addPath("M 9,2 Q 32,6 38,42", "currentColor", 1.2, null, "url(#lz-ink)");
+      addOrigin(false);
+    } else if (key === "sspiral") {
+      addPath(spiralPath(-1), "var(--signal)", 1.5, null, "url(#lz-sig)");
+      addOrigin(true);
+    } else if (key === "uspiral") {
+      addPath(spiralPath(1), "var(--signal)", 1.5, null, "url(#lz-sig)");
+      addOrigin(false);
+    } else if (key === "center") {
+      var radii = [16, 30, 44];
+      for (var i = 0; i < radii.length; i++) {
+        var r = radii[i];
+        portrait.appendChild(el("ellipse", {
+          cx: 0, cy: 0, rx: r, ry: (r * 0.78).toFixed(1),
+          fill: "none", stroke: i === 1 ? "var(--signal)" : "currentColor",
+          "stroke-width": i === 1 ? "1.5" : "1.2"
+        }));
+      }
+      addPath("M 0,-23.4 L -5,-23.4", "var(--signal)", 1.5, null, "url(#lz-sig)");
+      addPath("M 0,23.4 L 5,23.4", "var(--signal)", 1.5, null, "url(#lz-sig)");
+      addOrigin(false);
+    } else if (key === "line") {
+      // Equilibrium line y = -0.55 x (tilted line in quadrants I and III), trajectories parallel to y = 1.4 x
+      addLine(-46, 25, 46, -25, "var(--signal)", 2.0, null);
+      for (var j = -2; j <= 2; j++) {
+        var cx = j * 18, cy = -j * 9.8;
+        portrait.appendChild(el("circle", { cx: cx, cy: cy, r: 2.8, fill: "var(--signal)" }));
+      }
+      var shifts = [-26, 0, 26];
+      for (var k = 0; k < shifts.length; k++) {
+        var bx = shifts[k], by = -0.55 * bx;
+        addLine(bx - 16, by - 28, bx - 4, by - 7, "currentColor", 1.25, "url(#lz-ink)");
+        addLine(bx + 16, by + 28, bx + 4, by + 7, "currentColor", 1.25, "url(#lz-ink)");
+      }
+    }
+  }
+
+  function select(key) {
+    var c = CASES[key];
+    if (!c) return;
+    activeDot.setAttribute("cx", String(c.px));
+    activeDot.setAttribute("cy", String(c.py));
+    renderPortrait(key);
+    readout.textContent = c.info;
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-zoo") === key ? "true" : "false");
+    }
+  }
+
+  // Faint clickable dots on the (tau, Delta) plane
+  for (var k in CASES) {
+    if (!Object.prototype.hasOwnProperty.call(CASES, k)) continue;
+    (function (key, c) {
+      var dot = el("circle", {
+        cx: c.px, cy: c.py, r: 3.2,
+        fill: "currentColor", opacity: "0.35", style: "cursor:pointer"
+      });
+      dot.addEventListener("click", function () { select(key); });
+      ptsLayer.appendChild(dot);
+    })(k, CASES[k]);
+  }
+
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function (ev) {
+      select(ev.currentTarget.getAttribute("data-zoo"));
+    });
+  }
+
+  select("snode");
+})();
+
+(function () {
+  var fig = document.getElementById("fig-hg-zoom");
+  if (!fig) return;
+  var NS = "http://www.w3.org/2000/svg";
+  var leftEl = fig.querySelector("[data-hg-left]");
+  var rightEl = fig.querySelector("[data-hg-right]");
+  var eqLbl = fig.querySelector("[data-hg-eq]");
+  var readout = fig.querySelector("[data-hg-readout]");
+  var btns = fig.querySelectorAll("[data-hg]");
+
+  function el(tag, attrs) {
+    var node = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) node.setAttribute(k, attrs[k]);
+    }
+    return node;
+  }
+  function addPath(parent, d, color, width, marker) {
+    var attrs = { d: d, fill: "none", stroke: color || "currentColor", "stroke-width": String(width || 1.35) };
+    if (marker) attrs["marker-end"] = marker;
+    parent.appendChild(el("path", attrs));
+  }
+  function spiral(inward) {
+    var pts = [];
+    for (var i = 0; i <= 90; i++) {
+      var u = i / 90, th = u * 4.2 * Math.PI;
+      var r = inward ? 44 * Math.exp(-0.45 * u * 3.0) : 10 * Math.exp(0.45 * u * 3.0);
+      pts.push((i ? "L" : "M") + (r * Math.cos(th)).toFixed(1) + "," + (-r * Math.sin(th)).toFixed(1));
+    }
+    return pts.join(" ");
+  }
+
+  function render(mode) {
+    while (leftEl.firstChild) leftEl.removeChild(leftEl.firstChild);
+    while (rightEl.firstChild) rightEl.removeChild(rightEl.firstChild);
+
+    if (mode === "hyp") {
+      // Nonlinear curved saddle on left (all 4 sectors)
+      addPath(leftEl, "M -54,18 Q -22,6 -5,2", "currentColor", 1.4, "url(#hg-ink)");
+      addPath(leftEl, "M 54,-18 Q 22,-6 5,-2", "currentColor", 1.4, "url(#hg-ink)");
+      addPath(leftEl, "M 0,-6 Q 6,-28 24,-52", "var(--signal)", 1.45, "url(#hg-sig)");
+      addPath(leftEl, "M 0,6 Q -6,28 -24,52", "var(--signal)", 1.45, "url(#hg-sig)");
+      addPath(leftEl, "M -46,-16 Q -10,-16 8,-48", "currentColor", 1.1, "url(#hg-ink)");
+      addPath(leftEl, "M 46,16 Q 10,16 -8,48", "currentColor", 1.1, "url(#hg-ink)");
+      addPath(leftEl, "M 48,-24 Q 8,-10 32,-50", "currentColor", 1.1, "url(#hg-ink)");
+      addPath(leftEl, "M -48,24 Q -8,10 -32,50", "currentColor", 1.1, "url(#hg-ink)");
+      leftEl.appendChild(el("circle", { cx: 0, cy: 0, r: 3.4, fill: "var(--bg)", stroke: "currentColor", "stroke-width": "1.6" }));
+      leftEl.appendChild(el("text", {
+        x: 8, y: 12, "font-size": "10.5", fill: "currentColor",
+        "paint-order": "stroke", stroke: "var(--bg)", "stroke-width": "3.5"
+      })).textContent = "x*";
+
+      // Straight linear saddle on right
+      addPath(rightEl, "M -52,0 L -8,0", "currentColor", 1.45, "url(#hg-ink)");
+      addPath(rightEl, "M 52,0 L 8,0", "currentColor", 1.45, "url(#hg-ink)");
+      addPath(rightEl, "M 0,-8 L 0,-52", "var(--signal)", 1.5, "url(#hg-sig)");
+      addPath(rightEl, "M 0,8 L 0,52", "var(--signal)", 1.5, "url(#hg-sig)");
+      addPath(rightEl, "M -46,-12 Q -12,-12 -10,-46", "currentColor", 1.1, "url(#hg-ink)");
+      addPath(rightEl, "M 46,-12 Q 12,-12 10,-46", "currentColor", 1.1, "url(#hg-ink)");
+      addPath(rightEl, "M -46,12 Q -12,12 -10,46", "currentColor", 1.1, "url(#hg-ink)");
+      addPath(rightEl, "M 46,12 Q 12,12 10,46", "currentColor", 1.1, "url(#hg-ink)");
+      rightEl.appendChild(el("circle", { cx: 0, cy: 0, r: 3.4, fill: "var(--bg)", stroke: "currentColor", "stroke-width": "1.6" }));
+      rightEl.appendChild(el("text", { x: 8, y: 12, "font-size": "10.5", fill: "currentColor" })).textContent = "0";
+      eqLbl.textContent = "Re λ ≠ 0 :  f ∼ J(x*)";
+      readout.textContent = "Hyperbolic (no Re λ = 0) · nonlinear portrait matches linear Jacobian locally";
+    } else {
+      // Nonlinear inward spiral on left
+      addPath(leftEl, spiral(true), "var(--signal)", 1.45, "url(#hg-sig)");
+      leftEl.appendChild(el("circle", { cx: 0, cy: 0, r: 3.4, fill: "currentColor" }));
+      leftEl.appendChild(el("text", {
+        x: -3, y: -7, "text-anchor": "middle", "font-size": "10.5", fill: "currentColor",
+        "paint-order": "stroke", stroke: "var(--bg)", "stroke-width": "3.5"
+      })).textContent = "x*";
+
+      // Linear closed circles on right
+      var rs = [16, 30, 44];
+      for (var i = 0; i < rs.length; i++) {
+        rightEl.appendChild(el("circle", {
+          cx: 0, cy: 0, r: rs[i], fill: "none",
+          stroke: i === 1 ? "var(--signal)" : "currentColor",
+          "stroke-width": i === 1 ? "1.45" : "1.15"
+        }));
+      }
+      addPath(rightEl, "M 0,-30 L -5,-30", "var(--signal)", 1.45, "url(#hg-sig)");
+      rightEl.appendChild(el("circle", { cx: 0, cy: 0, r: 3.4, fill: "var(--bg)", stroke: "currentColor", "stroke-width": "1.6" }));
+      rightEl.appendChild(el("text", {
+        x: 5.5, y: 10.5, "font-size": "10.5", fill: "currentColor",
+        "paint-order": "stroke", stroke: "var(--bg)", "stroke-width": "3.5"
+      })).textContent = "0";
+      eqLbl.textContent = "Re λ = 0 :  f ≁ J(x*)?";
+      readout.textContent = "Non-hyperbolic (linear center) · higher-order terms can bend closed loops into a spiral";
+    }
+
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].setAttribute("aria-pressed", btns[j].getAttribute("data-hg") === mode ? "true" : "false");
+    }
+  }
+
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function (ev) {
+      render(ev.currentTarget.getAttribute("data-hg"));
+    });
+  }
+  render("hyp");
+})();
+</script>
+</body>
+</html>

@@ -61,17 +61,17 @@
 $$S(t) = P(T \gt t),$$
 </div>
 
-<p>which simply records the probability that the lifetime $T$ has not ended yet at time $t$ (the channel is still open, or the player still has the ball). Notice that $S(t)$ starts at $S(0) = P(T \gt 0)$ — usually $1$ if we know for sure the individual starts in the "alive" state — and decreases toward $0$ as $t$ grows.</p>
+<p>which records the probability that the lifetime $T$ has not ended yet at time $t$ (the channel is still open, or the player still has the ball). It starts at $S(0) = P(T \gt 0)$, usually $1$ when the individual definitely begins in the "alive" state, and decreases toward $0$ as $t$ grows.</p>
 
-<p>Now we write down the local modeling assumption. Given that the individual is still alive at time $t$ (that is, $T \gt t$), we assume the probability of dying inside the tiny window $[t, t+\Delta t]$ is proportional to the window width $\Delta t$, up to higher-order error terms $o(\Delta t)$ that shrink faster than $\Delta t$ itself:</p>
+<p>Everything in this lesson grows out of one local rule: given that the individual is still alive at time $t$ (so $T \gt t$), the probability of dying inside the tiny window $[t, t+\Delta t]$ is proportional to $\Delta t$, up to higher-order error terms $o(\Delta t)$ that shrink faster than $\Delta t$ itself:</p>
 
 <div class="math-scroll">
 $$P\big(T \in [t, t+\Delta t] \,\big|\, T \gt t\big) = \mu(t)\,\Delta t + o(\Delta t).$$
 </div>
 
-<p>The proportionality factor $\mu(t) \ge 0$ is called the <strong>hazard rate</strong> (or instantaneous death rate) at time $t$. It is not a probability by itself — it has units of $1/\text{time}$ — and multiplying it by a tiny time width $\Delta t$ gives the conditional probability of dying in that slice. If $\mu(t) = \mu$ is constant, the risk per slice never changes with age; if $\mu(t)$ grows with $t$, the individual is wearing out or getting tired.</p>
+<p>The proportionality factor $\mu(t) \ge 0$ is the <strong>hazard rate</strong>, or instantaneous death rate, at time $t$. Do not mistake $\mu(t)$ for a probability: it carries units of $1/\text{time}$ and can easily be larger than $1$, so only the product $\mu(t)\,\Delta t$ is a probability. When $\mu(t) = \mu$ is constant, the risk per slice never changes with age; when $\mu(t)$ grows with $t$, the individual is wearing out or getting tired.</p>
 
-<p>From this single local rule we can derive an ODE for the survival function $S(t) = P(T \gt t)$ in four explicit lines. To still be alive at time $t + \Delta t$, two things must happen: the individual must already be alive at time $t$ (probability $S(t)$), and then must <em>not</em> die during $[t, t+\Delta t]$ (conditional probability $1 - \mu(t)\Delta t - o(\Delta t)$). By the definition of conditional probability, we multiply the two:</p>
+<p>That single local hazard rule turns straight into an ODE for the survival function $S(t) = P(T \gt t)$. To still be alive at time $t + \Delta t$, two things have to happen in sequence: the individual must already be alive at time $t$ (probability $S(t)$), and must then survive $[t, t+\Delta t]$ without dying (conditional probability $1 - \mu(t)\Delta t - o(\Delta t)$). Multiplying the two by the definition of conditional probability gives</p>
 
 <div class="math-scroll">
 $$S(t+\Delta t) = P(T \gt t+\Delta t) = P(T \gt t)\,P(T \gt t+\Delta t \mid T \gt t) = S(t)\,\big(1 - \mu(t)\Delta t - o(\Delta t)\big).$$
@@ -83,25 +83,79 @@ $$S(t+\Delta t) = P(T \gt t+\Delta t) = P(T \gt t)\,P(T \gt t+\Delta t \mid T \g
 $$\frac{S(t+\Delta t) - S(t)}{\Delta t} = -\mu(t)\,S(t) - \frac{o(\Delta t)}{\Delta t}\,S(t).$$
 </div>
 
-<p>Now let $\Delta t \to 0$. The left-hand side becomes the derivative $S'(t)$, and by definition of little-$o$ notation, $o(\Delta t)/\Delta t \to 0$, so the error term drops out completely. We are left with a clean first-order linear ODE for the survival function $S(t)$:</p>
+<p>Sending $\Delta t \to 0$ turns the left-hand side into $S'(t)$, while $o(\Delta t)/\Delta t \to 0$ drops out completely. What remains is a first-order linear ODE for $S(t)$:</p>
 
 <div class="math-scroll">
 $$S'(t) = -\mu(t)\,S(t).$$
 </div>
 
-<p>To solve it, divide both sides by $S(t)$ and notice that $S'(t)/S(t) = \frac{d}{dt}\ln S(t)$. Integrating both sides from $0$ to $t$ gives $\ln S(t) - \ln S(0) = -\int_0^t \mu(s)\,ds$. Exponentiating both sides yields the general survival formula:</p>
+<figure class="ink-figure" id="fig-slice-ode">
+  <svg viewBox="-6 0 380 242" width="100%" role="img" aria-label="Single time slice from t to t plus Delta t on the survival curve S(t). Survival drops by minus mu(t) Delta t times S(t), which divided by Delta t as Delta t approaches 0 becomes S prime of t equals minus mu(t) S(t).">
+    <!-- Axes -->
+    <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.55">
+      <line x1="52" y1="154" x2="346" y2="154"/>
+      <line x1="52" y1="154" x2="52" y2="22"/>
+      <line x1="49" y1="56" x2="52" y2="56"/>
+      <line x1="49" y1="102" x2="52" y2="102"/>
+    </g>
+    <!-- Retained height shading under [t, t+dt] -->
+    <rect x="118" y="102" width="100" height="52" fill="currentColor" fill-opacity="0.06"/>
+    <!-- Guide lines -->
+    <g stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.38" fill="none">
+      <line x1="52" y1="56" x2="218" y2="56"/>
+      <line x1="52" y1="102" x2="218" y2="102"/>
+      <line x1="118" y1="56" x2="118" y2="154"/>
+      <line x1="218" y1="102" x2="218" y2="154"/>
+    </g>
+    <!-- Secant line -->
+    <line x1="118" y1="56" x2="218" y2="102" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+    <!-- Smooth survival curve -->
+    <path d="M52,28 C82,40 100,48 118,56 C152,72 184,88 218,102 C256,118 294,128 334,136" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    <!-- Highlighted vertical drop arrow -->
+    <line x1="218" y1="58" x2="218" y2="95" stroke="var(--signal)" stroke-width="1.6"/>
+    <polygon points="218,100 214.2,93 221.8,93" fill="var(--signal)"/>
+    <!-- Endpoints on curve -->
+    <circle cx="118" cy="56" r="3" fill="currentColor"/>
+    <circle cx="218" cy="102" r="3" fill="currentColor"/>
+    <!-- Graph labels -->
+    <g fill="currentColor" font-size="11">
+      <text x="45" y="28" text-anchor="end" opacity="0.7">S</text>
+      <text x="45" y="60" text-anchor="end">S(t)</text>
+      <text x="45" y="106" text-anchor="end" font-size="10.2">S(t+Δt)</text>
+      <text x="118" y="169" text-anchor="middle" opacity="0.8">t</text>
+      <text x="218" y="169" text-anchor="middle" opacity="0.8">t + Δt</text>
+      <text x="344" y="169" text-anchor="end" opacity="0.7">time</text>
+      <text x="168" y="48" text-anchor="middle" opacity="0.8">Δt</text>
+    </g>
+    <text x="228" y="83" font-size="11.5" font-weight="600" fill="var(--signal)">−μ(t)Δt · S(t)</text>
+    <!-- Hairline separator -->
+    <line x1="18" y1="181" x2="350" y2="181" stroke="currentColor" stroke-width="0.8" opacity="0.16"/>
+    <!-- Bottom algebraic transition -->
+    <rect x="18" y="191" width="164" height="30" rx="4" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"/>
+    <text x="100" y="210" font-size="10.5" text-anchor="middle" fill="currentColor">S(t+Δt) ≈ S(t)(1 − μ(t)Δt)</text>
+    <line x1="189" y1="206" x2="227" y2="206" stroke="currentColor" stroke-width="1.2" opacity="0.75"/>
+    <polygon points="232,206 225,202.5 225,209.5" fill="currentColor" opacity="0.75"/>
+    <text x="209" y="199" font-size="9.5" text-anchor="middle" fill="currentColor" opacity="0.7">÷ Δt</text>
+    <text x="209" y="220" font-size="9.5" text-anchor="middle" fill="currentColor" opacity="0.7">Δt → 0</text>
+    <rect x="238" y="191" width="112" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <text x="294" y="210" font-size="11.2" font-weight="600" text-anchor="middle" fill="currentColor">S'(t) = −μ(t)S(t)</text>
+  </svg>
+  <figcaption>Over one tiny slice $[t, t+\Delta t]$, the survival height $S(t)$ loses a fraction $\mu(t)\Delta t$ of itself, dropping by $-\mu(t)\Delta t\cdot S(t)$ (highlighted drop arrow). Dividing that vertical drop by the horizontal width $\Delta t$ and letting $\Delta t \to 0$ turns the ratio straight into the slope $S'(t) = -\mu(t)S(t)$.</figcaption>
+</figure>
+
+<p>To solve $S'(t) = -\mu(t)\,S(t)$, divide both sides by $S(t)$ and recognize $S'(t)/S(t)$ as $\frac{d}{dt}\ln S(t)$. Integrating from $0$ to $t$ gives $\ln S(t) - \ln S(0) = -\int_0^t \mu(s)\,ds$; pause on that minus sign so it does not slip away, since a positive hazard rate $\mu(s)$ pulls survival downward. Exponentiating both sides yields the general survival formula:</p>
 
 <div class="key-idea">
   <div class="math-scroll">
   $$P(T \gt t) = S(t) = S(0)\,\exp\!\left(-\int_0^t \mu(s)\,ds\right), \qquad S(0) = P(T \gt 0).$$
   </div>
-  <p><strong>A4 box [01.2].</strong> In the most common case — a constant hazard rate $\mu(t) = \mu$ with $S(0) = 1$ — the integral is simply $\mu t$, so $P(T \gt t) = e^{-\mu t}$. That means $T \sim \mathrm{Exp}(\mu)$: constant hazard rate and exponential lifetime are two ways of saying the exact same thing.</p>
+  <p><strong>A4 box [01.2].</strong> In the most common case of a constant hazard rate $\mu(t) = \mu$ with $S(0) = 1$, the integral is simply $\mu t$, giving $P(T \gt t) = e^{-\mu t}$. That means $T \sim \mathrm{Exp}(\mu)$: a constant hazard rate and an exponential lifetime are two ways of saying the exact same thing.</p>
 </div>
 
-<p>The figure below lets you watch how chopping $[0, 3]$ into slices of width $\Delta t$ and multiplying $(1 - \mu(t_j)\Delta t)$ step by step builds the smooth survival curve $S(t)$. Toggle between a constant hazard $\mu$ and a linearly growing hazard $\mu t$ (the exact hazard in Sheet 1 Exercise 2 below) to see how the shape changes.</p>
+<p>The interactive graph below builds the smooth survival curve $S(t)$ step by step, chopping $[0, 3]$ into slices of width $\Delta t$ and multiplying by $1 - \mu(t_j)\Delta t$ at each step. Switch between a constant hazard $\mu$ and a linearly growing hazard $\mu t$ (the fatigue law in Sheet 1 Exercise 2 below) to compare their shapes.</p>
 
 <figure class="ink-figure" id="fig-hazard">
-  <svg viewBox="0 0 340 205" width="100%" role="img" aria-label="Survival curves on 0 to 3. Bars show the product of 1 minus mu times delta t over slices, hugging the smooth survival curve.">
+  <svg viewBox="0 -6 346 212" width="100%" role="img" aria-label="Survival curves on 0 to 3. Bars show the product of 1 minus mu times delta t over slices, hugging the smooth survival curve.">
     <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.55">
       <line x1="40" y1="170" x2="328" y2="170"/>
       <line x1="40" y1="170" x2="40" y2="14"/>
@@ -111,7 +165,7 @@ $$S'(t) = -\mu(t)\,S(t).$$
       <text x="135" y="184" text-anchor="middle">1</text>
       <text x="230" y="184" text-anchor="middle">2</text>
       <text x="325" y="184" text-anchor="middle">3</text>
-      <text x="332" y="166" text-anchor="end">t</text>
+      <text x="336" y="184" text-anchor="middle">t</text>
       <text x="34" y="174" text-anchor="end">0</text>
       <text x="34" y="99" text-anchor="end">½</text>
       <text x="34" y="24" text-anchor="end">1</text>
@@ -134,17 +188,17 @@ $$S'(t) = -\mu(t)\,S(t).$$
     <button type="button" data-replay>Replay</button>
   </div>
   <p class="ink-readout" data-readout aria-live="polite"></p>
-  <figcaption>Each bar multiplies the previous survival height by $1 - \mu(t_j)\Delta t$ (with $\mu = 1$). Shrinking $\Delta t$ sends the bars onto the solid survival curve $S(t)$ — either $e^{-\mu t}$ (constant hazard) or $e^{-\mu t^2/2}$ (growing hazard). The faint dashed curve shows the other hazard for comparison.</figcaption>
+  <figcaption>Each bar multiplies the previous survival height by $1 - \mu(t_j)\Delta t$ (with $\mu = 1$). Shrinking $\Delta t$ sends the bars onto the solid survival curve $S(t)$: either $e^{-\mu t}$ (constant hazard) or $e^{-\mu t^2/2}$ (growing hazard). The faint dashed curve shows the other hazard for comparison.</figcaption>
 </figure>
 
-<p>We can also view this single individual as a two-state <strong>Markov process</strong> $X_t \in \{0, 1\}$ ($1 = \text{alive}$, $0 = \text{dead}$) — meaning a random process whose future depends only on its current state, not on the past path that led there. Write $p_1(t) = P(X_t = 1)$ and $p_0(t) = P(X_t = 0)$ for the state probabilities at time $t$. Because $X_t = 1$ means the individual is still alive, $p_1(t)$ is literally the same function as $S(t)$, so $p_1' = -\mu p_1$ and $p_0' = +\mu p_1$. That two-equation system is our first tiny example of a master equation, which we will scale up to $N$ individuals in Lesson 1.3.</p>
+<p>For a constant hazard $\mu$, you can also view this single individual as a two-state <strong>Markov process</strong> $X_t \in \{0, 1\}$, with $1$ for alive and $0$ for dead, where the future depends only on the current state and not on past history. Write $p_1(t) = P(X_t = 1)$ and $p_0(t) = P(X_t = 0)$ for the state probabilities at time $t$. Because $X_t = 1$ simply means the individual is still alive, $p_1(t)$ is the survival function $S(t)$ itself, giving $p_1' = -\mu p_1$ and $p_0' = +\mu p_1$. That tiny pair of equations is our first master equation, which Lesson 1.3 will scale up to $N$ individuals.</p>
 
 <div class="check" data-check>
   <p class="check-q">Quick check: an ion channel has a constant hazard rate $\mu$ and has already stayed open for 1 ms. Compared with a channel that just opened at $t = 0$, its probability of closing during the next tiny slice $\Delta t$ is…</p>
   <div class="check-opts">
-    <button type="button" data-answer="wrong" data-feedback="Not for constant hazard. Being 'overdue' would require μ(t) to grow with t. When μ is constant, the conditional risk is μΔt regardless of how long the channel has already been open.">Higher — it is overdue</button>
+    <button type="button" data-answer="wrong" data-feedback="Not for constant hazard. Being 'overdue' would require μ(t) to grow with t. When μ is constant, the conditional risk is μΔt regardless of how long the channel has already been open.">Higher: it is overdue</button>
     <button type="button" data-answer="correct" data-feedback="Exactly. Constant hazard rate means the process has no memory of past waiting time: the conditional risk over the next slice is always μΔt.">Exactly the same</button>
-    <button type="button" data-answer="wrong" data-feedback="Surviving for 1 ms does not make it sturdier either — that would need a decreasing hazard μ(t). Constant μ means identical risk μΔt in every slice.">Lower — it has proven sturdy</button>
+    <button type="button" data-answer="wrong" data-feedback="Surviving for 1 ms does not make it sturdier either; that would require a decreasing hazard μ(t). Constant μ means identical risk μΔt in every slice.">Lower: it has proven sturdy</button>
   </div>
   <p class="check-fb" hidden></p>
 </div>
@@ -155,7 +209,7 @@ $$S'(t) = -\mu(t)\,S(t).$$
     <span class="ex-mode">Mode: Head or Chat</span>
   </div>
   <h3 class="ex-title">The tired football player</h3>
-  <p class="ex-cue">Work out the exact formula for (a) and (b) — watch the factor of $1/2$ in the exponent and where the $0.5$ sits in (b) — before opening the solution.</p>
+  <p class="ex-cue">Work out the exact formula for (a) and (b) before opening the solution; watch the factor of $1/2$ in the exponent and where the $0.5$ sits in (b).</p>
   <p>A football player can have two states: <em>with ball</em> or <em>without ball</em>. He starts with the ball, may lose it at some random time, and never gets it back (say he is substituted). Because he gets progressively more tired, the probability of losing the ball in $[t, t+\Delta t]$ given he still holds it at time $t$ grows linearly with $t$:</p>
   <div class="math-scroll">
   $$P\big(\text{ball lost in } [t, t+\Delta t] \,\big|\, \text{with ball at } t\big) = \mu t\,\Delta t + o(\Delta t).$$
@@ -217,7 +271,7 @@ $$E[X] = -\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X \gt t)\,dt.$$
 $$E[T] = -\int_0^\infty t\,S'(t)\,dt = -\Big[t\,S(t)\Big]_0^\infty + \int_0^\infty 1\cdot S(t)\,dt = \int_0^\infty P(T \gt t)\,dt.$$
 </div>
 
-<p>Why does the boundary term $\big[t\,S(t)\big]_0^\infty$ disappear? At $t = 0$ it is trivially $0 \cdot S(0) = 0$. As $t \to \infty$, whenever the mean $E[T]$ is finite, we have $t\,P(T \gt t) = t\int_t^\infty f_T(s)\,ds \le \int_t^\infty s\,f_T(s)\,ds \to 0$ (the tail of a convergent integral vanishes). So for every nonnegative random variable with finite mean, the expected value is literally the area under its survival curve $S(t)$.</p>
+<p>The boundary term $\big[t\,S(t)\big]_0^\infty$ drops out cleanly at both ends. At $t = 0$ it is $0 \cdot S(0) = 0$. As $t \to \infty$, whenever the mean $E[T]$ is finite, $t\,P(T \gt t) = t\int_t^\infty f_T(s)\,ds \le \int_t^\infty s\,f_T(s)\,ds \to 0$ because the tail of a convergent integral vanishes. Watch the two minus signs in the integration by parts too: the outer minus from $f_T = -S'$ cancels the minus in the integration-by-parts rule, leaving a positive integral. For every nonnegative lifetime with finite mean, the expected value equals the area under its survival curve $S(t)$.</p>
 
 <div class="key-idea">
   <p><strong>A4 box [01.3]:</strong> for any continuous $X$, $E[X] = -\int_{-\infty}^{\infty} t\,\frac{d}{dt}P(X \gt t)\,dt$. For a nonnegative lifetime $T \ge 0$, $E[T] = \int_0^\infty P(T \gt t)\,dt$ (the area under the survival curve). In particular, for $T \sim \mathrm{Exp}(\mu)$:</p>
@@ -226,7 +280,7 @@ $$E[T] = -\int_0^\infty t\,S'(t)\,dt = -\Big[t\,S(t)\Big]_0^\infty + \int_0^\inf
   </div>
 </div>
 
-<p>This immediately gives us a <strong>moment estimator</strong> for an unknown constant hazard rate $\mu$. The model predicts a theoretical mean lifetime $E[T] = 1/\mu$, while an experiment gives us an empirical average $\bar t$. Setting the two equal, $1/\hat\mu = \bar t$, yields the estimate $\hat\mu = 1/\bar t$. For example, if COVID-19 patients have an average infectious period of $\bar t = 12.16$ days, the estimated recovery rate is $\hat\alpha = 1/12.16 \approx 0.082\text{ day}^{-1}$. When the data only report counts inside time bins rather than exact timestamps, we represent each bin by its midpoint $t_j$ and compute the weighted average $\bar t = \frac{1}{n}\sum_j n_j t_j$.</p>
+<p>That identity gives a direct <strong>moment estimator</strong> for an unknown constant hazard rate $\mu$ (the per-slice exit risk). The model predicts a theoretical mean lifetime $E[T] = 1/\mu$, while an experiment gives us an empirical average $\bar t$. Setting the two equal, $1/\hat\mu = \bar t$, yields $\hat\mu = 1/\bar t$. For example, if COVID-19 patients have an average infectious period of $\bar t = 12.16$ days, the estimated recovery rate is $\hat\alpha = 1/12.16 \approx 0.082\text{ day}^{-1}$. When the data report counts inside time bins rather than exact timestamps, represent each bin by its midpoint $t_j$ and compute the weighted average $\bar t = \frac{1}{n}\sum_j n_j t_j$.</p>
 
 <section class="exercise" id="ex-s1-3">
   <div class="ex-head">
@@ -287,9 +341,9 @@ Sub-parts to walk me through one at a time:
 
 <h2>3. When short lifetimes go missing (truncated data)</h2>
 
-<p>Real patch-clamp instruments have a finite reaction time: if an ion channel snaps shut in less than $c = 0.2$ ms, the detector misses it completely and the channel never shows up in the table. Every channel that <em>does</em> appear in the dataset has already survived past the cutoff $c$. In probability terms, our data are no longer drawn from the full lifetime $T$, but from the <strong>conditional</strong> lifetime $T$ given $T \gt c$.</p>
+<p>Real patch-clamp instruments have a finite reaction time: if an ion channel snaps shut in less than $c = 0.2$ ms, the detector misses it completely and the channel never shows up in the table. Every channel that <em>does</em> appear in the dataset has already survived past the cutoff $c$. In probability terms, our dataset is a sample from the <strong>conditional</strong> lifetime $T$ given $T \gt c$, rather than from the full lifetime $T$.</p>
 
-<p>Can we still recover the true closing rate $\mu$ from such truncated data? When $T \sim \mathrm{Exp}(\mu)$, the answer is yes, because the exponential distribution is <strong>memoryless</strong>. Let us compute the conditional survival function $P(T \gt t \mid T \gt c)$ carefully in two regions:</p>
+<p>Even with those fast closings missing, we can still recover the true hazard rate $\mu$ whenever $T \sim \mathrm{Exp}(\mu)$, because the exponential distribution is <strong>memoryless</strong>. Split the conditional survival function $P(T \gt t \mid T \gt c)$ into two regions around the cutoff $c$:</p>
 
 <ul>
   <li><strong>Before the cutoff ($0 \le t \lt c$):</strong> if we already know $T \gt c$, then $T$ is automatically greater than $t$, so $P(T \gt t \mid T \gt c) = 1$.</li>
@@ -300,7 +354,7 @@ Sub-parts to walk me through one at a time:
 $$P(T \gt t \mid T \gt c) = \frac{P(T \gt t \text{ and } T \gt c)}{P(T \gt c)} = \frac{P(T \gt t)}{P(T \gt c)} = \frac{e^{-\mu t}}{e^{-\mu c}} = e^{-\mu(t - c)}, \qquad t \ge c.$$
 </div>
 
-<p>Look closely at what happened to the survival curve. On $[0, c]$ it is a flat block of height $1$, and starting at $t = c$ it is an exact shifted copy of the original exponential $e^{-\mu t}$! That means a channel still open at time $c$ behaves identically to a brand-new channel — its <em>remaining</em> lifetime $T - c$ is again $\mathrm{Exp}(\mu)$ with mean $1/\mu$. Watch the transformation below.</p>
+<p>On $[0, c]$ the conditional survival curve is a flat rectangle of height $1$, and from $t = c$ onward it is an exact shifted copy of the original exponential $e^{-\mu t}$. A channel still open at time $c$ behaves just like a brand-new one: its remaining lifetime $T - c$ is again $\mathrm{Exp}(\mu)$ with mean $1/\mu$. Toggle the figure below to watch the curve lift and shift.</p>
 
 <figure class="ink-figure" id="fig-condition">
   <svg viewBox="0 0 340 200" width="100%" role="img" aria-label="Survival curve e to the minus mu t with area 1 over mu. Conditioning on T greater than c turns 0 to c into a block of area c and shifts the tail to area 1 over mu.">
@@ -330,7 +384,7 @@ $$P(T \gt t \mid T \gt c) = \frac{P(T \gt t \text{ and } T \gt c)}{P(T \gt c)} =
     <g fill="currentColor" font-size="12" font-weight="600" text-anchor="middle">
       <text data-lab-full x="76" y="142">1/μ</text>
       <text data-lab-c x="72" y="104" opacity="0">c</text>
-      <text data-lab-tail x="160" y="142" opacity="0">1/μ</text>
+      <text data-lab-tail x="146" y="122" opacity="0">1/μ</text>
     </g>
   </svg>
   <div class="ink-controls" role="group" aria-label="Conditioning">
@@ -341,17 +395,17 @@ $$P(T \gt t \mid T \gt c) = \frac{P(T \gt t \text{ and } T \gt c)}{P(T \gt c)} =
   <figcaption>Conditioning on $T \gt c$ lifts $[0, c]$ into a rectangle of height $1$ (area $c$) and scales the tail up by $e^{\mu c}$, turning it into an exact shifted copy of $e^{-\mu t}$ (area $1/\mu$). The dashed line shows the original unconditioned curve.</figcaption>
 </figure>
 
-<p>Because our area rule $E[\text{lifetime}] = \int_0^\infty (\text{survival curve})\,dt$ applies to <em>any</em> nonnegative distribution — including the conditional one — we can read off $E[T \mid T \gt c]$ straight from the picture or integrate the two pieces explicitly:</p>
+<p>Because our area rule $E[\text{lifetime}] = \int_0^\infty (\text{survival curve})\,dt$ holds for any nonnegative distribution, including this conditional one, you can read $E[T \mid T \gt c]$ straight off the shaded areas or integrate the two pieces explicitly:</p>
 
 <div class="key-idea">
   <div class="math-scroll">
   $$E[T \mid T \gt c] = \int_0^c 1\,dt + \int_c^\infty e^{-\mu(t-c)}\,dt = c + \frac{1}{\mu} \quad\Longrightarrow\quad \hat\mu = \frac{1}{\bar t_{\gt c} - c}.$$
   </div>
-  <p><strong>A4 box [01.4].</strong> Always subtract the dead-time cutoff $c$ from the truncated data mean $\bar t_{\gt c}$ before inverting. Forgetting to subtract $c$ is the classic exam mistake here.</p>
+  <p><strong>A4 box [01.4].</strong> Always subtract the dead-time cutoff $c$ from the truncated sample mean $\bar t_{\gt c}$ before inverting to get the moment estimator $\hat\mu$. Forgetting that $-c$ is the classic slip here.</p>
 </div>
 
 <div class="check" data-check>
-  <p class="check-q">Quick check: your data are missing every closing time below $c = 0.2$ ms, and you forget to subtract $c$ — you naively compute $1/\bar t_{\gt c}$. Is your estimate of $\mu$ too high or too low?</p>
+  <p class="check-q">Quick check: your data are missing every closing time below $c = 0.2$ ms, and you forget to subtract $c$, naively computing $1/\bar t_{\gt c}$. Is your estimate of $\mu$ too high or too low?</p>
   <div class="check-opts">
     <button type="button" data-answer="wrong" data-feedback="The other way round. Dropping all the fast closings makes the average closing time t̄ artificially larger (c + 1/μ instead of 1/μ), so inverting it gives a rate 1/t̄ that is too small.">Too high</button>
     <button type="button" data-answer="correct" data-feedback="Right. Missing the fast closings inflates the observed mean to c + 1/μ, so 1/t̄ underestimates the true rate μ.">Too low</button>
@@ -432,7 +486,7 @@ Sub-parts to walk me through one at a time:
   <a class="next" href="1-3-many-individuals-master-eq.html"><small>Next</small>1.3 Many Individuals &amp; Master Equations →</a>
 </nav>
 
-<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 1.2: Random Lifetimes, Hazards &amp; Rate Estimation (Script Ch. 2.1–2.2.3).
+<pre id="lesson-ai-context" hidden>MA 3601 · Lesson 1.2: Random Lifetimes, Hazards &amp; Rate Estimation.
 - Survival function S(t) = P(T > t). Hazard rate mu(t): P(T in [t, t+dt] | T > t) = mu(t) dt + o(dt).
 - S(t+dt) = S(t)(1 - mu(t)dt - o(dt)) => S'(t) = -mu(t)S(t) => P(T > t) = P(T > 0) exp(-int_0^t mu(s) ds).
 - Constant hazard mu with S(0)=1 <=> T ~ Exp(mu), memoryless.

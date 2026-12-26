@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5.3 Chemostat, Bifurcations &amp; Consistency Equations · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 5.3: one-species chemostat, parameter estimation failure on real data, retentostat and maintenance energy, bifurcation gallery, consistency-equation method, and Sheet 7 Ex. 3–4, Sheet 8 Ex. 1.">
+<meta name="theme-color" content="#ffffff">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+<header class="lesson-header">
+  <p class="kicker">Chapter 5 · Lesson 3 of 3</p>
+  <h1>Chemostat, Bifurcations &amp; Consistency Equations</h1>
+  <p class="lead">Putting our planar ODE toolbox to work on microbial bioreactors, classifying the four main ways equilibria split or collide as parameters vary, and collapsing a five-equation epidemic model into a single curve on the plane.</p>
+</header>
+
+<h2>1. The one-species chemostat</h2>
+
+<p>A <strong>chemostat</strong> is a continuously stirred tank of fixed volume used to grow microorganisms under tightly controlled conditions. Fresh liquid nutrient (substrate) at concentration $S_0 \gt 0$ flows into the tank at dilution rate $D \gt 0$ (the fraction of tank volume replaced per unit time). At the same rate $D$, well-mixed broth leaves through an outflow pipe, carrying away both unused substrate $S(t)$ and bacteria $x(t)$.</p>
+
+<p>Inside the tank, each bacterium consumes substrate at a per-capita uptake rate $f(S)$ and converts consumed substrate into new biomass with yield efficiency $\alpha \gt 0$. Usually $f$ is a saturating Monod-type uptake curve satisfying $f(0) = 0$, $f'(S) \gt 0$, and $\lim_{S \to \infty} f(S) = f_\infty \lt \infty$ (for example $f(S) = \frac{v S}{K + S}$); at very low nutrient levels, one also uses the linear approximation $f(S) = \beta S$. Putting inflow, outflow, consumption, and reproduction together gives the two-dimensional chemostat ODE:</p>
+
+<div class="math-scroll">
+$$\dot S = D(S_0 - S) - x f(S), \qquad \dot x = -D x + \alpha x f(S).$$
+</div>
+
+<p>Notice the clean mirror symmetry between the two devices we analyze in this lesson: a standard <strong>chemostat</strong> lets bacteria wash out through the exit pipe ($-Dx$), whereas a <strong>retentostat</strong> puts a fine membrane filter across that exit pipe so nutrient flows out while bacteria stay trapped inside.</p>
+
+<figure class="ink-figure" id="fig-tank">
+  <svg viewBox="0 0 360 198" width="100%" role="img" aria-label="Schematic of a stirred bioreactor tank with inflow D S0 on the upper left and outflow D on the lower right. Toggling to retentostat places a filter mesh across the outflow pipe so bacteria x stay inside while substrate S exits.">
+    <defs>
+      <marker id="tk-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M1,1.2 L7,4 L1,6.8 Z" fill="currentColor"/>
+      </marker>
+    </defs>
+
+    <!-- Inflow pipe (top-left into tank) -->
+    <g fill="none" stroke="currentColor" stroke-width="1.3">
+      <path d="M 18,44 L 116,44 L 116,60"/>
+      <line x1="36" y1="34" x2="72" y2="34" stroke-width="1.15" marker-end="url(#tk-arr)"/>
+    </g>
+    <text x="54" y="25" text-anchor="middle" font-size="11.5" fill="currentColor">D, S₀</text>
+
+    <!-- Tank body (x: 96..256, y: 46..160), liquid level at y=68 -->
+    <path d="M 96,68 L 256,68 L 256,154 Q 256,160 250,160 L 102,160 Q 96,160 96,154 Z"
+          fill="currentColor" fill-opacity="0.045" stroke="none"/>
+    <path d="M 96,46 L 96,154 Q 96,160 102,160 L 250,160 Q 256,160 256,154 L 256,46"
+          fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="96" y1="68" x2="256" y2="68" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity="0.55"/>
+
+    <!-- Stirrer rod & paddles -->
+    <g fill="none" stroke="currentColor" stroke-width="1.15" opacity="0.55">
+      <line x1="176" y1="22" x2="176" y2="142"/>
+      <line x1="154" y1="142" x2="198" y2="142"/>
+      <path d="M 164,30 A 13,5 0 0 1 188,30" marker-end="url(#tk-arr)"/>
+    </g>
+
+    <!-- Particles inside tank: small dots = S, open circles = bacteria x -->
+    <g fill="currentColor" opacity="0.65">
+      <circle cx="122" cy="90" r="1.9"/><circle cx="144" cy="116" r="1.9"/>
+      <circle cx="164" cy="84" r="1.9"/><circle cx="198" cy="96" r="1.9"/>
+      <circle cx="222" cy="82" r="1.9"/><circle cx="212" cy="128" r="1.9"/>
+      <circle cx="134" cy="136" r="1.9"/><circle cx="234" cy="116" r="1.9"/>
+    </g>
+    <g fill="var(--bg)" stroke="currentColor" stroke-width="1.35">
+      <circle cx="126" cy="108" r="4.8"/><circle cx="156" cy="100" r="4.8"/>
+      <circle cx="194" cy="115" r="4.8"/><circle cx="226" cy="98" r="4.8"/>
+      <circle cx="142" cy="84" r="4.8"/><circle cx="234" cy="136" r="4.8"/>
+    </g>
+    <text x="114" y="152" font-size="11" fill="currentColor" opacity="0.75">S, x</text>
+
+    <!-- Outflow pipe (bottom-right) -->
+    <g fill="none" stroke="currentColor" stroke-width="1.3">
+      <line x1="256" y1="126" x2="338" y2="126"/>
+      <line x1="256" y1="142" x2="338" y2="142"/>
+      <line x1="286" y1="115" x2="322" y2="115" stroke-width="1.15" marker-end="url(#tk-arr)"/>
+    </g>
+    <text x="304" y="106" text-anchor="middle" font-size="11.5" fill="currentColor">D</text>
+
+    <!-- Outflow particles: S always exits, x exits ONLY in chemostat mode -->
+    <g fill="currentColor" opacity="0.7">
+      <circle cx="284" cy="134" r="1.9"/><circle cx="316" cy="134" r="1.9"/>
+    </g>
+    <g data-out-x fill="var(--bg)" stroke="currentColor" stroke-width="1.35">
+      <circle cx="298" cy="134" r="4.6"/><circle cx="328" cy="134" r="4.6"/>
+    </g>
+
+    <!-- Retentostat filter mesh (hidden in chemostat mode) -->
+    <g data-filter opacity="0">
+      <line x1="256" y1="124" x2="256" y2="144" stroke="var(--signal)" stroke-width="3.2" stroke-dasharray="3 2"/>
+      <circle cx="249" cy="134" r="4.4" fill="var(--bg)" stroke="var(--signal)" stroke-width="1.35"/>
+      <text x="256" y="176" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--signal)">filter</text>
+    </g>
+
+    <!-- Outflow summary tag -->
+    <text data-out-lbl x="304" y="158" text-anchor="middle" font-size="11" fill="currentColor">−DS, −Dx</text>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Bioreactor mode">
+    <button type="button" data-tank="chemostat" aria-pressed="true">Chemostat</button>
+    <button type="button" data-tank="retentostat" aria-pressed="false">Retentostat (filter)</button>
+  </div>
+  <p class="ink-readout" data-readout></p>
+  <figcaption>A stirred tank with fresh nutrient inflow $(D, S_0)$. Open circles are bacteria $x$, small dots are substrate $S$. Switching on the exit filter turns the chemostat into a retentostat, removing the bacterial washout term $-Dx$.</figcaption>
+</figure>
+
+<p>Now apply the phase-plane toolkit from Lesson 5.2 to the one-species chemostat $\dot S = D(S_0 - S) - x f(S)$, $\dot x = x\big(\alpha f(S) - D\big)$.</p>
+
+<p><strong>Stationary states.</strong> Setting $\dot x = 0$ splits into two branches:</p>
+
+<ol>
+  <li><em>Washout equilibrium ($x = 0$):</em> plugging $x = 0$ into $\dot S = 0$ gives $D(S_0 - S) = 0 \implies S = S_0$. This trivial state $E_0 = (S_0, 0)$ always exists.</li>
+  <li><em>Persistence equilibrium ($x \gt 0$):</em> dividing $\dot x = 0$ by $x$ fixes the steady nutrient concentration via $f(S^*) = D / \alpha$. Because $f$ is strictly increasing with $f(0) = 0$, this equation has a unique positive root $S^*$ whenever $D / \alpha \lt f_\infty$. Substituting $f(S^*) = D/\alpha$ into $\dot S = 0$ yields
+  $$D(S_0 - S^*) - x^* \frac{D}{\alpha} = 0 \quad\Longrightarrow\quad x^* = \alpha(S_0 - S^*).$$</li>
+</ol>
+
+<p>Watch the positivity condition for $x^*$: we need $S^* \lt S_0$. Because $f$ is strictly increasing, $S^* \lt S_0$ holds if and only if $f(S^*) \lt f(S_0)$, meaning $\frac{D}{\alpha} \lt f(S_0)$, or</p>
+
+<div class="math-scroll">
+$$\alpha f(S_0) - D \gt 0.$$
+</div>
+
+<p>That inequality has an instant biological reading: a tiny seed of bacteria dropped into fresh inflow nutrient ($S \approx S_0$) grows at per-capita rate $\alpha f(S_0)$ and washes out at rate $D$, so it can establish a persistent colony if and only if its initial net growth rate $\alpha f(S_0) - D$ is positive.</p>
+
+<p><strong>Local stability.</strong> The Jacobian of $(S, x)$ is</p>
+
+<div class="math-scroll">
+$$J(S, x) = \begin{pmatrix} -D - x f'(S) &amp; -f(S) \\ \alpha x f'(S) &amp; \alpha f(S) - D \end{pmatrix}.$$
+</div>
+
+<p>At the washout state $E_0 = (S_0, 0)$, this matrix is upper triangular:</p>
+
+<div class="math-scroll">
+$$J(S_0, 0) = \begin{pmatrix} -D &amp; -f(S_0) \\ 0 &amp; \alpha f(S_0) - D \end{pmatrix}.$$
+</div>
+
+<p>Its eigenvalues are $\lambda_1 = -D \lt 0$ and $\lambda_2 = \alpha f(S_0) - D$. When $\alpha f(S_0) \lt D$, both eigenvalues are negative and washout is a stable node; when $\alpha f(S_0) \gt D$, $\lambda_2$ flips positive and washout becomes a saddle. At the persistence state $E^* = (S^*, x^*)$ (where $\alpha f(S^*) = D$, so $f(S^*) = D/\alpha$ and the bottom-right entry vanishes):</p>
+
+<div class="math-scroll">
+$$J(S^*, x^*) = \begin{pmatrix} -D - x^* f'(S^*) &amp; -D/\alpha \\ \alpha x^* f'(S^*) &amp; 0 \end{pmatrix}.$$
+</div>
+
+<p>Its trace and determinant are $\mathrm{tr}\,J(E^*) = -D - x^* f'(S^*) \lt 0$ and $\det J(E^*) = \frac{D}{\alpha} \cdot \alpha x^* f'(S^*) = D x^* f'(S^*) \gt 0$. Whenever $E^*$ exists in the positive quadrant, it is locally asymptotically stable.</p>
+
+<p><strong>Global convergence.</strong> To upgrade local stability to global convergence from any initial condition $S(0) \ge 0,\; x(0) \gt 0$, apply our two-step planar check. First, add the equations in nutrient equivalents $w = S + x/\alpha$:</p>
+
+<div class="math-scroll">
+$$\frac{d}{dt}\!\left(S + \frac{x}{\alpha}\right) = D(S_0 - S) - x f(S) - \frac{D}{\alpha} x + x f(S) = D\!\left(S_0 - \left(S + \frac{x}{\alpha}\right)\right).$$
+</div>
+
+<p>Hence $S(t) + x(t)/\alpha \to S_0$ exponentially fast, keeping every positive trajectory bounded (and in fact letting us collapse the system to 1D via asymptotically autonomous systems if we wish!). Second, apply Bendixson–Dulac on the simply connected open quadrant $(0, \infty)^2$ with multiplier $g(S, x) = 1/x$:</p>
+
+<div class="math-scroll">
+$$\frac{\partial}{\partial S}\!\left(\frac{D(S_0 - S)}{x} - f(S)\right) + \frac{\partial}{\partial x}\!\big(-D + \alpha f(S)\big) = -\frac{D}{x} - f'(S) + 0 \lt 0.$$
+</div>
+
+<p>No periodic orbits can exist, so by Poincaré–Bendixson every positive trajectory must converge to an equilibrium. When $\alpha f(S_0) \le D$, $E_0$ is the only equilibrium in $\mathbb{R}_+^2$ and attracts every trajectory. When $\alpha f(S_0) \gt D$, the washout state $E_0 = (S_0, 0)$ is a saddle whose unique 1D stable manifold is the invariant axis $x = 0$, so no trajectory with $x(0) \gt 0$ can approach $E_0$; every such trajectory converges to $E^*$.</p>
+
+<p>Now test how the simplest linear-uptake version of this model holds up against real laboratory measurements.</p>
+
+<section class="exercise" id="ex-s7-4">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 7 · Exercise 4 · A4 [06.2]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
+  <h3 class="ex-title">Can the simple chemostat model fit the Jannasch data?</h3>
+  <p class="ex-cue">Solve for $x^*$ as a function of $D$ and $S_0$ first, check the sign of $\partial x^*/\partial D$, and compare that sign against the table before opening the solution.</p>
+  <p>In the paper of Jannasch et al. (<em>Appl. Env. Microb.</em>, 1996) an experiment with a chemostat is described. They work with the bacterium <em>Shewanella</em> sp.; in this experiment, two different dilution rates $D$ and two different substrate concentrations $S_0$ (yeast extract) are used, and the steady state cell concentration $x$ is measured:</p>
+
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>$D$</th><th>$S_0$</th><th>$x$</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>$0.066\text{ /h}$</td><td>$10\text{ mg/l}$</td><td>$2.2 \cdot 10^6\text{ cells/l}$</td></tr>
+        <tr><td>$0.044\text{ /h}$</td><td>$10\text{ mg/l}$</td><td>$2.2 \cdot 10^4\text{ cells/l}$</td></tr>
+        <tr><td>$0.066\text{ /h}$</td><td>$1\text{ mg/l}$</td><td>$0.9 \cdot 10^6\text{ cells/l}$</td></tr>
+        <tr><td>$0.044\text{ /h}$</td><td>$1\text{ mg/l}$</td><td>$0.8 \cdot 10^5\text{ cells/l}$</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Consider the simple chemostat model</p>
+  <div class="math-scroll">
+  $$x' = -D x + \alpha x S, \qquad S' = D(S_0 - S) - \beta x S.$$
+  </div>
+  <p>Can you estimate the parameters of this model from the data?</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Compute the positive steady state $(x^*, S^*)$ explicitly in terms of $D, S_0, \alpha, \beta$. Look at how $x^*$ depends on $D$ when $S_0$ is held fixed: if you increase the dilution rate $D$, should $x^*$ go up or down according to the model? Now check rows 1 and 2 of the table.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>Step 1: Solve for the positive steady state $(x^*, S^*)$.</strong> Since $x^* \gt 0$, setting $x' = 0$ gives $-D + \alpha S^* = 0$, so</p>
+    <div class="math-scroll">
+    $$S^* = \frac{D}{\alpha}.$$
+    </div>
+    <p>Plugging $S^* = D/\alpha$ into $S' = 0$ gives $D(S_0 - D/\alpha) - \beta x^* (D/\alpha) = 0$. Dividing through by $D \gt 0$ and solving for $x^*$ yields</p>
+    <div class="math-scroll">
+    $$x^* = \frac{\alpha}{\beta}\left(S_0 - \frac{D}{\alpha}\right) = \frac{\alpha}{\beta} S_0 - \frac{1}{\beta} D.$$
+    </div>
+    <p><strong>Step 2: Attempt to estimate $\alpha, \beta \gt 0$ from the data.</strong> Because $\alpha \gt 0$ and $\beta \gt 0$, the model makes two strict qualitative predictions:</p>
+    <ul>
+      <li>At fixed $S_0$, $x^*$ is a strictly <em>decreasing</em> linear function of $D$ (slope $-1/\beta \lt 0$): faster washout must lower cell density.</li>
+      <li>At fixed $D$, $x^*$ is a strictly <em>increasing</em> linear function of $S_0$ (slope $\alpha/\beta \gt 0$): richer food must raise cell density.</li>
+    </ul>
+    <p>Now test both predictions directly on the four rows of the table:</p>
+    <ul>
+      <li><em>Hold $S_0 = 10\text{ mg/l}$ fixed (rows 1 and 2):</em> subtracting row 2 from row 1 eliminates $S_0$ and gives
+      $$x_1 - x_2 = -\frac{1}{\beta}(D_1 - D_2) \quad\Longrightarrow\quad \beta = -\frac{D_1 - D_2}{x_1 - x_2} = -\frac{0.066 - 0.044}{2.2\cdot 10^6 - 2.2\cdot 10^4} \approx -1.01 \cdot 10^{-8} \lt 0.$$
+      Raising $D$ from $0.044$ to $0.066\text{ h}^{-1}$ makes measured cell density jump <strong>upward by a factor of 100</strong>, the exact opposite of what the model predicts! Repeating on $S_0 = 1\text{ mg/l}$ (rows 3 and 4) gives the same sign failure: $\beta = -\frac{0.066 - 0.044}{0.9\cdot 10^6 - 0.8\cdot 10^5} \approx -2.68 \cdot 10^{-8} \lt 0$.</li>
+      <li><em>Hold $D = 0.044\text{ /h}$ fixed (rows 2 and 4):</em> subtracting row 4 from row 2 gives
+      $$\frac{\alpha}{\beta} = \frac{x_2 - x_4}{S_{0,2} - S_{0,4}} = \frac{2.2\cdot 10^4 - 0.8\cdot 10^5}{10 - 1} = \frac{-5.8\cdot 10^4}{9} \approx -6.44 \cdot 10^3 \lt 0.$$
+      At the low dilution rate, giving ten times more yeast extract actually <em>lowered</em> the measured cell count! (Even a joint least-squares fit of $x = c_1 S_0 + c_2 D$ to all four rows returns $c_2 = -1/\beta \approx +1.31 \cdot 10^7 \gt 0$, forcing $\beta \lt 0$.)</li>
+    </ul>
+    <p><strong>Conclusion: No</strong>, valid positive parameters $\alpha, \beta$ cannot be estimated from these data. The simple linear chemostat model qualitatively fails to describe the experiment. Biologically, at very low dilution rates ($D = 0.044\text{ h}^{-1}$) bacteria suffer from <strong>maintenance energy</strong> and starvation losses (so cell density collapses at low $D$ instead of climbing), while wall attachment (biofilms) or substrate inhibition at high $S_0$ can further distort the steady state.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s7-4">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s7-4" hidden>Exercise: Sheet 7 Ex. 4 (Jannasch et al. chemostat data fit for x' = -Dx + alpha*x*S, S' = D(S_0 - S) - beta*x*S).
+Sub-parts to walk me through one at a time:
+(a) Compute the positive steady state S* = D/alpha and x* = (alpha/beta)*S_0 - (1/beta)*D.
+(b) Compare rows at fixed S_0 (e.g. S_0 = 10: x jumps 100x UP when D increases from 0.044 to 0.066, forcing beta < 0) and at fixed D = 0.044 (x drops when S_0 goes from 1 to 10, forcing alpha/beta < 0).
+(c) Conclude that no positive (alpha, beta) can fit the data and give biological reasons (maintenance energy at low D, wall attachment, substrate inhibition).</pre>
+</section>
+
+<h2>2. The retentostat and maintenance energy</h2>
+
+<p>That exact failure at low dilution rate leads directly to a related device, the <strong>retentostat</strong> in the tank diagram above, where a filter blocks bacterial washout altogether. Without any metabolic upkeep cost, the trapped bacteria keep converting fresh incoming nutrient into biomass forever. Adding <strong>maintenance energy</strong> (the baseline amount of nutrient every living cell must burn just to stay alive before producing offspring) restores a finite carrying capacity and brings the system back under Bendixson–Dulac control.</p>
+
+<section class="exercise" id="ex-s7-3">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 7 · Exercise 3 · A4 [06.3]–[06.4]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">The retentostat: unbounded growth vs. maintenance energy</h3>
+  <p class="ex-cue">Work through (a)–(d) on paper; take extra care with the comparison subsolution in part (b) and the Dulac multiplier in part (c).</p>
+  <p>The retentostat is a variant of the chemostat: it basically looks like a chemostat, but a filter prevents the outflow of bacteria. Substrate can flow out.</p>
+  <ol type="a">
+    <li>Model this device (one species) along the lines of the standard model for the chemostat.</li>
+    <li>Analyse the long-term behaviour of the model: Is the population size bounded?
+      <br><small class="muted"><em>Hint from the sheet:</em> Assume that the population size $p(t)$ is bounded by some value $\bar p$. Find a subsolution $\underline s$, and therewith a lower bound $\underline s \gt 0$, such that $s(t) \ge \underline s$ for all times under the condition $p \le \bar p$. Use that lower bound to show that the population size $p(t)$ grows to arbitrarily large values, violating the assumption that $p(t)$ is bounded by $\bar p$.</small></li>
+    <li>Include maintenance energy for cells (cells have a certain need for energy to maintain a basic level of their metabolism, meaning part of the nutrient a cell takes up is not converted into offspring). Determine the stationary points in that case. Use the negative criterion of Bendixson–Dulac to exclude periodic orbits (hint: scale the vector field appropriately!).</li>
+    <li>What are the differences between chemostat and retentostat? In which case would you use the chemostat, in which the retentostat?</li>
+  </ol>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>In (a), simply drop $-Dp$ from the bacterial equation while keeping substrate inflow/outflow $D(S_0 - s)$. In (b), replacing $p(t)$ by its supposed upper bound $\bar p$ makes $\dot s \ge D(S_0 - s) - \bar p f(s)$; look at the unique positive root $\underline s \in (0, S_0)$ of $D(S_0 - s) - \bar p f(s) = 0$. In (c), subtract a maintenance loss $-m p$ (equivalently $\alpha(f(s) - m_0)p$) from $\dot p$, and apply Bendixson–Dulac with $g(s, p) = 1/p$ on $(0, \infty)^2$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Retentostat ODE model.</strong> Let $s(t) \ge 0$ denote the substrate concentration (matching the hint notation; equivalently $S(t)$) and $p(t) \ge 0$ the bacterial population density (equivalently $x(t)$). Substrate flows in at rate $D S_0$, flows out at rate $D s$, and is consumed at rate $p f(s)$, where $f(0) = 0$ and $f'(s) \gt 0$. Because the filter stops bacteria from washing out, the term $-Dp$ vanishes from the population equation:</p>
+    <div class="math-scroll">
+    $$\dot s = D(S_0 - s) - p f(s), \qquad \dot p = \alpha p f(s).$$
+    </div>
+
+    <p><strong>(b) Unbounded population growth (proof by contradiction via a subsolution).</strong> Assume the initial bacterial population is positive, $p(0) \gt 0$ (and $s(0) \ge 0$). Note first that $s(t) \gt 0$ for all $t \gt 0$ (at $s = 0$, $\dot s = D S_0 \gt 0$), so $\dot p = \alpha p f(s) \gt 0$ and $p(t)$ is strictly increasing.</p>
+    <p>Suppose for contradiction that $p(t)$ were bounded above: there exists a constant $\bar p \gt 0$ such that $p(t) \le \bar p$ for all $t \ge 0$. Since $f(s) \ge 0$, replacing $p(t)$ by the larger constant $\bar p$ gives the differential inequality</p>
+    <div class="math-scroll">
+    $$\dot s(t) = D\big(S_0 - s(t)\big) - p(t) f\big(s(t)\big) \ge D\big(S_0 - s(t)\big) - \bar p\, f\big(s(t)\big).$$
+    </div>
+    <p>Consider the scalar comparison ODE $\dot u = h(u) := D(S_0 - u) - \bar p f(u)$. Notice that $h(0) = D S_0 \gt 0$, $h(S_0) = -\bar p f(S_0) \lt 0$, and $h'(u) = -D - \bar p f'(u) \lt 0$ everywhere. By the intermediate value theorem and strict monotonicity, $h$ has a <strong>unique positive equilibrium</strong> $u^* \in (0, S_0)$ satisfying $D(S_0 - u^*) = \bar p f(u^*)$. (In the linear-uptake case $f(s) = \gamma s$, this root is explicitly $u^* = \frac{D S_0}{D + \gamma \bar p} \gt 0$.)</p>
+    <p>Now choose the initial condition $u(0) = \min\big(s(0), u^*\big) \le s(0)$ for the comparison ODE $\dot u = h(u)$. By standard ODE comparison, $s(t) \ge u(t)$ for all $t \ge 0$:</p>
+    <ul>
+      <li>If $s(0) \ge u^*$, then $u(t) \equiv u^*$ is a constant subsolution, so $s(t) \ge \underline s := u^* \gt 0$ for all $t \ge 0$.</li>
+      <li>Even if $0 \le s(0) \lt u^*$, we have $h(u) \gt 0$ on $[0, u^*)$, so $u(t)$ increases strictly toward $u^*$. Pick $\underline s := \frac{1}{2} u^* \gt 0$; there is a finite time $t_0 \ge 0$ such that $s(t) \ge u(t) \ge \underline s \gt 0$ for all $t \ge t_0$.</li>
+    </ul>
+    <p>In either case, because $f$ is strictly increasing and $f(\underline s) \gt 0$, substituting $s(t) \ge \underline s$ into $\dot p$ for all $t \ge t_0$ yields</p>
+    <div class="math-scroll">
+    $$\dot p(t) = \alpha p(t) f\big(s(t)\big) \ge \alpha f(\underline s)\, p(t) \quad\Longrightarrow\quad p(t) \ge p(t_0)\, e^{\alpha f(\underline s)(t - t_0)} \xrightarrow{t \to \infty} +\infty.$$
+    </div>
+    <p>This directly contradicts the assumption $p(t) \le \bar p$. Therefore, <strong>without maintenance energy, the bacterial population is unbounded</strong> and grows to $+\infty$ as $t \to \infty$.</p>
+
+    <p><strong>(c) Including maintenance energy: equilibria and exclusion of periodic orbits.</strong> Suppose each cell uses a constant per-capita rate $m_0 \gt 0$ of substrate strictly to maintain its metabolism before converting any surplus into new biomass. Writing $m := \alpha m_0 \gt 0$, the net per-capita growth rate becomes $\alpha(f(s) - m_0) = \alpha f(s) - m$, yielding</p>
+    <div class="math-scroll">
+    $$\dot s = D(S_0 - s) - p f(s), \qquad \dot p = \alpha p f(s) - m p = p\big(\alpha f(s) - m\big).$$
+    </div>
+    <p><em>Stationary points:</em> setting $\dot p = 0$ gives two possibilities:</p>
+    <ol>
+      <li><em>Trivial (extinction) equilibrium ($p = 0$):</em> $\dot s = 0 \implies s = S_0$, giving $E_0 = (S_0, 0)$ (always present).</li>
+      <li><em>Nontrivial (persistence) equilibrium ($p \gt 0$):</em> we require $f(s^*) = \frac{m}{\alpha}$, which has a unique positive solution $s^*$ whenever $m/\alpha \lt f_\infty$. Substituting $f(s^*) = m/\alpha$ into $\dot s = 0$ gives
+      $$D(S_0 - s^*) - p^* \frac{m}{\alpha} = 0 \quad\Longrightarrow\quad p^* = \frac{\alpha D}{m}(S_0 - s^*).$$</li>
+    </ol>
+    <p>This persistence state $E^* = (s^*, p^*)$ lies in the positive quadrant if and only if $s^* \lt S_0$, equivalently $\alpha f(S_0) \gt m$. Notice that the persistence threshold depends only on $S_0$, $\alpha$, and $m$ (not on $D$), whereas the steady-state biomass $p^* = \frac{\alpha D}{m}(S_0 - s^*)$ scales linearly with the nutrient supply rate $D$.</p>
+    <p><em>Boundedness check:</em> adding $\dot s + \dot p/\alpha$ gives $\frac{d}{dt}(s + p/\alpha) = D S_0 - D s - \frac{m}{\alpha} p \le D S_0 - \min(D, m)\,(s + p/\alpha)$, so every positive trajectory stays bounded.</p>
+    <p><em>Bendixson–Dulac exclusion of periodic orbits:</em> no closed orbit can touch $s = 0$ ($\dot s = D S_0 \gt 0$) or $p = 0$ (invariant line), so any periodic orbit in $\mathbb{R}_+^2$ must sit inside the simply connected open quadrant $D_{\mathrm{open}} = (0, \infty)^2$. Scale the vector field by the Dulac multiplier $g(s, p) = \frac{1}{p}$:</p>
+    <div class="math-scroll">
+    $$\frac{\partial}{\partial s}\!\left(\frac{D(S_0 - s)}{p} - f(s)\right) + \frac{\partial}{\partial p}\!\big(\alpha f(s) - m\big) = -\frac{D}{p} - f'(s) + 0 \lt 0 \quad \text{for all } (s, p) \in (0, \infty)^2.$$
+    </div>
+    <p>By the Bendixson–Dulac negative criterion, no periodic orbits (nor homoclinic or heteroclinic cycles) exist. When $\alpha f(S_0) \gt m$, the Jacobian at $E_0 = (S_0, 0)$ has eigenvalues $-D \lt 0$ and $\alpha f(S_0) - m \gt 0$, making $E_0$ a saddle whose unique 1D stable manifold is the invariant axis $p = 0$, so no trajectory with $p(0) \gt 0$ can approach $E_0$. Meanwhile, checking the Jacobian at $E^*$ gives $\mathrm{tr} = -D - p^* f'(s^*) \lt 0$ and $\det = m p^* f'(s^*) \gt 0$, confirming that $E^*$ is locally asymptotically stable, and by Poincaré–Bendixson globally stable for $p(0) \gt 0$, whenever $\alpha f(S_0) \gt m$.</p>
+
+    <p><strong>(d) Chemostat vs. retentostat: differences and when to use each.</strong></p>
+    <ul>
+      <li><em>Growth rate vs. biomass density:</em> in a chemostat, cells wash out at rate $D$, so at steady state they must actively divide at rate $D$ ($f(S^*) = D/\alpha$), keeping the culture young and fast-growing, while biomass stays moderate ($x^* = \alpha(S_0 - S^*)$) and washes out completely if $D \gt \alpha f(S_0)$. In a retentostat, bacteria cannot wash out: they accumulate to very high density ($p^* = \frac{\alpha D}{m}(S_0 - s^*)$, huge when $m$ is small) until substrate drops so low that uptake just covers maintenance ($f(s^*) = m/\alpha$), leaving a dense crowd of barely dividing cells.</li>
+      <li><em>When to use which:</em> use a <strong>chemostat</strong> when you want to harvest the cells themselves, produce growth-coupled metabolites, or run fast evolutionary selection experiments at a chosen division rate $D$. Use a <strong>retentostat</strong> when you want maximum cell density producing non-growth-coupled products (like certain enzymes or secondary metabolites secreted by resting cells), or when studying slow-growth and starvation physiology close to zero growth.</li>
+    </ul>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s7-3">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s7-3" hidden>Exercise: Sheet 7 Ex. 3 (Retentostat; A4 [06.3]-[06.4]).
+Sub-parts to walk me through one at a time:
+(a) Write the 1-species retentostat ODE: s' = D(S_0 - s) - p f(s), p' = alpha p f(s) (no -Dp washout term).
+(b) Prove p(t) is unbounded when p(0) > 0: assume p(t) <= p_bar, compare s' >= D(S_0 - s) - p_bar f(s) with u' = D(S_0 - u) - p_bar f(u) whose unique positive root u* in (0, S_0) gives an eventual lower bound s(t) >= s_under > 0, forcing exponential growth of p(t) to infinity.
+(c) Add maintenance energy (-m p to p'): find equilibria E_0 = (S_0, 0) and E* with f(s*) = m/alpha, p* = (alpha D / m)(S_0 - s*) (exists iff alpha f(S_0) > m), and exclude periodic orbits on (0, inf)^2 with Dulac multiplier g(s, p) = 1/p (divergence = -D/p - f'(s) < 0).
+(d) Compare chemostat vs retentostat biologically and state when each device is preferred.</pre>
+</section>
+
+<h2>3. Bifurcations in a nutshell</h2>
+
+<p>In both the chemostat (at $D = \alpha f(S_0)$) and the demographic SIR model (at $R_0 = 1$), varying a single parameter pushed a Jacobian eigenvalue across zero, causing the qualitative phase portrait to change abruptly. A parameter value where the number or stability of stationary states (or periodic orbits) changes is called a <strong>bifurcation point</strong>. Hartman–Grobman tells us that this can only happen when at least one eigenvalue hits the imaginary axis ($\mathrm{Re}\,\lambda = 0$).</p>
+
+<p>Four one-parameter bifurcation shapes account for almost every transition you will meet in biological models. On every diagram below, a <strong>solid curve</strong> tracks a locally stable equilibrium branch and a <strong>dashed curve</strong> tracks an unstable branch:</p>
+
+<ul>
+  <li><strong>Transcritical bifurcation ($\lambda = 0$):</strong> normal form $\dot x = x(\mu - x)$. Two stationary branches $x_1 = 0$ and $x_2 = \mu$ exist on both sides of $\mu = 0$. Checking $f'(x) = \mu - 2x$ gives $f'(0) = \mu$ and $f'(\mu) = -\mu$: as $\mu$ crosses $0$, the two branches pass right through each other and swap stability. This is the default invasion threshold in ecology and epidemiology (the trivial extinction or disease-free state loses stability right as the positive persistence branch enters $x \gt 0$).</li>
+  <li><strong>Saddle-node / fold bifurcation ($\lambda = 0$):</strong> normal form $\dot x = \mu - x^2$ (or $\dot x = x^2 - \mu$). For $\mu \lt 0$, there are no real equilibria at all. At $\mu = 0$, a pair of equilibria $x_\pm = \pm\sqrt{\mu}$ appear out of nowhere ("blue sky"): for $\dot x = \mu - x^2$, $f'(x) = -2x$, so $x_+ = +\sqrt{\mu}$ is stable ($f' \lt 0$) and $x_- = -\sqrt{\mu}$ is unstable ($f' \gt 0$). In ecology (such as populations with an Allee effect), dropping a parameter below a fold makes a healthy, large population collapse abruptly with no gentle warning decay to zero.</li>
+  <li><strong>Pitchfork bifurcation ($\lambda = 0$):</strong> normal form $\dot x = x(\mu - x^2)$. For $\mu \le 0$, $x = 0$ is the lone stable state; for $\mu \gt 0$, $x = 0$ turns unstable ($f'(0) = \mu \gt 0$) and splits symmetrically into two stable branches $x_\pm = \pm\sqrt{\mu}$ ($f'(\pm\sqrt{\mu}) = -2\mu \lt 0$). While exact $\pm x$ symmetry is rare in scalar population models, the exact same equation governs the radius $r(t)$ in a 2D <strong>Hopf bifurcation</strong> ($\lambda = \pm i\omega$): when $\dot r = r(\mu - r^2)$ and $\dot\phi = \omega$, the equilibrium at the origin loses stability at $\mu = 0$ and spawns a stable limit cycle of radius $r = \sqrt{\mu}$.</li>
+  <li><strong>Backward bifurcation (fold + transcritical):</strong> suppose the positive endemic branch emerges to the <em>left</em> of the invasion threshold $R_0 = 1$ (an unstable branch bending backward from $(R_0, x) = (1, 0)$) before turning around at a saddle-node point $R_0^{\mathrm{SN}} \lt 1$ into a stable upper branch. Inside the bistable window $R_0^{\mathrm{SN}} \lt R_0 \lt 1$, both the disease-free state $x = 0$ and a high endemic state $x_+ \gt 0$ are simultaneously stable, separated by the unstable threshold $x_-$.</li>
+</ul>
+
+<figure class="ink-figure" id="fig-bif-gallery">
+  <svg viewBox="0 0 360 218" width="100%" role="img" aria-label="Interactive gallery of bifurcation diagrams showing solid stable branches, dashed unstable branches, bifurcation points, and vertical flow arrows for transcritical, saddle-node, pitchfork, and backward bifurcations.">
+    <defs>
+      <marker id="bf-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="4.8" markerHeight="4.8" orient="auto">
+        <path d="M1,1.2 L7,4 L1,6.8 Z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <g data-stage></g>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Bifurcation type">
+    <button type="button" data-bif="tc" aria-pressed="true">Transcritical</button>
+    <button type="button" data-bif="sn" aria-pressed="false">Saddle-node</button>
+    <button type="button" data-bif="pf" aria-pressed="false">Pitchfork</button>
+    <button type="button" data-bif="bw" aria-pressed="false">Backward</button>
+  </div>
+  <p class="ink-readout" data-readout></p>
+  <figcaption>The four canonical bifurcation diagrams. Solid curves are locally stable stationary branches, dashed curves are unstable branches, thin vertical arrows show the 1D flow direction, and highlighted rings mark the bifurcation points.</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: an epidemic model undergoes a <strong>backward bifurcation</strong> with a saddle-node at $R_0^{\mathrm{SN}} = 0.7$ and a transcritical point at $R_0 = 1$. Currently the disease is endemic at $R_0 = 1.2$. Public health measures reduce $R_0$ to $0.85$. What happens to the disease?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="That works in a standard forward transcritical bifurcation, not here! Because 0.7 < 0.85 < 1 lies inside the bistable window, the upper endemic branch still exists and remains locally stable.">It dies out because $R_0 \lt 1$</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Starting on the upper endemic branch, lowering R₀ to 0.85 merely slides the system left along that stable upper branch. To eradicate the disease, R₀ must be pushed all the way below the saddle-node at 0.7 (or infecteds must be pushed below the unstable middle threshold).">It stays endemic on the upper stable branch</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<h2>4. The consistency-equation method</h2>
+
+<p>Finding equilibria and bifurcations in a two-equation system is straightforward, because you can eliminate one variable by hand. Realistic disease models, however, often couple five nonlinear ODEs: for example, cattle that catch a mild first infection, recover into a weakened susceptible class, and then suffer a far more infectious second infection.</p>
+
+<p>Solving five nonlinear polynomial equations directly is messy, yet the nonlinearity in multi-compartment epidemic models enters through just one shared scalar number, the <strong>force of infection</strong> $\Lambda$ (the per-capita hazard rate at which a susceptible individual gets infected). For the five-compartment bovine model ($S_1, I_1, S_2, I_2, R$),</p>
+
+<div class="math-scroll">
+$$\Lambda = \beta_1 I_1 + \beta_2 I_2.$$
+</div>
+
+<p>That single observation turns a five-dimensional nonlinear problem into a one-dimensional graph via the <strong>consistency-equation method</strong> (A4 box [08.1]):</p>
+
+<ol>
+  <li><strong>Freeze $\Lambda$:</strong> treat $\Lambda \ge 0$ temporarily as a known constant parameter. Setting all five time derivatives to zero now yields a <em>linear</em> cascade of algebraic equations that you solve one compartment at a time to obtain explicit formulas $S_1(\Lambda),\; I_1(\Lambda),\; S_2(\Lambda),\; I_2(\Lambda),\; R(\Lambda)$.</li>
+  <li><strong>Close the loop:</strong> plug the formulas $I_1(\Lambda)$ and $I_2(\Lambda)$ back into the defining equation of $\Lambda$ to get a single scalar <strong>consistency equation</strong>
+  $$\Lambda = F(\Lambda) := \beta_1 I_1(\Lambda) + \beta_2 I_2(\Lambda).$$</li>
+  <li><strong>Read equilibria off a 1D picture:</strong> any non-negative solution $\Lambda \ge 0$ of $F(\Lambda) = \Lambda$ generates a genuine stationary state of the full 5D system (and vice versa). Geometrically, stationary states are simply the intersections of the curve $y = F(\Lambda)$ with the $45^\circ$ diagonal $y = \Lambda$!</li>
+</ol>
+
+<p>See what happens to $y = F(\Lambda)$ when first-time infections are weak ($F'(0) \lt 1$) while second-time infections are highly contagious ($\beta_2$ large). Near $\Lambda = 0$, the curve starts strictly <em>below</em> the $45^\circ$ line because $F'(0) \lt 1$. If $\beta_2$ is large enough, however, second-time infections bend $F(\Lambda)$ sharply <em>upward</em> ($F''(0) \gt 0$) before finite population size forces $F(\Lambda)$ to flatten out again at large $\Lambda$. Slide $\beta_2$ up below and watch $F(\Lambda)$ bulge upward until it kisses the $45^\circ$ line tangentially (the saddle-node bifurcation!) and punches through to create two positive equilibria.</p>
+
+<figure class="ink-figure" id="fig-consistency">
+  <svg viewBox="0 0 360 232" width="100%" role="img" aria-label="Interactive consistency plot comparing the 45-degree line y = Lambda with the curve y = F(Lambda) for the bovine S1 I1 S2 I2 R model. Sliding beta_2 lifts F(Lambda) upward until it touches the diagonal tangentially at a saddle-node bifurcation and creates two positive equilibria.">
+    <g fill="none" stroke="currentColor">
+      <!-- Axes: origin at (46, 198), x in [46, 326] (len 280 for Lambda in [0, 4.5]), y in [198, 22] (len 176 for y in [0, 4.5]) -->
+      <line x1="46" y1="198" x2="334" y2="198" stroke-width="1.2"/>
+      <line x1="46" y1="198" x2="46" y2="18" stroke-width="1.2"/>
+      <!-- 45-degree diagonal y = Lambda (from (0,0) to (4.5, 4.5)) -->
+      <line x1="46" y1="198" x2="326" y2="22" stroke-width="1.25" stroke-dasharray="5 3" opacity="0.65"/>
+    </g>
+    <g fill="currentColor" font-size="11">
+      <text x="340" y="202">Λ</text>
+      <text x="36" y="16" text-anchor="middle">y</text>
+      <text x="38" y="211" text-anchor="end" opacity="0.65">0</text>
+      <text x="304" y="26" font-size="10.5" opacity="0.7" text-anchor="end">y = Λ</text>
+      <!-- Ticks at Lambda = 1, 2, 3, 4 -->
+      <text x="108" y="213" text-anchor="middle" opacity="0.65">1</text>
+      <text x="170" y="213" text-anchor="middle" opacity="0.65">2</text>
+      <text x="233" y="213" text-anchor="middle" opacity="0.65">3</text>
+      <text x="295" y="213" text-anchor="middle" opacity="0.65">4</text>
+    </g>
+    <!-- Dynamic curve and intersection dots -->
+    <g data-curve></g>
+    <g data-pts></g>
+  </svg>
+  <div class="ink-controls">
+    <label class="ink-range">β₂
+      <input type="range" min="2" max="22" step="0.02" value="16" data-b2-slider>
+      <output data-b2-out>16.00</output>
+    </label>
+    <button type="button" data-preset="6">Below SN</button>
+    <button type="button" data-preset="11.66">At SN</button>
+    <button type="button" data-preset="16">Above SN</button>
+  </div>
+  <p class="ink-readout" data-readout></p>
+  <figcaption>Consistency curve $y = F(\Lambda)$ against the diagonal $y = \Lambda$ for $b = \mu = \alpha = \beta_1 = 1$ (so $F'(0) = R_1 = 0.5 \lt 1$ stays fixed). Filled dots mark locally stable equilibria ($\Lambda = 0$ and $\Lambda_+$); the hollow ring marks the unstable threshold $\Lambda_-$.</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: in the consistency equation $\Lambda = F(\Lambda)$ with $F(0) = 0$ and $F(\Lambda) \to L_\infty \lt \infty$ as $\Lambda \to \infty$, suppose $F'(0) \lt 1$. What feature of the curve $F(\Lambda)$ is required to still produce positive equilibria?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="If F''(Λ) <= 0 everywhere (concave), a curve starting at 0 with slope F'(0) < 1 stays strictly below the 45° diagonal y = Λ for all Λ > 0, so no positive intersections can ever occur.">Concavity ($F''(\Lambda) \le 0$ everywhere)</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Because F starts below y = Λ with slope less than 1, it can only rise above the diagonal if it curves upward first (positive convexity, F''(0) > 0, strong enough to push the hump past y = Λ).">Upward curvature ($F''(0) \gt 0$) strong enough to cross $y = \Lambda$</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<p>Now work through the complete five-equation bovine epidemic model step by step. Notice how freezing $\Lambda$ lets us solve a 5D system with nothing harder than a high-school quadratic formula.</p>
+
+<section class="exercise" id="ex-s8-1">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 8 · Exercise 1 · Optional · A4 [08.1]–[08.2]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">Reinfection in cattle: $S_1 I_1 S_2 I_2 R$ and the consistency equation</h3>
+  <p class="ex-cue">Follow the three-step chain on paper: freeze $\Lambda$, solve linearly for $S_1, I_1, S_2, I_2$, simplify $F(\Lambda) = \Lambda$ into a quadratic in $u = \Lambda/\mu$, and locate the saddle-node over $\beta_2$.</p>
+  <p>For some bovine diseases, for an individual the second infection is more serious than the first infection (as the immune system has been weakened by the first infection). We translate here "dangerous" by "infective", as with a weakened immune system the virus load will be higher. We have, in the simplest case, an $S_1 I_1 S_2 I_2 R$-model:</p>
+  <div class="math-scroll">
+  $$\begin{aligned}
+  S_1' &amp;= b - \mu S_1 - \Lambda S_1, \\
+  I_1' &amp;= \Lambda S_1 - (\mu + \alpha) I_1, \\
+  S_2' &amp;= \alpha I_1 - \mu S_2 - \Lambda S_2, \\
+  I_2' &amp;= \Lambda S_2 - (\mu + \alpha) I_2, \\
+  R' &amp;= \alpha I_2 - \mu R,
+  \end{aligned}$$
+  </div>
+  <p>with $\Lambda = \beta_1 I_1 + \beta_2 I_2$ and $\beta_1$ small, such that $\beta_1 \frac{b}{\mu(\mu + \alpha)} \lt 1$.</p>
+  <p>Sketch the equilibria over $\beta_2$. Which bifurcations do you recognize (only name them, do not attempt to prove their existence)? Can you think of an interpretation / the mechanism behind this finding?</p>
+  <p class="small muted"><em>Hint from the sheet:</em> Step 1: Treat $\Lambda$ as a given parameter, and determine in a stationary point $I_1$ and $I_2$ in dependency of $\Lambda$. Step 2: Use the defining equation for $\Lambda$ to obtain a consistency equation for $\Lambda$ (that is, an equation for $\Lambda$ such that any $\Lambda$ satisfying this equation generates via Step 1 a stationary point). Step 3: Discuss this consistency equation in dependence of $\beta_2$.</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Solve the five stationary equations straight down the chain $S_1 \to I_1 \to S_2 \to I_2 \to R$ treating $\Lambda$ as a constant. After substituting $I_1(\Lambda)$ and $I_2(\Lambda)$ into $\Lambda = \beta_1 I_1 + \beta_2 I_2$, factor out $\Lambda = 0$ (the disease-free state). For $\Lambda \gt 0$, introduce $u = \Lambda/\mu$ and the two dimensionless combinations $R_1 = \frac{\beta_1 b}{\mu(\mu+\alpha)} \lt 1$ and $R_2 = \frac{\beta_2 \alpha b}{\mu(\mu+\alpha)^2}$: the consistency equation collapses to $u^2 + (2 - R_1 - R_2)u + (1 - R_1) = 0$!</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>Step 1: Freeze $\Lambda \ge 0$ and solve the linear stationary chain.</strong> Set all five derivatives to zero and solve from top to bottom:</p>
+    <div class="math-scroll">
+    $$\begin{aligned}
+    b - (\mu + \Lambda) S_1 = 0 &amp;\quad\Longrightarrow\quad S_1(\Lambda) = \frac{b}{\mu + \Lambda}, \\[4pt]
+    \Lambda S_1 - (\mu + \alpha) I_1 = 0 &amp;\quad\Longrightarrow\quad I_1(\Lambda) = \frac{\Lambda}{\mu + \alpha}\, S_1(\Lambda) = \frac{b\,\Lambda}{(\mu + \alpha)(\mu + \Lambda)}, \\[4pt]
+    \alpha I_1 - (\mu + \Lambda) S_2 = 0 &amp;\quad\Longrightarrow\quad S_2(\Lambda) = \frac{\alpha}{\mu + \Lambda}\, I_1(\Lambda) = \frac{\alpha b\,\Lambda}{(\mu + \alpha)(\mu + \Lambda)^2}, \\[4pt]
+    \Lambda S_2 - (\mu + \alpha) I_2 = 0 &amp;\quad\Longrightarrow\quad I_2(\Lambda) = \frac{\Lambda}{\mu + \alpha}\, S_2(\Lambda) = \frac{\alpha b\,\Lambda^2}{(\mu + \alpha)^2(\mu + \Lambda)^2}, \\[4pt]
+    \alpha I_2 - \mu R = 0 &amp;\quad\Longrightarrow\quad R(\Lambda) = \frac{\alpha}{\mu}\, I_2(\Lambda) = \frac{\alpha^2 b\,\Lambda^2}{\mu(\mu + \alpha)^2(\mu + \Lambda)^2}.
+    \end{aligned}$$
+    </div>
+    <p>Every compartment is uniquely determined and strictly non-negative once $\Lambda \ge 0$ is known.</p>
+
+    <p><strong>Step 2: Plug back into $\Lambda = \beta_1 I_1 + \beta_2 I_2$ (the consistency equation).</strong> Substituting $I_1(\Lambda)$ and $I_2(\Lambda)$ yields</p>
+    <div class="math-scroll">
+    $$\Lambda = F(\Lambda) := \beta_1 \frac{b\,\Lambda}{(\mu + \alpha)(\mu + \Lambda)} + \beta_2 \frac{\alpha b\,\Lambda^2}{(\mu + \alpha)^2(\mu + \Lambda)^2}.$$
+    </div>
+    <p>Clearly $\Lambda = 0$ is always a solution, corresponding to the <strong>disease-free equilibrium</strong> $(S_1, I_1, S_2, I_2, R) = (b/\mu, 0, 0, 0, 0)$. Check the slope and curvature of $F$ at $\Lambda = 0$ directly by differentiating:</p>
+    <div class="math-scroll">
+    $$F'(0) = \frac{\beta_1 b}{\mu(\mu + \alpha)} \lt 1, \qquad F''(0) = \frac{2 b}{\mu^2(\mu + \alpha)^2}\big(\alpha \beta_2 - (\mu + \alpha)\beta_1\big).$$
+    </div>
+    <p>Pause on $F'(0)$: it does <em>not</em> contain $\beta_2$ at all. Because $F'(0) \lt 1$ is fixed by assumption, the disease-free equilibrium $\Lambda = 0$ remains locally stable for every $\beta_2 \ge 0$. Meanwhile, $F''(0)$ turns positive as soon as $\beta_2 \gt \frac{\mu + \alpha}{\alpha}\beta_1$, bending the curve $F(\Lambda)$ upward toward the diagonal $y = \Lambda$.</p>
+
+    <p><strong>Step 3: Solve explicitly for positive equilibria ($\Lambda \gt 0$) as a function of $\beta_2$.</strong> Divide $\Lambda = F(\Lambda)$ by $\Lambda \gt 0$:</p>
+    <div class="math-scroll">
+    $$1 = \frac{\beta_1 b}{(\mu + \alpha)(\mu + \Lambda)} + \frac{\beta_2 \alpha b\,\Lambda}{(\mu + \alpha)^2(\mu + \Lambda)^2}.$$
+    </div>
+    <p>To keep the algebra spotless, define the dimensionless force of infection $u := \Lambda/\mu \gt 0$ together with the two dimensionless reproduction numbers</p>
+    <div class="math-scroll">
+    $$R_1 := \frac{\beta_1 b}{\mu(\mu + \alpha)} \lt 1, \qquad R_2 := \frac{\beta_2 \alpha b}{\mu(\mu + \alpha)^2} \gt 0.$$
+    </div>
+    <p>Check that substitution term by term: $\frac{\beta_1 b}{(\mu+\alpha)(\mu+\Lambda)} = \frac{\beta_1 b}{\mu(\mu+\alpha)} \cdot \frac{1}{1 + \Lambda/\mu} = \frac{R_1}{1 + u}$, and $\frac{\beta_2 \alpha b\,\Lambda}{(\mu+\alpha)^2(\mu+\Lambda)^2} = \frac{\beta_2 \alpha b}{\mu(\mu+\alpha)^2} \cdot \frac{\Lambda/\mu}{(1 + \Lambda/\mu)^2} = \frac{R_2 u}{(1 + u)^2}$. The consistency equation for $u \gt 0$ simplifies immediately to</p>
+    <div class="math-scroll">
+    $$1 = \frac{R_1}{1 + u} + \frac{R_2 u}{(1 + u)^2} \quad\Longleftrightarrow\quad (1 + u)^2 = R_1(1 + u) + R_2 u.$$
+    </div>
+    <p>Expand $(1 + u)^2 = 1 + 2u + u^2$ and move every term to the left:</p>
+    <div class="math-scroll">
+    $$u^2 + (2 - R_1 - R_2)\,u + (1 - R_1) = 0.$$
+    </div>
+    <p>Now read off the positive roots $u \gt 0$ as $R_2$ (proportional to $\beta_2$) increases while $R_1 \lt 1$ stays fixed:</p>
+    <ul>
+      <li>The constant term is $c = 1 - R_1 \gt 0$, so by Vieta's formulas any two real roots have the <em>same sign</em> (their product is $1 - R_1 \gt 0$).</li>
+      <li>For both roots to be positive, their sum $R_1 + R_2 - 2$ must be strictly positive ($R_1 + R_2 \gt 2$) and the discriminant must be non-negative:
+      $$\Delta = (R_1 + R_2 - 2)^2 - 4(1 - R_1) \ge 0 \quad\Longleftrightarrow\quad R_1 + R_2 - 2 \ge 2\sqrt{1 - R_1}.$$</li>
+      <li>Rearranging gives the exact critical threshold $R_2^{\mathrm{SN}} = 2 - R_1 + 2\sqrt{1 - R_1} = \big(1 + \sqrt{1 - R_1}\big)^2$, or in original parameters:
+      $$\beta_2^{\mathrm{SN}} = \frac{\mu(\mu + \alpha)^2}{\alpha b}\Big(1 + \sqrt{1 - R_1}\Big)^2.$$</li>
+    </ul>
+    <p>That gives three clean regimes over $\beta_2 \ge 0$:</p>
+    <ol>
+      <li><strong>$0 \le \beta_2 \lt \beta_2^{\mathrm{SN}}$:</strong> no positive roots; only the disease-free equilibrium $\Lambda = 0$ exists (stable).</li>
+      <li><strong>$\beta_2 = \beta_2^{\mathrm{SN}}$:</strong> a single double positive root appears at $u_{\mathrm{SN}} = \sqrt{1 - R_1}$, i.e. $\Lambda_{\mathrm{SN}} = \mu\sqrt{1 - R_1}$ — a <strong>saddle-node (fold) bifurcation</strong>!</li>
+      <li><strong>$\beta_2 \gt \beta_2^{\mathrm{SN}}$:</strong> two distinct positive endemic equilibria exist:
+      $$\Lambda_\pm(\beta_2) = \frac{\mu}{2}\!\left(R_1 + R_2 - 2 \pm \sqrt{(R_1 + R_2 - 2)^2 - 4(1 - R_1)}\right).$$
+      The lower branch $\Lambda_-$ (where $F$ crosses $y = \Lambda$ upward, $F'(\Lambda_-) \gt 1$) is <strong>unstable</strong> and acts as an outbreak threshold; the upper branch $\Lambda_+$ (where $F$ crosses $y = \Lambda$ downward, $F'(\Lambda_+) \lt 1$) is <strong>locally stable</strong>, creating bistability with the disease-free equilibrium $\Lambda = 0$.</li>
+    </ol>
+
+    <svg viewBox="0 0 330 162" width="100%" style="max-width:330px; display:block; margin:0.75em auto 0.35em; color:var(--ink)" role="img" aria-label="Bifurcation diagram of Lambda over beta_2 showing the stable disease-free line Lambda = 0 everywhere and a saddle-node bifurcation at beta_2^SN spawning an unstable lower branch Lambda_- and a stable upper branch Lambda_+.">
+      <!-- Axes -->
+      <line x1="34" y1="136" x2="310" y2="136" stroke="currentColor" stroke-width="2"/>
+      <line x1="34" y1="136" x2="34" y2="16" stroke="currentColor" stroke-width="1.2"/>
+      <!-- Vertical dashed guide at beta_2^SN (x=156) -->
+      <line x1="156" y1="88" x2="156" y2="136" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
+      <!-- Upper stable branch Lambda_+ (solid) -->
+      <path d="M 156,88 C 166,64 216,38 302,24" fill="none" stroke="currentColor" stroke-width="2"/>
+      <!-- Lower unstable branch Lambda_- (dashed, approaching 0 asymptotically as beta_2 -> inf) -->
+      <path d="M 156,88 C 166,112 216,124 302,130" fill="none" stroke="currentColor" stroke-width="1.75" stroke-dasharray="5 3"/>
+      <!-- Saddle-node fold dot -->
+      <circle cx="156" cy="88" r="4" fill="var(--bg)" stroke="var(--signal)" stroke-width="2"/>
+      <!-- Labels -->
+      <g fill="currentColor" font-size="11">
+        <text x="314" y="140">β₂</text>
+        <text x="27" y="20" text-anchor="end">Λ</text>
+        <text x="156" y="152" text-anchor="middle" fill="var(--signal)" font-weight="600">β₂ˢⁿ</text>
+        <text x="306" y="19" text-anchor="end">Λ₊ (stable)</text>
+        <text x="306" y="114" text-anchor="end" opacity="0.8">Λ₋ (unstable)</text>
+        <text x="86" y="128" font-size="10.5">Λ = 0 (stable)</text>
+      </g>
+    </svg>
+
+    <p><strong>Bifurcations in the diagram.</strong> When varying $\beta_2$ alone with $R_1 \lt 1$ held fixed, the diagram above displays a <strong>saddle-node (fold) bifurcation</strong> at $\beta_2 = \beta_2^{\mathrm{SN}}$ while the disease-free branch $\Lambda = 0$ stays stable throughout. If you instead fix a large $\beta_2$ (with $1 \lt R_2 \lt 4$) and increase $\beta_1$ (hence $R_1$), that exact fold connects to a <strong>transcritical bifurcation</strong> at $R_1 = 1$ (where $\Lambda_-$ hits $0$), forming a classic <strong>backward bifurcation</strong>.</p>
+
+    <p><strong>Biological mechanism.</strong> In a completely naive herd ($S_1 = b/\mu$, $S_2 = 0$), a single newly introduced infected cow only generates first-time cases ($I_1$), which are weakly infectious because $R_1 \lt 1$; small sparks therefore fizzle out and the disease-free state is locally stable. If a large enough wave of infection hits the herd (above the threshold $\Lambda_-$), however, many cattle survive their first infection and fill the immune-weakened pool $S_2$. Reinfection of those weakened animals produces heavily shedding $I_2$ individuals ($\beta_2 \gg \beta_1$), creating a self-reinforcing feedback loop that sustains the epidemic indefinitely even though first-time transmission alone ($R_1 \lt 1$) could never invade a naive population.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s8-1">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s8-1" hidden>Exercise: Sheet 8 Ex. 1 (Bovine S1 I1 S2 I2 R model with Lambda = beta_1 I_1 + beta_2 I_2 and R_1 = beta_1 b / (mu(mu+alpha)) < 1; A4 [08.1]-[08.2]).
+Sub-parts to walk me through one at a time:
+(a) Freeze Lambda and solve the stationary chain linearly for S_1(Lambda), I_1(Lambda), S_2(Lambda), I_2(Lambda), R(Lambda).
+(b) Plug I_1, I_2 into Lambda = beta_1 I_1 + beta_2 I_2 to obtain the consistency equation Lambda = F(Lambda), and check F'(0) = R_1 < 1 (independent of beta_2) and F''(0) > 0 for large beta_2.
+(c) For Lambda > 0, let u = Lambda/mu, R_1 = beta_1 b/(mu(mu+alpha)), R_2 = beta_2 alpha b/(mu(mu+alpha)^2) to derive u^2 + (2 - R_1 - R_2)u + (1 - R_1) = 0 and find the saddle-node threshold R_2^SN = (1 + sqrt(1 - R_1))^2.
+(d) Sketch the equilibria over beta_2 (saddle-node bifurcation at beta_2^SN, plus link to backward bifurcation when varying R_1) and explain the biological mechanism (bistability from weakened S_2 cattle producing highly infectious I_2 reinfections).</pre>
+</section>
+
+<h2>5. Looking ahead</h2>
+
+<p>Everything in Chapter 5 tracked smooth deterministic populations, where a disease with $R_0 \gt 1$ takes off with certainty. Yet when only one single infected person arrives in a town, random luck can still snuff the outbreak out before it ever reaches the deterministic curve. In Lesson 6.1 we return to discrete individuals, build birth–death generating-function PDEs, and compute the exact probability that a single case sparks a major outbreak.</p>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="5-3">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="5-2-nullclines-dulac-reduction.html"><small>Previous</small>← 5.2 Nullclines, Dulac &amp; Reduction</a>
+  <a class="next" href="6-1-birth-death-pgf-outbreaks.html"><small>Next</small>6.1 Birth–Death, PGFs &amp; Outbreaks →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 5.3: Chemostat, Bifurcations & Consistency Equations.
+- One-species chemostat: S' = D(S_0 - S) - x f(S), x' = -Dx + alpha x f(S). Equilibria: washout (S_0, 0) and persistence f(S*) = D/alpha, x* = alpha(S_0 - S*) (exists iff alpha f(S_0) > D). Bounded via (S + x/alpha)' = D(S_0 - S - x/alpha); Bendixson-Dulac with g = 1/x gives -D/x - f'(S) < 0 => global convergence.
+- Sheet 7 Ex 4 (Jannasch et al.): linear chemostat gives x* = (alpha/beta) S_0 - (1/beta) D, requiring x* to decrease with D and increase with S_0. Data jump 100x upward when D rises from 0.044 to 0.066 (forcing beta < 0), and drop with S_0 at D = 0.044 => simple model cannot fit data (maintenance energy at low D, wall attachment, substrate inhibition).
+- Sheet 7 Ex 3 (retentostat): filter blocks bacterial outflow (p' = alpha p f(s), no -Dp). Without maintenance, subsolution u' = D(S_0 - u) - p_bar f(u) bounds s(t) >= s_under > 0, forcing exponential blow-up of p(t). With maintenance energy (-m p), persistence f(s*) = m/alpha, p* = (alpha D/m)(S_0 - s*) exists iff alpha f(S_0) > m; Bendixson-Dulac with g = 1/p rules out periodic orbits.
+- Bifurcations: transcritical x' = x(mu - x); saddle-node/fold x' = mu - x^2; pitchfork x' = x(mu - x^2) (and 2D Hopf in radius r); backward bifurcation (saddle-node below R_0 = 1 joined to transcritical at R_0 = 1 => bistability and hysteresis).
+- Consistency method [08.1]-[08.2] & Sheet 8 Ex 1 (bovine S1 I1 S2 I2 R): freeze Lambda = beta_1 I_1 + beta_2 I_2, solve chain linearly, plug into Lambda = F(Lambda). Setting u = Lambda/mu, R_1 = beta_1 b/(mu(mu+alpha)) < 1, R_2 = beta_2 alpha b/(mu(mu+alpha)^2) yields u^2 + (2 - R_1 - R_2)u + (1 - R_1) = 0. Over beta_2: saddle-node bifurcation at R_2^SN = (1 + sqrt(1 - R_1))^2 (with Lambda = 0 always locally stable); varying R_1 at large beta_2 connects it to a transcritical point at R_1 = 1 (backward bifurcation).</pre>
+
+</main>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    var node = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) node.setAttribute(k, String(attrs[k]));
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  /* 1. Chemostat vs Retentostat schematic */
+  (function () {
+    var fig = document.getElementById("fig-tank");
+    if (!fig) return;
+    var outX = fig.querySelector("[data-out-x]");
+    var filter = fig.querySelector("[data-filter]");
+    var outLbl = fig.querySelector("[data-out-lbl]");
+    var readout = fig.querySelector("[data-readout]");
+    var btns = fig.querySelectorAll("[data-tank]");
+
+    function setTank(mode) {
+      var isRet = mode === "retentostat";
+      outX.setAttribute("opacity", isRet ? "0" : "1");
+      filter.setAttribute("opacity", isRet ? "1" : "0");
+      outLbl.textContent = isRet ? "−DS only" : "−DS, −Dx";
+      readout.textContent = isRet
+        ? "Retentostat: filter retains bacteria x inside the tank (x′ = α x f(S), or α x f(S) − m x with maintenance)."
+        : "Chemostat: both substrate S and bacteria x wash out at dilution rate D (x′ = −Dx + α x f(S)).";
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-tank") === mode ? "true" : "false");
+      }
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function (ev) {
+        setTank(ev.currentTarget.getAttribute("data-tank"));
+      });
+    }
+    setTank("chemostat");
+  })();
+
+  /* 2. Interactive Bifurcation Gallery */
+  (function () {
+    var fig = document.getElementById("fig-bif-gallery");
+    if (!fig) return;
+    var stage = fig.querySelector("[data-stage]");
+    var readout = fig.querySelector("[data-readout]");
+    var btns = fig.querySelectorAll("[data-bif]");
+
+    function arrow(x, y1, y2) {
+      el("line", {
+        x1: x, y1: y1, x2: x, y2: y2,
+        stroke: "currentColor", "stroke-width": "1.05", opacity: "0.45",
+        "marker-end": "url(#bf-arr)"
+      }, stage);
+    }
+    function txt(x, y, s, opts) {
+      var a = { x: x, y: y, "font-size": "11.5", fill: "currentColor" };
+      if (opts) { for (var k in opts) a[k] = opts[k]; }
+      var t = el("text", a, stage);
+      t.textContent = s;
+      return t;
+    }
+    function ring(cx, cy) {
+      el("circle", { cx: cx, cy: cy, r: "4.4", fill: "var(--bg)", stroke: "var(--signal)", "stroke-width": "2" }, stage);
+    }
+
+    function draw(kind) {
+      clear(stage);
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-bif") === kind ? "true" : "false");
+      }
+
+      if (kind === "tc") {
+        // Axes: mu horizontal y=112, x vertical x=176
+        el("line", { x1: 36, y1: 112, x2: 324, y2: 112, stroke: "currentColor", "stroke-width": "1", opacity: "0.35" }, stage);
+        el("line", { x1: 176, y1: 24, x2: 176, y2: 196, stroke: "currentColor", "stroke-width": "1", opacity: "0.45" }, stage);
+        // x = 0: solid left (mu < 0), dashed right (mu > 0)
+        el("line", { x1: 42, y1: 112, x2: 176, y2: 112, stroke: "currentColor", "stroke-width": "2.1" }, stage);
+        el("line", { x1: 176, y1: 112, x2: 314, y2: 112, stroke: "currentColor", "stroke-width": "1.8", "stroke-dasharray": "5 3" }, stage);
+        // x = mu: dashed left, solid right
+        el("line", { x1: 96, y1: 192, x2: 176, y2: 112, stroke: "currentColor", "stroke-width": "1.8", "stroke-dasharray": "5 3" }, stage);
+        el("line", { x1: 176, y1: 112, x2: 260, y2: 28, stroke: "currentColor", "stroke-width": "2.1" }, stage);
+        ring(176, 112);
+        // Flow arrows
+        arrow(124, 62, 92); arrow(124, 150, 128); arrow(124, 174, 192);
+        arrow(228, 34, 52); arrow(228, 96, 74); arrow(228, 126, 152);
+        txt(330, 116, "μ"); txt(183, 28, "x*"); txt(166, 128, "0", { fill: "var(--signal)", "font-weight": "600" });
+        txt(272, 34, "x* = μ");
+        readout.textContent = "Transcritical (x′ = x(μ − x)): two branches cross at μ = 0 and exchange stability.";
+      } else if (kind === "sn") {
+        // Axes: mu horizontal y=112, x vertical x=142
+        el("line", { x1: 36, y1: 112, x2: 324, y2: 112, stroke: "currentColor", "stroke-width": "1", opacity: "0.4" }, stage);
+        el("line", { x1: 142, y1: 24, x2: 142, y2: 196, stroke: "currentColor", "stroke-width": "1", opacity: "0.45" }, stage);
+        // Parabola mu = x^2: vertex at (142, 112), x = +sqrt(mu) solid upper, x = -sqrt(mu) dashed lower
+        var up = [], lo = [];
+        for (var k = 0; k <= 40; k++) {
+          var t = k / 40;
+          var xpx = 142 + t * t * 158;
+          var dy = t * 76;
+          up.push((k === 0 ? "M" : "L") + xpx.toFixed(1) + "," + (112 - dy).toFixed(1));
+          lo.push((k === 0 ? "M" : "L") + xpx.toFixed(1) + "," + (112 + dy).toFixed(1));
+        }
+        el("path", { d: up.join(" "), fill: "none", stroke: "currentColor", "stroke-width": "2.1" }, stage);
+        el("path", { d: lo.join(" "), fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-dasharray": "5 3" }, stage);
+        ring(142, 112);
+        // Flow arrows (x' = mu - x^2: negative everywhere for mu<0, positive between -sqrt(mu) and +sqrt(mu))
+        arrow(86, 76, 108); arrow(86, 126, 158);
+        arrow(242, 32, 48); arrow(242, 126, 94); arrow(242, 178, 196);
+        txt(330, 116, "μ"); txt(149, 28, "x*"); txt(130, 127, "0", { fill: "var(--signal)", "font-weight": "600" });
+        txt(272, 30, "+√μ"); txt(272, 198, "−√μ", { opacity: "0.75" });
+        readout.textContent = "Saddle-node / fold (x′ = μ − x²): no equilibria for μ < 0; a stable–unstable pair appears at μ = 0.";
+      } else if (kind === "pf") {
+        el("line", { x1: 36, y1: 112, x2: 324, y2: 112, stroke: "currentColor", "stroke-width": "1", opacity: "0.35" }, stage);
+        el("line", { x1: 146, y1: 24, x2: 146, y2: 196, stroke: "currentColor", "stroke-width": "1", opacity: "0.45" }, stage);
+        // x = 0: solid left, dashed right
+        el("line", { x1: 42, y1: 112, x2: 146, y2: 112, stroke: "currentColor", "stroke-width": "2.1" }, stage);
+        el("line", { x1: 146, y1: 112, x2: 314, y2: 112, stroke: "currentColor", "stroke-width": "1.8", "stroke-dasharray": "5 3" }, stage);
+        // Symmetric solid branches +-sqrt(mu)
+        var up2 = [], lo2 = [];
+        for (var j = 0; j <= 40; j++) {
+          var s = j / 40;
+          var x2 = 146 + s * s * 156;
+          var d2 = s * 74;
+          up2.push((j === 0 ? "M" : "L") + x2.toFixed(1) + "," + (112 - d2).toFixed(1));
+          lo2.push((j === 0 ? "M" : "L") + x2.toFixed(1) + "," + (112 + d2).toFixed(1));
+        }
+        el("path", { d: up2.join(" "), fill: "none", stroke: "currentColor", "stroke-width": "2.1" }, stage);
+        el("path", { d: lo2.join(" "), fill: "none", stroke: "currentColor", "stroke-width": "2.1" }, stage);
+        ring(146, 112);
+        arrow(92, 66, 96); arrow(92, 158, 128);
+        arrow(244, 30, 48); arrow(244, 98, 74); arrow(244, 126, 150); arrow(244, 194, 176);
+        txt(330, 116, "μ"); txt(153, 28, "x*"); txt(134, 128, "0", { fill: "var(--signal)", "font-weight": "600" });
+        readout.textContent = "Supercritical pitchfork (x′ = x(μ − x²)): x = 0 splits into two symmetric stable branches ±√μ (radial part of a Hopf bifurcation).";
+      } else {
+        // Backward bifurcation: x* >= 0 over R_0, SN at x=122 (R_0^SN), TC at x=216 (R_0 = 1)
+        el("line", { x1: 38, y1: 178, x2: 324, y2: 178, stroke: "currentColor", "stroke-width": "1", opacity: "0.35" }, stage);
+        el("line", { x1: 38, y1: 22, x2: 38, y2: 178, stroke: "currentColor", "stroke-width": "1.1", opacity: "0.55" }, stage);
+        // Shaded bistable window between SN (122) and TC (216)
+        el("rect", { x: 122, y: 26, width: 94, height: 152, fill: "currentColor", "fill-opacity": "0.045" }, stage);
+        el("line", { x1: 122, y1: 112, x2: 122, y2: 178, stroke: "currentColor", "stroke-width": "1", "stroke-dasharray": "3 3", opacity: "0.45" }, stage);
+        // x = 0: solid left of TC (216), dashed right of TC
+        el("line", { x1: 38, y1: 178, x2: 216, y2: 178, stroke: "currentColor", "stroke-width": "2.1" }, stage);
+        el("line", { x1: 216, y1: 178, x2: 316, y2: 178, stroke: "currentColor", "stroke-width": "1.8", "stroke-dasharray": "5 3" }, stage);
+        // Upper stable branch from fold (122, 112) up to (312, 34)
+        el("path", { d: "M 122,112 C 122,74 196,46 312,34", fill: "none", stroke: "currentColor", "stroke-width": "2.1" }, stage);
+        // Unstable middle branch from fold (122, 112) down-right to TC (216, 178)
+        el("path", { d: "M 122,112 C 122,140 176,162 216,178", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-dasharray": "5 3" }, stage);
+        ring(122, 112);
+        ring(216, 178);
+        // Flow arrows
+        arrow(80, 126, 162);
+        arrow(168, 36, 58); arrow(168, 126, 92); arrow(152, 155, 173);
+        arrow(266, 18, 34); arrow(266, 150, 96);
+        txt(330, 182, "R₀"); txt(30, 26, "I*", { "text-anchor": "end" });
+        txt(122, 196, "R₀ˢⁿ", { "text-anchor": "middle", fill: "var(--signal)", "font-weight": "600" });
+        txt(216, 196, "1", { "text-anchor": "middle", fill: "var(--signal)", "font-weight": "600" });
+        txt(112, 108, "SN", { "text-anchor": "end", "font-size": "10", opacity: "0.7" });
+        txt(224, 168, "TC", { "font-size": "10", opacity: "0.7" });
+        readout.textContent = "Backward bifurcation: bistability in R₀ˢⁿ < R₀ < 1; reducing R₀ just below 1 does not eliminate the disease.";
+      }
+    }
+
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function (ev) {
+        draw(ev.currentTarget.getAttribute("data-bif"));
+      });
+    }
+    draw("tc");
+  })();
+
+  /* 3. Interactive Consistency Curve (Sheet 8 Ex. 1) */
+  (function () {
+    var fig = document.getElementById("fig-consistency");
+    if (!fig) return;
+    var gCurve = fig.querySelector("[data-curve]");
+    var gPts = fig.querySelector("[data-pts]");
+    var slider = fig.querySelector("[data-b2-slider]");
+    var out = fig.querySelector("[data-b2-out]");
+    var readout = fig.querySelector("[data-readout]");
+    var presets = fig.querySelectorAll("[data-preset]");
+
+    var OX = 46, OY = 198, W = 280, H = 176, LMAX = 4.5;
+    var R1 = 0.5; // b = mu = alpha = beta_1 = 1
+
+    function px(l) { return OX + (l / LMAX) * W; }
+    function py(y) { return OY - (y / LMAX) * H; }
+    function F(l, b2) {
+      var R2 = 0.25 * b2;
+      return l * (R1 / (1 + l) + (R2 * l) / ((1 + l) * (1 + l)));
+    }
+
+    function render(b2) {
+      clear(gCurve); clear(gPts);
+      out.textContent = b2.toFixed(2);
+      var R2 = 0.25 * b2;
+
+      // Sample F(Lambda)
+      var d = [];
+      for (var k = 0; k <= 120; k++) {
+        var l = (k / 120) * LMAX;
+        var y = F(l, b2);
+        if (y > LMAX + 0.15) y = LMAX + 0.15;
+        d.push((k === 0 ? "M" : "L") + px(l).toFixed(1) + "," + py(y).toFixed(1));
+      }
+      el("path", { d: d.join(" "), fill: "none", stroke: "currentColor", "stroke-width": "2" }, gCurve);
+      var yEnd = Math.min(LMAX, F(LMAX, b2));
+      var lbl = el("text", {
+        x: (px(LMAX) - 4).toFixed(1),
+        y: Math.max(36, py(yEnd) + 15).toFixed(1),
+        "text-anchor": "end",
+        "font-size": "11",
+        "font-weight": "600",
+        fill: "currentColor"
+      }, gCurve);
+      lbl.textContent = "F(Λ)";
+
+      // Always draw stable DFE at (0, 0)
+      el("circle", { cx: px(0), cy: py(0), r: "4", fill: "currentColor" }, gPts);
+
+      // Solve u^2 + (2 - R1 - R2) u + (1 - R1) = 0
+      var sum = R1 + R2 - 2;
+      var disc = sum * sum - 4 * (1 - R1);
+      var b2SN = 4 * Math.pow(1 + Math.sqrt(1 - R1), 2);
+
+      if (Math.abs(b2 - b2SN) < 0.08) {
+        var lsn = Math.sqrt(1 - R1);
+        el("circle", { cx: px(lsn).toFixed(1), cy: py(lsn).toFixed(1), r: "4.8", fill: "var(--bg)", stroke: "var(--signal)", "stroke-width": "2.2" }, gPts);
+        var ts = el("text", { x: (px(lsn) + 8).toFixed(1), y: (py(lsn) + 14).toFixed(1), "font-size": "11", "font-weight": "600", fill: "var(--signal)" }, gPts);
+        ts.textContent = "Λˢⁿ";
+        readout.textContent = "β₂ ≈ 11.66 (saddle-node): F(Λ) kisses y = Λ tangentially at Λˢⁿ = √0.5 ≈ 0.71.";
+      } else if (sum > 0 && disc > 0) {
+        var sd = Math.sqrt(disc);
+        var lm = (sum - sd) / 2;
+        var lp = (sum + sd) / 2;
+        // Unstable lower intersection (hollow)
+        el("circle", { cx: px(lm).toFixed(1), cy: py(lm).toFixed(1), r: "4.2", fill: "var(--bg)", stroke: "currentColor", "stroke-width": "1.8" }, gPts);
+        var lmX = px(lm), lmY = py(lm);
+        var tmAttrs = lmY > 170
+          ? (lmX >= 66
+              ? { x: (lmX - 6).toFixed(1), y: (lmY - 7).toFixed(1), "text-anchor": "end", "font-size": "11", fill: "currentColor" }
+              : { x: "50", y: (lmY - 15).toFixed(1), "text-anchor": "start", "font-size": "11", fill: "currentColor" })
+          : { x: (lmX + 7).toFixed(1), y: (lmY + 14).toFixed(1), "font-size": "11", fill: "currentColor" };
+        var tm = el("text", tmAttrs, gPts);
+        tm.textContent = "Λ₋";
+        // Stable upper intersection (filled signal)
+        if (lp <= LMAX) {
+          el("circle", { cx: px(lp).toFixed(1), cy: py(lp).toFixed(1), r: "4.6", fill: "var(--signal)" }, gPts);
+          var tp = el("text", { x: (px(lp) - 8).toFixed(1), y: (py(lp) - 8).toFixed(1), "text-anchor": "end", "font-size": "11", "font-weight": "600", fill: "var(--signal)" }, gPts);
+          tp.textContent = "Λ₊";
+        }
+        readout.textContent = "β₂ = " + b2.toFixed(2) + " > 11.66: three equilibria — stable Λ = 0, unstable Λ₋ = " + lm.toFixed(2) + ", and stable Λ₊ = " + lp.toFixed(2) + ".";
+      } else {
+        readout.textContent = "β₂ = " + b2.toFixed(2) + " < 11.66: F(Λ) stays strictly below y = Λ, so only the disease-free state Λ = 0 exists.";
+      }
+    }
+
+    slider.addEventListener("input", function () {
+      render(parseFloat(slider.value));
+    });
+    for (var i = 0; i < presets.length; i++) {
+      presets[i].addEventListener("click", function (ev) {
+        var v = parseFloat(ev.currentTarget.getAttribute("data-preset"));
+        slider.value = String(v);
+        render(v);
+      });
+    }
+    render(16.0);
+  })();
+})();
+</script>
+</body>
+</html>

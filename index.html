@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>MA 3601 · Mathematical Models in Biology 1</title>
-  <meta name="description" content="Self-contained notes, inline exercises, and Master A4 cheat sheet for TUM MA 3601.">
+  <meta name="description" content="Self-contained visual notes, inline verified Sheet 1–8 exercises, and Master A4 cheat sheet for TUM MA 3601.">
   <meta name="theme-color" content="#ffffff">
   <script>
     (function () {
@@ -34,9 +34,9 @@
 <main class="page">
 
   <header class="lesson-header">
-    <p class="kicker">MA 3601 · Winter 2026/27</p>
+    <p class="kicker">MA 3601 · Winter 2026/27 · Chapters 1–6 (Sheets 1–8)</p>
     <h1>Mathematical Models in Biology 1</h1>
-    <p class="lead">Self-contained notes with inline exercises and the <a href="cheat-sheet.html">A4 Cheat Sheet</a> always one tap away.</p>
+    <p class="lead">Self-contained notes with inline exercises and low-text monochrome visuals, arranged in dependency order. Open the <a href="cheat-sheet.html">A4 Cheat Sheet</a> from any page as your formula reference.</p>
   </header>
 
   <p class="section-label">Chapter 1 · Compartments, Lifetimes &amp; Master Equations</p>
@@ -73,76 +73,122 @@
     </li>
   </ul>
 
-  <p class="section-label">Full Topic Map (In Order)</p>
+  <p class="section-label">Chapter 2 · Population Genetics (Optional Cushion)</p>
+  <ul class="lesson-list">
+    <li>
+      <a class="lesson-card" href="lessons/2-1-wright-fisher-coalescent.html">
+        <div>
+          <div class="lesson-meta">Lesson 2.1 · Optional</div>
+          <div class="lesson-title">Wright–Fisher, Moran &amp; the Coalescent</div>
+          <div class="lesson-sub">Neutral drift, martingales, fixation probability, tracing lineages backward, alternating-size bottlenecks · <strong>Sheet 2 Ex. 3–4</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="2-1">✓</span>
+      </a>
+    </li>
+    <li>
+      <a class="lesson-card" href="lessons/2-2-ibd-dna-estimators.html">
+        <div>
+          <div class="lesson-meta">Lesson 2.2 · Optional</div>
+          <div class="lesson-title">Identity by Descent &amp; Estimating N from DNA</div>
+          <div class="lesson-sub">Neutral mutations on coalescent trees, 2- and 3-lineage IBD, Watterson &amp; pairwise estimators · <strong>Sheet 3 Ex. 1–2</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="2-2">✓</span>
+      </a>
+    </li>
+  </ul>
+
+  <p class="section-label">Chapter 3 · From Jumps to PDEs: Diffusion &amp; Characteristics</p>
+  <ul class="lesson-list">
+    <li>
+      <a class="lesson-card" href="lessons/3-1-diffusion-fokker-planck.html">
+        <div>
+          <div class="lesson-meta">Lesson 3.1 · Core</div>
+          <div class="lesson-title">Diffusion Approximation, Fokker–Planck &amp; Mean ODEs</div>
+          <div class="lesson-sub">Drift and diffusion scaling, SDEs, integration by parts for mean ODEs, zero-flux equilibria, Allee effect · <strong>Sheet 3 Ex. 3, Sheet 4 Ex. 1–3</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="3-1">✓</span>
+      </a>
+    </li>
+    <li>
+      <a class="lesson-card" href="lessons/3-2-transport-characteristics.html">
+        <div>
+          <div class="lesson-meta">Lesson 3.2 · Core · Past Exam Topic</div>
+          <div class="lesson-title">Transport PDEs &amp; Method of Characteristics</div>
+          <div class="lesson-sub">Characteristic ODEs, pullback inversion, chain-rule checks, chemotaxis, linear RHS · <strong>Sheet 4 Ex. 4, Sheet 5 Ex. 1</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="3-2">✓</span>
+      </a>
+    </li>
+  </ul>
+
+  <p class="section-label">Chapter 4 · Discrete-Time Population Models</p>
+  <ul class="lesson-list">
+    <li>
+      <a class="lesson-card" href="lessons/4-1-discrete-maps-ricker.html">
+        <div>
+          <div class="lesson-meta">Lesson 4.1 · Core</div>
+          <div class="lesson-title">Discrete Maps, Cobwebs, Conjugacy &amp; the Ricker Model</div>
+          <div class="lesson-sub">Fixed points, |g'(x*)| stability, cobwebbing, topological conjugacy, ω-limit sets, Ricker regression · <strong>Sheet 5 Ex. 2–4</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="4-1">✓</span>
+      </a>
+    </li>
+  </ul>
+
+  <p class="section-label">Chapter 5 · Continuous Planar ODEs &amp; Bifurcations</p>
+  <ul class="lesson-list">
+    <li>
+      <a class="lesson-card" href="lessons/5-1-linear-zoo-hartman-grobman.html">
+        <div>
+          <div class="lesson-meta">Lesson 5.1 · Core</div>
+          <div class="lesson-title">1D Flows, the Linear Zoo &amp; Hartman–Grobman</div>
+          <div class="lesson-sub">Phase lines, washout &amp; continuous Ricker ODEs, trace–determinant Zoo, spectral portraits, linearization · <strong>Sheet 6 Ex. 1, 3–5</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="5-1">✓</span>
+      </a>
+    </li>
+    <li>
+      <a class="lesson-card" href="lessons/5-2-nullclines-dulac-reduction.html">
+        <div>
+          <div class="lesson-meta">Lesson 5.2 · Core · Past Exam Topic</div>
+          <div class="lesson-title">Nullclines, Bendixson–Dulac &amp; Dimension Reduction</div>
+          <div class="lesson-sub">Trapping regions, ruling out periodic orbits, Poincaré–Bendixson, asymptotically autonomous systems · <strong>Sheet 6 Ex. 2, Sheet 7 Ex. 1–2</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="5-2">✓</span>
+      </a>
+    </li>
+    <li>
+      <a class="lesson-card" href="lessons/5-3-chemostat-bifurcations-consistency.html">
+        <div>
+          <div class="lesson-meta">Lesson 5.3 · Core (Sheet 8.1 Optional)</div>
+          <div class="lesson-title">Chemostat, Bifurcations &amp; Consistency Equations</div>
+          <div class="lesson-sub">Chemostat &amp; retentostat analysis, bifurcation gallery, scalar consistency curves &amp; backward bifurcations · <strong>Sheet 7 Ex. 3–4, Sheet 8 Ex. 1</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="5-3">✓</span>
+      </a>
+    </li>
+  </ul>
+
+  <p class="section-label">Chapter 6 · Stochastic Outbreaks &amp; Generating Functions</p>
+  <ul class="lesson-list">
+    <li>
+      <a class="lesson-card" href="lessons/6-1-birth-death-pgf-outbreaks.html">
+        <div>
+          <div class="lesson-meta">Lesson 6.1 · Core</div>
+          <div class="lesson-title">Birth–Death Processes, Generating Functions &amp; Early Outbreaks</div>
+          <div class="lesson-sub">PGF sum-shift rules, PGF transport PDEs via characteristics, extinction probability 1/R<sub>0</sub>, log-linear outbreak fits · <strong>Sheet 8 Ex. 2–4</strong></div>
+        </div>
+        <span class="read-dot" data-read-dot="6-1">✓</span>
+      </a>
+    </li>
+  </ul>
+
+  <p class="section-label">Later Topics</p>
   <ul class="syllabus-list">
-    <li class="syllabus-row">
-      <span class="tag is-core">CORE</span>
-      <div>
-        <div class="syl-title">1. Compartments, Lifetimes &amp; Master Equations</div>
-        <div class="syl-sheets">Live above (Lessons 1.1–1.3) · Sheet 1 Ex. 1–4, Sheet 2 Ex. 1–2</div>
-      </div>
-    </li>
-
-    <li class="syllabus-row">
-      <span class="tag">OPTIONAL</span>
-      <div>
-        <div class="syl-title">2. Population Genetics: Moran, Wright–Fisher &amp; Coalescent</div>
-        <div class="syl-sheets">Sheet 2 Ex. 3–4, Sheet 3 Ex. 1–2</div>
-      </div>
-    </li>
-
-    <li class="syllabus-row">
-      <span class="tag is-core">CORE</span>
-      <div>
-        <div class="syl-title">3. Diffusion Approximation, Fokker–Planck &amp; Mean ODEs</div>
-        <div class="syl-sheets">Next up · Sheet 3 Ex. 3, Sheet 4 Ex. 1–3</div>
-      </div>
-    </li>
-
-    <li class="syllabus-row">
-      <span class="tag is-core">CORE</span>
-      <div>
-        <div class="syl-title">4. Transport PDEs &amp; Method of Characteristics</div>
-        <div class="syl-sheets">Next up · Sheet 4 Ex. 4, <strong>Sheet 5 Ex. 1 (past exam)</strong></div>
-      </div>
-    </li>
-
-    <li class="syllabus-row">
-      <span class="tag is-core">CORE</span>
-      <div>
-        <div class="syl-title">5. Discrete Maps, Cobwebs, Conjugacy &amp; Ricker</div>
-        <div class="syl-sheets">Sheet 5 Ex. 2–4</div>
-      </div>
-    </li>
-
-    <li class="syllabus-row">
-      <span class="tag is-core">CORE</span>
-      <div>
-        <div class="syl-title">6. 2D Planar ODEs, Nullclines, Bendixson–Dulac &amp; Reduction</div>
-        <div class="syl-sheets">Sheet 6 Ex. 1–5, Sheet 7 Ex. 1, <strong>Sheet 7 Ex. 2 (past exam)</strong></div>
-      </div>
-    </li>
-
-    <li class="syllabus-row">
-      <span class="tag is-core">CORE</span>
-      <div>
-        <div class="syl-title">7. Chemostat &amp; Bifurcations</div>
-        <div class="syl-sheets">Sheet 7 Ex. 3a, c, d &amp; Ex. 4 · Optional: Sheet 8 Ex. 1</div>
-      </div>
-    </li>
-
-    <li class="syllabus-row">
-      <span class="tag is-core">CORE</span>
-      <div>
-        <div class="syl-title">8. Birth–Death, PGF PDEs &amp; Early Outbreak R<sub>0</sub></div>
-        <div class="syl-sheets">Sheet 8 Ex. 2, Ex. 3a, Ex. 4</div>
-      </div>
-    </li>
-
     <li class="syllabus-row">
       <span class="tag">LATER</span>
       <div>
-        <div class="syl-title">9. OU Process, Critical Slowing Down &amp; Predator–Prey</div>
+        <div class="syl-title">Chapter 7 · Ornstein–Uhlenbeck Approximation, Critical Slowing Down &amp; Predator–Prey</div>
         <div class="syl-sheets">Sheets 9–12</div>
       </div>
     </li>

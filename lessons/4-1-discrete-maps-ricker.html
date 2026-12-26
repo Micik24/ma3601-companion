@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4.1 Discrete Maps, Conjugacy &amp; Ricker · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 4.1: discrete-time models, logistic vs. Ricker map, cobwebbing, local stability, topological conjugacy, chaos, omega-limit sets, Ricker bifurcations, log-ratio regression, and Sheet 5 Exercises 2–4.">
+<meta name="theme-color" content="#ffffff">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+<header class="lesson-header">
+  <p class="kicker">Chapter 4 · Lesson 1 of 1</p>
+  <h1>Discrete Maps, Conjugacy &amp; the Ricker Model</h1>
+  <p class="lead">Tracking a population from one breeding season to the next: cobweb diagrams, slope stability, topological conjugacy, bifurcations of the Ricker map, and linear regression from annual field counts.</p>
+</header>
+
+<h2>1. Stepping one season at a time: logistic vs. Ricker</h2>
+
+<p>Many ecological populations follow a sharp annual clock. Salmon spawn once a year, wasps build a new nest each spring, and field biologists census beehives every autumn. Instead of a smooth curve $x(t)$ over continuous time, the state is a sequence of counts $x_0, x_1, x_2, \dots$ linked by a single update rule:</p>
+
+<div class="math-scroll">
+$$x_{n+1} = g(x_n), \qquad n = 0, 1, 2, \dots$$
+</div>
+
+<p>We package that setup as a <strong>discrete-time dynamical system</strong> $(\Omega, g)$: a state space $\Omega$ paired with a continuous map $g : \Omega \to \Omega$. Starting from an initial value $x_0 \in \Omega$, repeatedly applying $g$ generates the <strong>trajectory</strong> (or orbit) $(x_n)_{n \in \mathbb{N}}$ with $x_n = g^n(x_0)$, where $g^n$ denotes $n$-fold composition.</p>
+
+<p>To model competition within one species, suppose each individual produces $r \gt 0$ offspring, and the fraction of those offspring surviving to reproduce drops as crowding rises. The simplest choice is a linear survival factor $1 - x_n / K$, which gives the <strong>discrete logistic map</strong>:</p>
+
+<div class="math-scroll">
+$$x_{n+1} = r\,x_n\left(1 - \frac{x_n}{K}\right).$$
+</div>
+
+<p>Dividing both sides by $K$ and setting $y_n = x_n / K$ collapses the equation to the one-parameter quadratic family $y_{n+1} = r y_n(1 - y_n)$. The parabola peaks at $y = 1/2$ with height $r/4$, so the unit interval $[0, 1]$ maps into itself only when $0 \le r \le 4$. Even worse, if a population ever overshoots $K$ (meaning $x_n \gt K$), the linear factor $1 - x_n / K$ turns negative and next year's predicted count drops below zero. A biological count cannot be negative.</p>
+
+<p>The <strong>Ricker map</strong> fixes that flaw by replacing the linear survival factor with an exponential decay factor:</p>
+
+<div class="math-scroll">
+$$x_{n+1} = r\,x_n\,e^{-x_n / K}, \qquad r \gt 0,\; K \gt 0.$$
+</div>
+
+<p>Writing $f(x) = r x e^{-x/K}$, we have $e^{-x/K} \gt 0$ for every real number $x$, so any positive starting population $x_0 \gt 0$ produces strictly positive populations $x_n \gt 0$ for all future years, regardless of how large $r$ or $x_n$ becomes. Heavy crowding still punishes recruitment strongly, since $f'(x) = r e^{-x/K}(1 - x/K)$ vanishes at $x = K$ and turns negative for $x \gt K$, causing the curve to bend back down toward zero without ever crossing it. Notice also that $K$ marks the density that yields the maximum next-year recruitment $f(K) = rK/e$; it is not automatically the equilibrium population, a point we will check carefully in Section 5.</p>
+
+<h2>2. Cobwebbing, fixed points, and local stability</h2>
+
+<p>A point $x^* \in \Omega$ is a <strong>fixed point</strong> (or <strong>stationary point</strong>) of $g$ if the map leaves it untouched: $g(x^*) = x^*$. Geometrically, fixed points are the intersections of the graph $y = g(x)$ with the diagonal line $y = x$.</p>
+
+<p>You can trace an entire trajectory graphically without a calculator using <strong>cobwebbing</strong>. Plot both the curve $y = g(x)$ and the diagonal $y = x$. Start at $x_0$ on the horizontal axis, move vertically to the curve to read off height $x_1 = g(x_0)$, and then move horizontally to the diagonal at $(x_1, x_1)$. That horizontal hop turns the output $x_1$ into the next input on the horizontal axis. Repeating vertical-to-curve and horizontal-to-diagonal traces a staircase or spiral that reveals the fate of the orbit at a glance.</p>
+
+<p>To turn that picture into a sharp algebraic test, take a fixed point $x^* = g(x^*)$ of a differentiable map $g$ and perturb it slightly by writing $x_n = x^* + \delta_n$, where $|\delta_n|$ is small. Expanding $g(x^* + \delta_n)$ in a first-order Taylor series around $x^*$ gives:</p>
+
+<div class="math-scroll">
+$$x^* + \delta_{n+1} = g(x^* + \delta_n) = g(x^*) + g'(x^*)\,\delta_n + O(\delta_n^2).$$
+</div>
+
+<p>Subtracting $x^* = g(x^*)$ from both sides leaves the linearized update rule $\delta_{n+1} \approx g'(x^*)\,\delta_n$, whose $n$-th step is simply $\delta_n \approx \big(g'(x^*)\big)^n \delta_0$. Every qualitative feature of local stability comes directly from the powers of that single number $\lambda = g'(x^*)$:</p>
+
+<ul>
+  <li><strong>$|g'(x^*)| \lt 1$ (locally asymptotically stable):</strong> the powers $(g'(x^*))^n$ shrink to zero, so nearby orbits are pulled into $x^*$. If $0 \lt g'(x^*) \lt 1$, the perturbations keep the same sign and the cobweb climbs or descends monotonically along a staircase. If $-1 \lt g'(x^*) \lt 0$, the perturbations flip sign at every step and the cobweb spirals inward with damped oscillations.</li>
+  <li><strong>$|g'(x^*)| \gt 1$ (unstable):</strong> the powers grow in magnitude, pushing nearby orbits away from $x^*$. For $g'(x^*) \gt 1$ they flee monotonically; for $g'(x^*) \lt -1$ they bounce outward across $x^*$ with growing swings.</li>
+  <li><strong>$|g'(x^*)| = 1$ (non-hyperbolic boundary):</strong> linear terms neither shrink nor stretch perturbations, so higher-order terms decide stability and a <strong>local bifurcation</strong> occurs as a parameter sweeps through this value.</li>
+</ul>
+
+<p>Watch out for a habit that carries over from continuous ODEs: for $\dot x = f(x)$, any negative slope $f'(x^*) \lt 0$ guarantees stability, even $f'(x^*) = -5$. In a discrete map $x_{n+1} = g(x_n)$, a slope of $g'(x^*) = -1.3$ is <em>unstable</em> because $(-1.3)^n$ blows up in alternating signs. Discrete stability always tests the absolute value $|g'(x^*)| \lt 1$, which confines the slope to the open interval $(-1, 1)$.</p>
+
+<p>The two ends of that interval produce two completely different bifurcations. When $g'(x^*)$ crosses $+1$, the graph $y = g(x)$ becomes tangent to the diagonal $y = x$, so equilibria collide and either swap stability (a <strong>transcritical bifurcation</strong>) or appear and vanish in pairs (a <strong>fold</strong> or saddle-node bifurcation). When $g'(x^*)$ crosses $-1$, no new fixed point of $g$ crosses $x^*$; instead, look at the two-step map $h(x) = g(g(x))$. By the chain rule, $h'(x^*) = g'(g(x^*))\,g'(x^*) = \big(g'(x^*)\big)^2 = (-1)^2 = +1$. As $g'(x^*)$ slips past $-1$, $h'(x^*)$ rises above $+1$, creating two new fixed points of $g \circ g$ that are not fixed points of $g$ itself. Those two points bounce back and forth into each other on every step: a <strong>period-doubling bifurcation</strong> has spawned a period-2 cycle.</p>
+
+<div class="key-idea">
+  <p><strong>A4 box [05.1]:</strong> fixed points solve $x^* = g(x^*)$. The fixed point is locally asymptotically stable if $|g'(x^*)| \lt 1$ (monotone for $0 \lt g' \lt 1$, damped oscillations for $-1 \lt g' \lt 0$) and unstable if $|g'(x^*)| \gt 1$. Crossing $g'(x^*) = +1$ gives a transcritical or fold bifurcation; crossing $g'(x^*) = -1$ triggers period-doubling.</p>
+</div>
+
+<p>Use the interactive Ricker cobweb below (scaled to $K = 1$, so $g(x) = r x e^{-x}$) to step through all four regimes. Watch how the slope $g'(x^*)$ of the short tangent line at the intersection governs the entire trajectory.</p>
+
+<figure class="ink-figure" id="fig-cobweb">
+  <svg viewBox="0 -6 360 226" width="100%" role="img" aria-label="Interactive Ricker cobweb diagram for g(x) = r x exp(-x) showing axes, diagonal y = x, curve, fixed point x*, tangent line, and cobweb trajectory.">
+    <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.5">
+      <line x1="56" y1="192" x2="328" y2="192"/>
+      <line x1="56" y1="192" x2="56" y2="18"/>
+      <line x1="127.6" y1="189" x2="127.6" y2="195"/>
+      <line x1="199.2" y1="189" x2="199.2" y2="195"/>
+      <line x1="270.7" y1="189" x2="270.7" y2="195"/>
+      <line x1="53" y1="146.2" x2="59" y2="146.2"/>
+      <line x1="53" y1="100.4" x2="59" y2="100.4"/>
+      <line x1="53" y1="54.6" x2="59" y2="54.6"/>
+    </g>
+    <line x1="56" y1="192" x2="328" y2="18" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity="0.45"/>
+    <g fill="currentColor" font-size="10.5" opacity="0.72">
+      <text x="56" y="207" text-anchor="middle">0</text>
+      <text x="127.6" y="207" text-anchor="middle">1</text>
+      <text x="199.2" y="207" text-anchor="middle">2</text>
+      <text x="270.7" y="207" text-anchor="middle">3</text>
+      <text x="334" y="196">x<tspan dy="3" font-size="9.5">n</tspan></text>
+      <text x="48" y="150" text-anchor="end">1</text>
+      <text x="48" y="104" text-anchor="end">2</text>
+      <text x="48" y="58" text-anchor="end">3</text>
+      <text x="52" y="13" text-anchor="end">x<tspan dy="3" font-size="9.5">n+1</tspan></text>
+      <text x="278" y="26">y = x</text>
+    </g>
+    <path data-curve="" d="" fill="none" stroke="currentColor" stroke-width="1.75"/>
+    <line data-tan="" x1="0" y1="0" x2="0" y2="0" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.65"/>
+    <polyline data-web="" points="" fill="none" stroke="var(--signal)" stroke-width="1.45" stroke-linejoin="round"/>
+    <circle data-fp="" cx="56" cy="192" r="3.5" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+    <text data-fp-lbl="" x="180" y="97" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" paint-order="stroke" stroke="var(--bg)" stroke-width="3">x*</text>
+    <circle data-dot="" cx="56" cy="192" r="3.2" fill="var(--signal)"/>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Ricker growth factor r">
+    <button type="button" data-r="0.7" aria-pressed="false">r = 0.7</button>
+    <button type="button" data-r="2.3" aria-pressed="false">r = 2.3</button>
+    <button type="button" data-r="6.0" aria-pressed="true">r = 6.0</button>
+    <button type="button" data-r="9.5" aria-pressed="false">r = 9.5</button>
+    <label class="ink-range">r <input type="range" min="0.5" max="10.0" step="0.1" value="6.0" data-r-slider> <output data-r-out>6.0</output></label>
+    <button type="button" data-replay>Replay</button>
+  </div>
+  <p class="ink-readout" data-readout aria-live="polite"></p>
+  <figcaption>Cobweb trajectories of $g(x) = r x e^{-x}$. Try the four presets: extinction ($r = 0.7 \lt 1$), monotone convergence ($1 \lt r = 2.3 \lt e$), damped oscillation ($e \lt r = 6.0 \lt e^2$), and a persistent period-2 box ($r = 9.5 \gt e^2 \approx 7.39$). Drag the slider to watch $g'(x^*) = 1 - \ln r$ cross $0$ at $r = e \approx 2.72$ and $-1$ at $r = e^2$.</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: a 1D discrete map $x_{n+1} = g(x_n)$ has a fixed point $x^*$ with derivative $g'(x^*) = -1.2$. Is $x^*$ locally asymptotically stable or unstable?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Watch out for the continuous-time habit: f'(x*) &lt; 0 gives stability for an ODE, not for a discrete map. Here δ_{n+1} ≈ (-1.2)δ_n doubles in size every four steps while flipping sign.">Stable, because the derivative is negative</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Discrete maps require |g'(x*)| &lt; 1. Since |-1.2| = 1.2 &gt; 1, perturbations grow in alternating signs and bounce outward.">Unstable, because $|g'(x^*)| = 1.2 \gt 1$</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<h2>3. Topological conjugacy: changing coordinates without changing dynamics</h2>
+
+<p>Two maps can look quite different on paper yet generate the exact same qualitative dynamics, just measured in different units or through a stretched ruler. To make that equivalence precise, we introduce <strong>topological conjugacy</strong>.</p>
+
+<p>Let $(X, f_1)$ and $(Y, f_2)$ be two discrete dynamical systems. They are <strong>topologically conjugated</strong> (written $f_1 \sim f_2$) if there exists a <strong>homeomorphism</strong> $F : X \to Y$ (meaning $F$ is bijective, continuous, and its inverse $F^{-1} : Y \to X$ is also continuous) such that</p>
+
+<div class="math-scroll">
+$$F \circ f_1 = f_2 \circ F, \qquad\text{that is,}\qquad F\big(f_1(x)\big) = f_2\big(F(x)\big) \quad \forall\, x \in X.$$
+</div>
+
+<p>Read that equation as two routes around a square starting from a state $x \in X$. You can step forward in the first system via $f_1$ and then translate the result into $Y$ via $F$, or you can translate $x$ into $y = F(x)$ first and then step forward in the second system via $f_2$. Conjugacy guarantees that both paths land at the exact same point in $Y$.</p>
+
+<figure class="ink-figure" id="fig-conjugacy">
+  <svg viewBox="0 0 360 192" width="100%" role="img" aria-label="Commuting square diagram for topological conjugacy showing x mapped right by f1 to f1(x), y mapped right by f2 to f2(y), and F mapping down on both sides so F composed with f1 equals f2 composed with F.">
+    <defs>
+      <marker id="cj-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0,1 L7,4 L0,7 Z" fill="currentColor"/>
+      </marker>
+      <marker id="cj-sig" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0,1 L7,4 L0,7 Z" fill="var(--signal)"/>
+      </marker>
+    </defs>
+    <!-- Four corner nodes -->
+    <g fill="none" stroke="currentColor" stroke-width="1.35">
+      <rect x="64" y="24" width="66" height="34" rx="5"/>
+      <rect x="230" y="24" width="66" height="34" rx="5"/>
+      <rect x="64" y="132" width="66" height="34" rx="5"/>
+      <rect x="230" y="132" width="66" height="34" rx="5" stroke="var(--signal)" stroke-width="1.6"/>
+    </g>
+    <g fill="currentColor" font-size="13" text-anchor="middle">
+      <text x="97" y="45">x</text>
+      <text x="263" y="45">f<tspan dy="3" font-size="9.5">1</tspan><tspan dy="-3">(x)</tspan></text>
+      <text x="97" y="153">y</text>
+      <text x="263" y="153">f<tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3">(y)</tspan></text>
+    </g>
+    <!-- Signal route: right then down = F o f1 -->
+    <g fill="none" stroke="var(--signal)" stroke-width="1.65">
+      <line x1="134" y1="41" x2="222" y2="41" marker-end="url(#cj-sig)"/>
+      <line x1="263" y1="62" x2="263" y2="124" marker-end="url(#cj-sig)"/>
+    </g>
+    <!-- Ink route: down then right = f2 o F -->
+    <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <line x1="97" y1="62" x2="97" y2="124" marker-end="url(#cj-ink)"/>
+      <line x1="134" y1="149" x2="222" y2="149" marker-end="url(#cj-ink)"/>
+    </g>
+    <!-- Arrow labels -->
+    <g font-size="12" text-anchor="middle">
+      <text x="180" y="32" fill="var(--signal)" font-weight="600">f<tspan dy="3" font-size="9.5">1</tspan></text>
+      <text x="278" y="99" fill="var(--signal)" font-weight="600" text-anchor="start">F</text>
+      <text x="82" y="99" fill="currentColor" text-anchor="end">F</text>
+      <text x="180" y="167" fill="currentColor">f<tspan dy="3" font-size="9.5">2</tspan></text>
+      <text x="180" y="99" fill="currentColor" font-size="12.5" font-weight="600">F ∘ f<tspan dy="3" font-size="9.5">1</tspan><tspan dy="-3"> = f</tspan><tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3"> ∘ F</tspan></text>
+    </g>
+  </svg>
+  <figcaption>The commuting square of topological conjugacy. The colored path (step by $f_1$, then apply the homeomorphism $F$) and the black path (apply $F$ to get $y = F(x)$, then step by $f_2$) always land on the same point in the bottom-right corner.</figcaption>
+</figure>
+
+<p>Applying the identity $F \circ f_1 = f_2 \circ F$ repeatedly by induction shows that $F(f_1^n(x_0)) = f_2^n(F(x_0))$ for every step $n \ge 0$. Every trajectory $(x_n)$ of $f_1$ corresponds one-to-one with the trajectory $y_n = F(x_n)$ of $f_2$, and you can recover $x_n = F^{-1}(y_n)$ without losing any information. In particular, conjugacy preserves:</p>
+
+<ul>
+  <li><strong>The exact number of fixed points:</strong> $f_1(x^*) = x^*$ if and only if $f_2(F(x^*)) = F(f_1(x^*)) = F(x^*)$.</li>
+  <li><strong>All periodic orbits and their periods:</strong> $f_1^p(x) = x$ if and only if $f_2^p(F(x)) = F(x)$.</li>
+  <li><strong>Stability of every equilibrium:</strong> because both $F$ and $F^{-1}$ are continuous, open neighborhoods around $x^*$ map to open neighborhoods around $F(x^*)$, and sequences converging to $x^*$ map to sequences converging to $F(x^*)$.</li>
+</ul>
+
+<p>The relabeling map $F$ only needs to be a <strong>homeomorphism</strong> (continuous with continuous inverse); it does not need to be differentiable with a smooth inverse. Its derivative may vanish at isolated points, as occurs in part (b) of Sheet 5 Exercise 2 below. (If $F$ is only continuous and surjective rather than bijective, the systems are called <em>semi-conjugated</em>.)</p>
+
+<div class="key-idea">
+  <p><strong>A4 box [05.2]:</strong> $(X, f_1) \sim (Y, f_2)$ iff there is a homeomorphism $F : X \to Y$ with $F \circ f_1 = f_2 \circ F$. Conjugacy is transitive (compose the homeomorphisms) and preserves fixed-point counts, periodic orbits, and stability.</p>
+</div>
+
+<section class="exercise" id="ex-s5-2">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 5 · Exercise 2 · A4 [05.2]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
+  <h3 class="ex-title">Conjugacy, power scaling, and affine shifts</h3>
+  <p class="ex-cue">Work through the chain of compositions for (a), find the exponent $a$ in (b), and figure out which shift centers $g_1$ in (c) before peeking.</p>
+  <p>(a) If $(X, f_1)$ and $(Y, f_2)$ are conjugated, and $(Y, f_2)$ and $(Z, f_3)$ are conjugated, show that also $(X, f_1)$ and $(Z, f_3)$ are conjugated.</p>
+  <p>(b) Are the dynamical systems $(\mathbb{R}, f_1)$ and $(\mathbb{R}, f_2)$ conjugated, if $f_1(x) = 2x$ and $f_2(x) = 8x$? <em>Hint:</em> try $F(x) = x^a$.</p>
+  <p>(c) Are the dynamical systems $(\mathbb{R}, g_1)$ and $(\mathbb{R}, g_2)$ conjugated, if $g_1(x) = 2x + 1$ and $g_2(x) = 8x$?</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>For (a), compose the two homeomorphisms $G \circ F$ and push $f_1$ across one square at a time. For (b), write $F(x) = \mathrm{sgn}(x)|x|^a$ so it stays well-defined and bijective on all of $\mathbb{R}$, then match $F(2x) = 8F(x)$. For (c), find the fixed point $x^*$ of $g_1(x) = 2x + 1$, shift it to $0$ via $H(x) = x - x^*$, and use part (a) to link $g_1 \sim f_1 \sim g_2$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Transitivity.</strong> Because $(X, f_1) \sim (Y, f_2)$, there exists a homeomorphism $F : X \to Y$ satisfying $F \circ f_1 = f_2 \circ F$. Because $(Y, f_2) \sim (Z, f_3)$, there exists a homeomorphism $G : Y \to Z$ satisfying $G \circ f_2 = f_3 \circ G$.</p>
+    <p>Define the composite map $H = G \circ F : X \to Z$. Since a composition of two bijections is bijective and a composition of continuous maps is continuous, $H$ is continuous and bijective, with inverse $H^{-1} = F^{-1} \circ G^{-1}$ which is also continuous. Hence $H$ is a homeomorphism from $X$ onto $Z$. Checking the commuting-square condition step by step:</p>
+    <div class="math-scroll">
+    $$H \circ f_1 = (G \circ F) \circ f_1 = G \circ (F \circ f_1) = G \circ (f_2 \circ F) = (G \circ f_2) \circ F = (f_3 \circ G) \circ F = f_3 \circ (G \circ F) = f_3 \circ H.$$
+    </div>
+    <p>Therefore $(X, f_1)$ and $(Z, f_3)$ are topologically conjugated.</p>
+
+    <p><strong>(b) $f_1(x) = 2x$ vs. $f_2(x) = 8x$ on $\mathbb{R}$.</strong> Be careful with negative $x$ when testing a power law $x^a$: for non-integer or even $a$, plain $x^a$ is either undefined or not injective on $\mathbb{R}$. Writing $F(x) = \mathrm{sgn}(x)|x|^a$ with $a \gt 0$ keeps $F$ defined, odd, continuous, and strictly increasing on all of $\mathbb{R}$. Now evaluate both paths of the conjugacy equation:</p>
+    <div class="math-scroll">
+    $$F\big(f_1(x)\big) = F(2x) = \mathrm{sgn}(2x)\,|2x|^a = 2^a\,\mathrm{sgn}(x)\,|x|^a = 2^a\,F(x), \qquad f_2\big(F(x)\big) = 8\,F(x).$$
+    </div>
+    <p>Setting the two right-hand sides equal requires $2^a = 8 = 2^3$, so $a = 3$. For $a = 3$, the sign wrapper simplifies directly to $F(x) = \mathrm{sgn}(x)|x|^3 = x^3$. Checking the homeomorphism properties on $\mathbb{R}$: $F(x) = x^3$ is continuous and strictly increasing with image $\mathbb{R}$ (hence bijective), and its inverse $F^{-1}(y) = \mathrm{sgn}(y)|y|^{1/3} = y^{1/3}$ is continuous on all of $\mathbb{R}$. (The fact that $F'(0) = 0$ and $(F^{-1})'(0) = \infty$ does not violate topological conjugacy, because only continuity is required.) Thus <strong>yes</strong>, $(\mathbb{R}, 2x)$ and $(\mathbb{R}, 8x)$ are conjugated.</p>
+
+    <p><strong>(c) $g_1(x) = 2x + 1$ vs. $g_2(x) = 8x$ on $\mathbb{R}$.</strong> A conjugacy must map the fixed point of $g_1$ to the fixed point of $g_2$. The fixed point of $g_2(x) = 8x$ is $0$, whereas the fixed point of $g_1$ solves $x^* = 2x^* + 1$, giving $x^* = -1$. Shift the origin to $-1$ by defining the affine homeomorphism</p>
+    <div class="math-scroll">
+    $$H : \mathbb{R} \to \mathbb{R}, \qquad H(x) = x + 1, \qquad H^{-1}(u) = u - 1.$$
+    </div>
+    <p>Check how $H$ acts on $g_1$:</p>
+    <div class="math-scroll">
+    $$H\big(g_1(x)\big) = (2x + 1) + 1 = 2x + 2 = 2(x + 1) = f_1\big(H(x)\big),$$
+    </div>
+    <p>where $f_1(u) = 2u$. So $(\mathbb{R}, g_1) \sim (\mathbb{R}, f_1)$ via $H$. From part (b), $(\mathbb{R}, f_1) \sim (\mathbb{R}, g_2)$ via $F(u) = \mathrm{sgn}(u)|u|^3 = u^3$. By transitivity from part (a), <strong>yes</strong>, $(\mathbb{R}, g_1)$ and $(\mathbb{R}, g_2)$ are conjugated via the composite homeomorphism</p>
+    <div class="math-scroll">
+    $$K(x) = (F \circ H)(x) = \mathrm{sgn}(x + 1)\,|x + 1|^3 = (x + 1)^3.$$
+    </div>
+    <p>Quick direct verification: $K(g_1(x)) = ((2x + 1) + 1)^3 = (2(x + 1))^3 = 8(x + 1)^3 = g_2(K(x))$.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s5-2">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s5-2" hidden>Exercise: Sheet 5 Ex. 2 (Topological conjugacy, A4 [05.2]).
+Sub-parts to walk me through one at a time:
+(a) Prove transitivity of conjugacy for (X,f1) ~ (Y,f2) ~ (Z,f3) using H = G o F.
+(b) Test f1(x) = 2x and f2(x) = 8x on R via F(x) = sgn(x)|x|^a => 2^a = 8 => a = 3, F(x) = x^3, verifying homeomorphism properties.
+(c) Test g1(x) = 2x + 1 and g2(x) = 8x: find fixed point x* = -1, conjugate g1 to f1(u) = 2u via H(x) = x + 1, and compose to get K(x) = sgn(x+1)|x+1|^3 = (x+1)^3.</pre>
+</section>
+
+<h2>4. Period-doubling cascade, $\omega$-limit sets, and attractors</h2>
+
+<p>Returning to unimodal (single-humped) maps like the logistic map $y_{n+1} = r y_n(1 - y_n)$ or the Ricker map $y_{n+1} = r y_n e^{-y_n}$, increasing the growth parameter $r$ past the first period-doubling point does not stop at a 2-cycle. As $r$ rises further, the 2-cycle loses stability and bifurcates into a 4-cycle, then an 8-cycle, then a 16-cycle, and so on. These bifurcation values pile up at a finite threshold, beyond which the map displays deterministic chaos: orbits bounce erratically inside a bounded region with extreme sensitivity to tiny changes in $x_0$.</p>
+
+<p>A famous one-line landmark summarizes how wild 1D continuous maps become once oscillations grow complex: the <strong>Theorem of Li and Yorke</strong> states that if a continuous map $f : I \to I$ on an interval has a single orbit of prime period $3$, then it automatically possesses periodic orbits of <em>every</em> natural period $n \in \mathbb{N}$ ("period 3 implies chaos"). We only need that takeaway here, not its proof.</p>
+
+<p>First, keep the two flavors of fixed-point stability separate. A fixed point $x^*$ is <strong>Lyapunov stable</strong> if starting sufficiently close to $x^*$ keeps the orbit within any chosen tolerance $\varepsilon$ forever ($\forall \varepsilon \gt 0\;\exists \delta \gt 0$ such that $d(x_0, x^*) \lt \delta \Rightarrow d(g^n(x_0), x^*) \lt \varepsilon$ for all $n \in \mathbb{N}$). It is <strong>locally asymptotically stable</strong> if there is a neighborhood around $x^*$ from which every orbit actually converges to $x^*$: $\lim_{n \to \infty} d(g^n(x_0), x^*) = 0$. Neither implies the other in complete generality: for the identity map $g(x) = x$, every point is Lyapunov stable yet none attracts nearby points; conversely, one can build maps on a circle where every orbit leaves a neighborhood and loops all the way around before converging back to $x^*$.</p>
+
+<p>To describe long-term behavior when trajectories settle onto a cycle or a whole chaotic set rather than a single fixed point, we use two set-level concepts: the <strong>$\omega$-limit set</strong> of an individual starting point, and an <strong>attractor</strong> of the system. For any starting point $x \in \Omega$, its <strong>$\omega$-limit set</strong> $\omega(x)$ is the set of all accumulation points of its forward trajectory $(g^n(x))_{n \ge 0}$:</p>
+
+<div class="math-scroll">
+$$\omega(x) = \bigcap_{k \in \mathbb{N}} \overline{\{g^n(x) : n \ge k\}}.$$
+</div>
+
+<p>Equivalently, a point $y$ lies in $\omega(x)$ if and only if there is a strictly increasing sequence of times $n_\ell \to \infty$ with $g^{n_\ell}(x) \to y$. On a non-compact space, $\omega(x)$ can be empty: for $g(x) = x + 1$ on $\mathbb{R}$, every orbit marches off to $+\infty$, so $\omega(x) = \emptyset$. When $\Omega$ is compact (closed and bounded in $\mathbb{R}^d$), every sequence has a convergent subsequence, so $\omega(x)$ is guaranteed to be nonempty and <strong>invariant</strong> under $g$, meaning $g(\omega(x)) = \omega(x)$. For example, $g(x) = x/2$ on $[0, 1]$ drives every point to $0$, giving $\omega(x) = \{0\}$.</p>
+
+<p>An <strong>attractor</strong> captures a set that traps a whole open basin around itself. An open set $U \subset \Omega$ satisfying $g(U) \subset U$ (often strengthened to $g(\overline{U}) \subset U$) is called a <strong>pre-attractor</strong>, and the nested intersection</p>
+
+<div class="math-scroll">
+$$A = \bigcap_{n \in \mathbb{N}} g^n(U)$$
+</div>
+
+<p>is called an <strong>attractor</strong> (sometimes called a Conley attractor). Because the whole state space $\Omega$ always satisfies $g(\Omega) \subset \Omega$, setting $U = \Omega$ produces the <strong>global attractor</strong> $A_{\text{global}} = \bigcap_{n \in \mathbb{N}} g^n(\Omega)$. Watch out for a classic misconception on $g(x) = x^2$ on $\Omega = [0, 1]$: here $g([0, 1]) = [0, 1]$, so the global attractor is the entire interval $A_{\text{global}} = [0, 1]$, whereas $U = [0, 1/2)$ is a pre-attractor whose attractor is $\{0\}$. Even though every individual orbit ends at either $0$ or $1$ (the union of all $\omega$-limit sets is just $\{0, 1\}$), the global attractor includes all connecting trajectories between them.</p>
+
+<h2>5. Complete bifurcation analysis of the Ricker map</h2>
+
+<p>We now have every tool required to dissect the Ricker model $f_K(x) = r x e^{-x/K}$ completely. The first move is conjugacy: for any two positive carrying-scale parameters $K_1, K_2 \gt 0$ and the same $r \gt 0$, the linear rescaling $F(x) = (K_2/K_1)x$ is a homeomorphism of $\mathbb{R}$ onto $\mathbb{R}$ satisfying</p>
+
+<div class="math-scroll">
+$$F\big(f_{K_1}(x)\big) = \frac{K_2}{K_1}\,r x e^{-x/K_1} = r\left(\frac{K_2}{K_1}x\right)\exp\!\left(-\frac{(K_2/K_1)x}{K_2}\right) = f_{K_2}\big(F(x)\big).$$
+</div>
+
+<p>Setting $K_2 = 1$ (so $y = x/K$) conjugates every Ricker map onto the universal unit-scale map $g(y) = r y e^{-y}$. Because topological conjugacy preserves fixed-point counts, periodic orbits, and stability, every bifurcation value of $r$ found for $K = 1$ holds identically for every $K \gt 0$.</p>
+
+<p>To find the stationary points of $g(y) = r y e^{-y}$, solve $y = r y e^{-y}$ by factoring rather than dividing out $y$:</p>
+
+<div class="math-scroll">
+$$y\big(1 - r e^{-y}\big) = 0 \quad\Longrightarrow\quad y_1^* = 0 \quad\text{or}\quad e^{y_2^*} = r \iff y_2^* = \ln r.$$
+</div>
+
+<p>In original units $x = K y$, the two fixed points are $x_1^* = 0$ (always present) and $x_2^* = K \ln r$, which enters the biological region $x \gt 0$ once $r \gt 1$. Now differentiate $g(y) = r y e^{-y}$ using the product rule:</p>
+
+<div class="math-scroll">
+$$g'(y) = r e^{-y} + r y\big(-e^{-y}\big) = r e^{-y}(1 - y).$$
+</div>
+
+<p>Evaluating $g'$ at both stationary points immediately pins down the stability and both bifurcations:</p>
+
+<ol>
+  <li><strong>At $y_1^* = 0$:</strong> $g'(0) = r e^0 (1 - 0) = r$. Since $r \gt 0$, $|g'(0)| \lt 1$ holds for $0 \lt r \lt 1$ (extinction is stable) and $|g'(0)| \gt 1$ for $r \gt 1$ (extinction is unstable). At $r = 1$, $g'(0) = +1$, and $y_2^* = \ln r$ crosses through $y_1^* = 0$ and takes over stability: a <strong>transcritical bifurcation</strong>.</li>
+  <li><strong>At $y_2^* = \ln r$ (for $r \gt 1$):</strong> substitute $e^{-\ln r} = 1/r$ into $g'(y)$:
+    <div class="math-scroll">
+    $$g'(\ln r) = r \cdot \frac{1}{r}\,(1 - \ln r) = 1 - \ln r.$$
+    </div>
+    The stability condition $|g'(\ln r)| \lt 1$ unfolds directly:
+    <div class="math-scroll">
+    $$-1 \lt 1 - \ln r \lt 1 \quad\Longleftrightarrow\quad -2 \lt -\ln r \lt 0 \quad\Longleftrightarrow\quad 0 \lt \ln r \lt 2 \quad\Longleftrightarrow\quad 1 \lt r \lt e^2 \approx 7.389.$$
+    </div>
+    Inside that stable window, $g'(\ln r)$ passes smoothly through $0$ at $r = e \approx 2.718$ (switching from monotone approach for $1 \lt r \lt e$ to damped oscillations for $e \lt r \lt e^2$, with no loss of stability). At $r = e^2$, the slope hits $g'(2) = -1$: a <strong>period-doubling bifurcation</strong> destabilizes $y_2^*$ and creates a stable period-2 cycle.</li>
+</ol>
+
+<div class="key-idea">
+  <p><strong>A4 boxes [05.3]–[05.4]:</strong> Ricker $x_{n+1} = r x_n e^{-x_n/K}$ stays positive for all $x \gt 0$; rescaling $y = x/K$ conjugates all $K \gt 0$ to $K = 1$. Fixed points: $0$ and $x^* = K \ln r$. Derivatives: $g'(0) = r$ (transcritical at $r = 1$) and $g'(x^*) = 1 - \ln r$ (stable for $1 \lt r \lt e^2 \approx 7.389$, period-doubling at $r = e^2$).</p>
+</div>
+
+<section class="exercise" id="ex-s5-3">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 5 · Exercise 3 · A4 [05.3]–[05.4]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">Analysis of the Ricker model</h3>
+  <p class="ex-cue">Work through parts (a)–(e) on scrap paper (6–8 minutes), writing out the conjugacy check in (b) and the product rule in (d) cleanly before checking the solution.</p>
+  <p>The Ricker model $f : \mathbb{R} \to \mathbb{R}$, $x \mapsto r x e^{-x/k}$ with $r, k \gt 0$, is better suited than the logistic equation for population models. It is often used for insect and fish populations (the population size is inspected once a year).</p>
+  <p>(a) Why is this model better than the logistic model?</p>
+  <p>(b) Show that the Ricker models for two different $k$ (but the same $r$) are conjugated.</p>
+  <p>(c) Take $k = 1$ (why is this allowed?). Compute the stationary points.</p>
+  <p>(d) Find the bifurcations of these stationary points.</p>
+  <p>(e) Give an interpretation of these bifurcations.</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>For (a), compare the sign of $f(x)$ when $x \gt k$ or $r \gt 4$. For (b), test the linear rescaling $F(x) = (k_2/k_1)x$. For (c), appeal to conjugacy from (b) and factor $x(1 - r e^{-x}) = 0$. For (d), differentiate $f(x) = r x e^{-x}$ to get $f'(x) = r e^{-x}(1 - x)$ and check where $|f'(x^*)| = 1$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Advantage over the logistic map.</strong> In the discrete logistic map $x \mapsto r x(1 - x/k)$, any state $x \gt k$ gives $1 - x/k \lt 0$ and thus a negative next-generation population; even starting inside $[0, k]$, the map leaves $[0, k]$ and turns negative whenever $r \gt 4$. In the Ricker model, $e^{-x/k} \gt 0$ for every $x \in \mathbb{R}$, so $f(x) = r x e^{-x/k} \gt 0$ for every $x \gt 0$ and all $r, k \gt 0$. The positive half-line $(0, \infty)$ is invariant for all positive parameter values, matching real populations.</p>
+
+    <p><strong>(b) Conjugacy for different $k_1, k_2 \gt 0$.</strong> Let $f_1(x) = r x e^{-x/k_1}$ and $f_2(y) = r y e^{-y/k_2}$. Define the scaling map $F : \mathbb{R} \to \mathbb{R}$ by $F(x) = \frac{k_2}{k_1} x$. Because $k_2 / k_1 \gt 0$, $F$ is linear, continuous, and bijective with continuous inverse $F^{-1}(y) = \frac{k_1}{k_2} y$, so $F$ is a homeomorphism. Checking $F \circ f_1 = f_2 \circ F$:</p>
+    <div class="math-scroll">
+    $$F\big(f_1(x)\big) = \frac{k_2}{k_1}\,r x e^{-x/k_1}, \qquad f_2\big(F(x)\big) = r\left(\frac{k_2}{k_1} x\right)\exp\!\left(-\frac{(k_2/k_1)x}{k_2}\right) = \frac{k_2}{k_1}\,r x e^{-x/k_1}.$$
+    </div>
+    <p>Both sides are identical, so $(\mathbb{R}, f_1)$ and $(\mathbb{R}, f_2)$ are topologically conjugated.</p>
+
+    <p><strong>(c) Setting $k = 1$ and finding stationary points.</strong> Choosing $k_2 = 1$ in part (b) conjugates any Ricker map with $k_1 = k \gt 0$ to the $k = 1$ map via $y = x/k$. Because conjugacy preserves the number of stationary points, their stability, and all periodic orbits, studying $k = 1$ captures the complete qualitative behavior for every $k \gt 0$ (rescaling any fixed point back by multiplying by $k$). For $f(x) = r x e^{-x}$, stationary points satisfy:</p>
+    <div class="math-scroll">
+    $$x = r x e^{-x} \iff x\big(1 - r e^{-x}\big) = 0.$$
+    </div>
+    <p>This yields $x_1^* = 0$ for all $r \gt 0$, and $1 = r e^{-x_2^*} \iff e^{x_2^*} = r \iff x_2^* = \ln r$, which is positive for $r \gt 1$ (and negative, hence unphysical, for $0 \lt r \lt 1$; in general $k$ units, $x_2^* = k \ln r$).</p>
+
+    <p><strong>(d) Bifurcations.</strong> Differentiate $f(x) = r x e^{-x}$:</p>
+    <div class="math-scroll">
+    $$f'(x) = r e^{-x} - r x e^{-x} = r e^{-x}(1 - x).$$
+    </div>
+    <ul>
+      <li><em>At $x_1^* = 0$:</em> $f'(0) = r$. Since $r \gt 0$, $x_1^* = 0$ is locally asymptotically stable for $0 \lt r \lt 1$ and unstable for $r \gt 1$. At <strong>$r = 1$</strong>, $f'(0) = +1$ and $x_2^* = \ln r$ passes through $0$, exchanging stability with $x_1^*$: a <strong>transcritical bifurcation</strong>.</li>
+      <li><em>At $x_2^* = \ln r$ (for $r \gt 1$):</em> using $e^{-\ln r} = 1/r$, we obtain $f'(\ln r) = r(1/r)(1 - \ln r) = 1 - \ln r$. Stability requires $|1 - \ln r| \lt 1 \iff -1 \lt 1 - \ln r \lt 1 \iff 0 \lt \ln r \lt 2 \iff 1 \lt r \lt e^2 \approx 7.389$. At <strong>$r = e^2$</strong>, $f'(x_2^*) = -1$ and $x_2^*$ loses stability via a <strong>period-doubling bifurcation</strong>, creating a stable 2-cycle. (Further period doublings at higher $r$ cascade into chaos.)</li>
+    </ul>
+
+    <p><strong>(e) Biological interpretation.</strong> The parameter $r$ measures the low-density per-capita reproduction factor (habitat quality or fertility).</p>
+    <ul>
+      <li><em>$0 \lt r \lt 1$:</em> each individual replaces less than itself even without crowding, so the population inevitably goes extinct ($x_n \to 0$).</li>
+      <li><em>$r = 1$ (survival threshold):</em> reproduction just balances replacement; once $r \gt 1$, a small seed population can establish and persist.</li>
+      <li><em>$1 \lt r \lt e^2$:</em> the population converges to the positive equilibrium $k \ln r$ (monotonically for $1 \lt r \lt e$, with damped year-to-year overshoots for $e \lt r \lt e^2$).</li>
+      <li><em>$r \gt e^2$ (boom–bust cycles and paradox of enrichment):</em> high reproductive output causes a dense generation to overshoot the habitat's capacity severely, crashing the following year's survival via $e^{-x/k}$, which then rebounds when crowding disappears. Making an ecosystem "too rich" (driving $r$ past $e^2$) destabilizes the population into large oscillations and eventually chaos, where troughs drop close to zero and real random shocks can easily trigger extinction.</li>
+    </ul>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s5-3">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s5-3" hidden>Exercise: Sheet 5 Ex. 3 (Ricker map f(x) = r x e^{-x/k}, A4 [05.3]-[05.4]).
+Sub-parts to walk me through one at a time:
+(a) Explain why Ricker improves on discrete logistic (positivity for all x > 0 and all r, k > 0).
+(b) Prove conjugacy for k1 vs k2 via F(x) = (k2/k1)x.
+(c) Justify setting k = 1 and find stationary points x* = 0 and x* = ln r.
+(d) Differentiate f'(x) = r e^{-x}(1-x) and find bifurcations at r = 1 (transcritical) and r = e^2 ~ 7.389 (period-doubling).
+(e) Interpret biologically: extinction, stable persistence, boom-bust oscillations, and paradox of enrichment.</pre>
+</section>
+
+<h2>6. Fitting Ricker parameters to annual field counts</h2>
+
+<p>Suppose a biologist hands you a short sequence of annual population densities $x_1, x_2, \dots, x_m$ and wants to know whether this species sits in the stable window ($1 \lt r \lt e^2$) or in the oscillating regime ($r \gt e^2$). The raw Ricker curve $x_{n+1} = r x_n e^{-x_n/K}$ is nonlinear in $K$, which makes direct fitting awkward. One elementary algebra move turns it into a straight line.</p>
+
+<p>Since observed densities are strictly positive, divide both sides of $x_{n+1} = r x_n e^{-x_n/K}$ by $x_n$ to isolate the per-capita growth factor $x_{n+1}/x_n$, and take the natural logarithm:</p>
+
+<div class="math-scroll">
+$$\frac{x_{n+1}}{x_n} = r\,e^{-x_n / K} \quad\Longrightarrow\quad \ln\!\left(\frac{x_{n+1}}{x_n}\right) = \ln r - \frac{1}{K}\,x_n.$$
+</div>
+
+<p>Look at the right-hand side as a linear equation $y_n = a + b\,x_n$. The <strong>response variable</strong> is the log growth ratio $y_n = \ln(x_{n+1}/x_n)$, and the <strong>explanatory variable</strong> is this year's density $x_n$. The two unknown linear regression coefficients separate $r$ and $K$ cleanly:</p>
+
+<div class="math-scroll">
+$$a = \ln r \quad\Longleftrightarrow\quad r = e^a, \qquad\qquad b = -\frac{1}{K} \quad\Longleftrightarrow\quad K = -\frac{1}{b}.$$
+</div>
+
+<p>Be careful when counting data points: $m$ consecutive years of densities give $m - 1$ consecutive transition pairs $(x_n, y_n)$ for $n = 1, \dots, m - 1$. Fitting a straight line by ordinary least squares (OLS) uses the sample means $\bar x$ and $\bar y$ of those $m - 1$ pairs:</p>
+
+<div class="math-scroll">
+$$\hat b = \frac{\sum_{n=1}^{m-1} (x_n - \bar x)(y_n - \bar y)}{\sum_{n=1}^{m-1} (x_n - \bar x)^2}, \qquad \hat a = \bar y - \hat b\,\bar x, \qquad \hat r = e^{\hat a}, \qquad \hat K = -\frac{1}{\hat b}.$$
+</div>
+
+<p>Pause on two easy slips before you run the numbers. First, $\hat a$ is $\ln \hat r$, so you must exponentiate $e^{\hat a}$ to recover $\hat r$ before comparing against $e^2 \approx 7.389$ (or equivalently, compare $\hat a = \ln \hat r$ directly against $2$). Second, remember that the horizontal intercept where the fitted line crosses $y = 0$ (meaning $x_{n+1}/x_n = 1$, zero net change) is the equilibrium $x^* = -\hat a / \hat b = \hat K \ln \hat r$, which is generally different from $\hat K$ itself.</p>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: a log-ratio regression of Ricker data yields fitted intercept $\hat a = 1.694$ and slope $\hat b = -0.1439$. What is the estimated parameter $\hat K$, and does it equal the equilibrium density $x^*$?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Not quite: −â/b̂ = 1.694/0.1439 ≈ 11.77 is the zero-crossing equilibrium x* = K̂ ln r̂, not K̂ itself. In the regression y = ln r − (1/K)x, K comes purely from the slope b = −1/K.">$\hat K \approx 11.77$, which equals $x^*$</button>
+    <button type="button" data-answer="correct" data-feedback="Exactly right. Since b = −1/K, we get K̂ = −1/(−0.1439) ≈ 6.95, whereas the equilibrium is x* = K̂ ln r̂ = 6.95 × 1.694 ≈ 11.77.">$\hat K = -1/\hat b \approx 6.95$, distinct from $x^* = \hat K \ln\hat r \approx 11.77$</button>
+    <button type="button" data-answer="wrong" data-feedback="Watch the minus sign: b = −1/K, so a negative slope b̂ = −0.1439 yields a positive K̂ = −1/b̂ ≈ +6.95.">$\hat K = 1/\hat b \approx -6.95$</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<figure class="ink-figure" id="fig-wasp-fit">
+  <svg viewBox="0 -8 372 224" width="100%" role="img" aria-label="Scatter plot of the four log-ratio transition pairs for New Zealand wasps with the fitted straight line of intercept ln r hat = 1.694, slope minus 1 over K hat = minus 0.1439, and equilibrium zero-crossing x* = 11.77.">
+    <!-- Axes -->
+    <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.55">
+      <line x1="54" y1="22" x2="54" y2="190"/>
+      <line x1="54" y1="134.6" x2="338" y2="134.6"/>
+      <!-- x ticks -->
+      <line x1="132.3" y1="131.6" x2="132.3" y2="137.6"/>
+      <line x1="210.7" y1="131.6" x2="210.7" y2="137.6"/>
+      <line x1="289.0" y1="131.6" x2="289.0" y2="137.6"/>
+      <!-- y ticks -->
+      <line x1="51" y1="164.3" x2="57" y2="164.3"/>
+      <line x1="51" y1="105.0" x2="57" y2="105.0"/>
+      <line x1="51" y1="75.4" x2="57" y2="75.4"/>
+      <line x1="51" y1="45.7" x2="57" y2="45.7"/>
+    </g>
+    <!-- Tick labels -->
+    <g fill="currentColor" font-size="10.2" opacity="0.72">
+      <text x="48" y="138" text-anchor="end">0</text>
+      <text x="48" y="167.8" text-anchor="end">−0.5</text>
+      <text x="48" y="108.5" text-anchor="end">0.5</text>
+      <text x="48" y="78.9" text-anchor="end">1.0</text>
+      <text x="48" y="49.2" text-anchor="end">1.5</text>
+      <text x="132.3" y="149" text-anchor="middle">5</text>
+      <text x="210.7" y="149" text-anchor="middle">10</text>
+      <text x="289.0" y="149" text-anchor="middle">15</text>
+      <text x="342" y="138">x<tspan dy="3" font-size="9.5">n</tspan></text>
+      <text x="60" y="10">ln(x<tspan dy="3" font-size="9.5">n+1</tspan><tspan dy="-3">/x</tspan><tspan dy="3" font-size="9.5">n</tspan><tspan dy="-3">)</tspan></text>
+    </g>
+    <!-- Fitted OLS line -->
+    <line x1="54.0" y1="34.2" x2="328.2" y2="183.5" stroke="var(--signal)" stroke-width="1.65"/>
+    <!-- Slope triangle -->
+    <polyline points="85.3,51.3 148.0,51.3 148.0,85.4" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+    <text x="154" y="72" font-size="10.8" fill="currentColor" opacity="0.82">−1/K̂</text>
+    <!-- Intercept & equilibrium markers -->
+    <circle cx="54.0" cy="34.2" r="3.3" fill="var(--signal)"/>
+    <text x="63" y="28" font-size="11" font-weight="600" fill="var(--signal)">ln r̂</text>
+    <polygon points="238.4,135.2 235.8,139.4 241.0,139.4" fill="var(--signal)"/>
+    <line x1="238.4" y1="139.0" x2="238.4" y2="147.5" stroke="var(--signal)" stroke-width="1.4"/>
+    <text x="238.4" y="159" text-anchor="middle" font-size="11" font-weight="600" fill="var(--signal)">x*</text>
+    <!-- Four observed transition pairs -->
+    <g fill="currentColor">
+      <circle cx="182.5" cy="114.1" r="2.6"/>
+      <circle cx="218.5" cy="110.4" r="2.6"/>
+      <circle cx="235.7" cy="132.1" r="2.6"/>
+      <circle cx="301.5" cy="173.5" r="2.6"/>
+    </g>
+  </svg>
+  <figcaption>Log-ratio regression for the four consecutive New Zealand wasp transitions in Sheet 5 Exercise 4. The vertical intercept gives $\ln \hat r \approx 1.694$ ($\hat r \approx 5.44$), the slope gives $-1/\hat K \approx -0.1439$ ($\hat K \approx 6.95$), and the horizontal axis crossing marks the equilibrium $x^* = \hat K \ln \hat r \approx 11.77$ wasps per hectare.</figcaption>
+</figure>
+
+<section class="exercise" id="ex-s5-4">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 5 · Exercise 4 · A4 [05.4]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
+  <h3 class="ex-title">Invasive wasps in New Zealand</h3>
+  <p class="ex-cue">Derive the linear transformation for (a), verify how $\hat r$ and $\hat K$ come out of the four pairs in (b), and compare $\hat r$ against $e^2$ for (c) before opening the solution.</p>
+  <p>The common wasp (<em>Vespula vulgaris</em>) was introduced to New Zealand, where it has become an invasive species and poses a threat to several native bird and insect species. In a biological field study, researchers monitored wasp population densities at five different locations over five consecutive years. For one of these locations, the observed population densities (measured in wasp populations per hectare) were:</p>
+  <div class="math-scroll">
+  $$10.5, \qquad 15.8, \qquad 8.2, \qquad 11.6, \qquad 12.1.$$
+  </div>
+  <p>To describe the population dynamics, the researchers propose using the Ricker model $x_{n+1} = r x_n \exp(-x_n / K)$. The parameters $r$ and $K$ are unknown and need to be estimated from the observed data.</p>
+  <p>(a) Transform the Ricker model so that its parameters can be estimated using linear regression: the resulting equation should be linear in two unknown parameters, one depending only on $r$ and the other depending only on $K$. Clearly identify the response variable and explanatory variable.</p>
+  <p>(b) Use the five observations to estimate the parameters $r$ and $K$. Report your estimates and briefly explain how they are obtained from the regression coefficients.</p>
+  <p>(c) Based on your parameter estimates, discuss the expected long-term behavior of the wasp population according to the deterministic Ricker model (stable equilibrium vs. persistent oscillations), relating your conclusions to the bifurcations of the Ricker model. Briefly comment on whether the deterministic prediction is necessarily what one would observe in a real population.</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>For (a), divide by $x_n$ and take $\ln$. For (b), form the four pairs $(x_n, \ln(x_{n+1}/x_n))$ for $n = 1, 2, 3, 4$, compute the OLS slope $\hat b = S_{xy}/S_{xx}$ and intercept $\hat a = \bar y - \hat b \bar x$, then invert via $\hat r = e^{\hat a}$ and $\hat K = -1/\hat b$. For (c), compare $\hat r$ with $1$, $e \approx 2.718$, and $e^2 \approx 7.389$.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a) Linearization.</strong> Since all densities are positive, divide $x_{n+1} = r x_n e^{-x_n/K}$ by $x_n$ and take the natural logarithm:</p>
+    <div class="math-scroll">
+    $$y_n := \ln\!\left(\frac{x_{n+1}}{x_n}\right) = \ln r - \frac{1}{K}\,x_n = a + b\,x_n.$$
+    </div>
+    <p>Here the <strong>response variable</strong> is $y_n = \ln(x_{n+1}/x_n)$, the <strong>explanatory variable</strong> is $x_n$, the intercept $a = \ln r$ depends only on $r$, and the slope $b = -1/K$ depends only on $K$.</p>
+
+    <p><strong>(b) Parameter estimation.</strong> Five consecutive years give four transition pairs $(x_n, y_n)$:</p>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>$n$</th><th>$x_n$</th><th>$x_{n+1}$</th><th>$x_{n+1}/x_n$</th><th>$y_n = \ln(x_{n+1}/x_n)$</th><th>$x_n - \bar x$</th><th>$y_n - \bar y$</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>10.5</td><td>15.8</td><td>1.5048</td><td>$+0.4086$</td><td>$-1.025$</td><td>$+0.3732$</td></tr>
+          <tr><td>2</td><td>15.8</td><td>8.2</td><td>0.5190</td><td>$-0.6559$</td><td>$+4.275$</td><td>$-0.6913$</td></tr>
+          <tr><td>3</td><td>8.2</td><td>11.6</td><td>1.4146</td><td>$+0.3469$</td><td>$-3.325$</td><td>$+0.3114$</td></tr>
+          <tr><td>4</td><td>11.6</td><td>12.1</td><td>1.0431</td><td>$+0.0422$</td><td>$+0.075$</td><td>$+0.0067$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Compute the sample means and centered sums of squares and products:</p>
+    <div class="math-scroll">
+    $$\bar x = \frac{10.5 + 15.8 + 8.2 + 11.6}{4} = \frac{46.1}{4} = 11.525, \qquad \bar y = \frac{0.408635 - 0.655876 + 0.346871 + 0.042200}{4} \approx 0.03546,$$
+    </div>
+    <div class="math-scroll">
+    $$S_{xx} = \sum_{n=1}^4 (x_n - \bar x)^2 = 1.050625 + 18.275625 + 11.055625 + 0.005625 = 30.3875,$$
+    </div>
+    <div class="math-scroll">
+    $$S_{xy} = \sum_{n=1}^4 (x_n - \bar x)(y_n - \bar y) \approx -0.3825 - 2.9555 - 1.0354 + 0.0005 = -4.3729.$$
+    </div>
+    <p>Therefore the OLS slope and intercept (with $R^2 \approx 0.881$) are:</p>
+    <div class="math-scroll">
+    $$\hat b = \frac{S_{xy}}{S_{xx}} = \frac{-4.3729}{30.3875} \approx -0.14390, \qquad \hat a = \bar y - \hat b\,\bar x \approx 0.03546 - (-0.14390)(11.525) \approx 1.69396.$$
+    </div>
+    <p>Inverting the two definitions $a = \ln r$ and $b = -1/K$ yields:</p>
+    <div class="math-scroll">
+    $$\hat r = e^{\hat a} = e^{1.69396} \approx 5.44, \qquad \hat K = -\frac{1}{\hat b} = \frac{1}{0.14390} \approx 6.95\ \text{wasps/ha}.$$
+    </div>
+
+    <p><strong>(c) Long-term behavior and real-world caveats.</strong> Recall from Exercise 3 that the nontrivial equilibrium $x^* = K \ln r$ is locally asymptotically stable for $1 \lt r \lt e^2 \approx 7.389$ and undergoes period-doubling at $r = e^2$. Here $\hat r \approx 5.44$ lies strictly inside $(e, e^2) \approx (2.718, 7.389)$, with equilibrium and crossing slope:</p>
+    <div class="math-scroll">
+    $$x^* = \hat K \ln \hat r \approx 6.949 \times 1.6940 \approx 11.77\ \text{wasps/ha}, \qquad g'(x^*) = 1 - \ln \hat r \approx 1 - 1.694 = -0.694 \in (-1, 0).$$
+    </div>
+    <p>Because $|g'(x^*)| \lt 1$ with a negative sign, the deterministic Ricker model predicts <strong>damped alternating oscillations</strong> that settle down to the stable equilibrium $x^* \approx 11.8$ wasps per hectare rather than persistent cycles.</p>
+    <p>A real wasp population will almost certainly not flatten out to a constant $11.8$ wasps/ha. First, four data pairs give very wide uncertainty in $\hat r$ and $\hat K$: the true $r$ could easily sit closer to or even past $e^2$. Second, real ecosystems experience extrinsic noise (warm or wet winters, fluctuating food supply, predators) and measurement error. Whenever environmental shocks kick a system with $g'(x^*) \approx -0.69$ away from equilibrium, the damped oscillatory tendency rings back and forth, producing sustained irregular fluctuations even when the underlying deterministic fixed point is stable. Finally, the single-species Ricker map ignores age structure, spatial migration between sites, and species interactions.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s5-4">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s5-4" hidden>Exercise: Sheet 5 Ex. 4 (New Zealand wasps: 10.5, 15.8, 8.2, 11.6, 12.1; A4 [05.4]).
+Sub-parts to walk me through one at a time:
+(a) Linearize x_{n+1} = r x_n exp(-x_n/K) into y_n = ln(x_{n+1}/x_n) = ln r - (1/K)x_n; identify response y_n and predictor x_n.
+(b) Compute OLS on the 4 pairs: x_bar = 11.525, y_bar = 0.03546, S_xx = 30.3875, S_xy = -4.3729, b_hat = -0.1439, a_hat = 1.6940 => r_hat = exp(a_hat) ~ 5.44, K_hat = -1/b_hat ~ 6.95.
+(c) Compare r_hat ~ 5.44 with e^2 ~ 7.389 and evaluate g'(x*) = 1 - ln(r_hat) ~ -0.694 => damped oscillations toward stable x* = K_hat ln(r_hat) ~ 11.77; discuss small sample size, weather/extrinsic noise, and model simplifications.</pre>
+</section>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="4-1">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="3-2-transport-characteristics.html"><small>Previous</small>← 3.2 Transport PDEs &amp; Characteristics</a>
+  <a class="next" href="5-1-linear-zoo-hartman-grobman.html"><small>Next</small>5.1 1D Flows, Linear Zoo &amp; Hartman–Grobman →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 4.1: Discrete Maps, Conjugacy &amp; Ricker (Sheet 5 Ex. 2–4).
+- Discrete dynamical system x_{n+1} = g(x_n). Logistic rx(1-x/K) turns negative for x > K (or r > 4); Ricker rx e^{-x/K} stays strictly positive for all x > 0, r, K > 0.
+- Cobwebbing: vertical to y = g(x), horizontal to diagonal y = x.
+- Fixed points x* = g(x*): locally asymptotically stable if |g'(x*)| &lt; 1 (monotone for 0 &lt; g' &lt; 1, damped oscillation for -1 &lt; g' &lt; 0), unstable if |g'(x*)| &gt; 1. Bifurcations at g'(x*) = +1 (transcritical/fold) and g'(x*) = -1 (period-doubling).
+- Topological conjugacy: homeomorphism F with F o f1 = f2 o F; transitive; preserves fixed points, periodic orbits, and stability.
+- Sheet 5 Ex 2: (a) H = G o F; (b) 2x ~ 8x via F(x) = sgn(x)|x|^3 = x^3; (c) 2x+1 ~ 8x via shift H(x) = x+1 composed with cube, K(x) = sgn(x+1)|x+1|^3 = (x+1)^3.
+- Li-Yorke takeaway: period 3 implies all periods (chaos). Omega-limit set omega(x) = cap_k cl({g^n(x) : n >= k}); pre-attractor U open with g(U) subset U; Conley attractor A = cap_n g^n(U).
+- Sheet 5 Ex 3 (Ricker): F(x) = (k2/k1)x conjugates any k to k=1; fixed points 0 and k ln r; g'(0) = r (transcritical at r=1), g'(ln r) = 1 - ln r (period-doubling at r = e^2 ~ 7.389).
+- Sheet 5 Ex 4 (NZ wasps: 10.5, 15.8, 8.2, 11.6, 12.1): ln(x_{n+1}/x_n) = ln r - (1/K)x_n; OLS gives a_hat = 1.6940, b_hat = -0.1439 (S_xx = 30.3875, S_xy = -4.3729) => r_hat ~ 5.44, K_hat ~ 6.95, x* ~ 11.77, g'(x*) ~ -0.694 in (-1,0) => damped oscillations to stable equilibrium.</pre>
+
+</main>
+
+<script>
+(function () {
+  var fig = document.getElementById("fig-cobweb");
+  if (!fig) return;
+  var curveEl = fig.querySelector("[data-curve]");
+  var tanEl = fig.querySelector("[data-tan]");
+  var webEl = fig.querySelector("[data-web]");
+  var fpEl = fig.querySelector("[data-fp]");
+  var fpLbl = fig.querySelector("[data-fp-lbl]");
+  var dotEl = fig.querySelector("[data-dot]");
+  var readout = fig.querySelector("[data-readout]");
+  var slider = fig.querySelector("[data-r-slider]");
+  var outEl = fig.querySelector("[data-r-out]");
+  var btns = fig.querySelectorAll("[data-r]");
+  var replayBtn = fig.querySelector("[data-replay]");
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  var X0 = 56, X1 = 328, Y0 = 192, Y1 = 18, MAX = 3.8;
+  var timer = null, currentR = 6.0;
+
+  function toX(x) { return X0 + (x / MAX) * (X1 - X0); }
+  function toY(y) { return Y0 - (y / MAX) * (Y0 - Y1); }
+  function g(r, x) { return r * x * Math.exp(-x); }
+
+  function pickX0(r) {
+    if (r < 1.0) return 1.6;
+    if (r > 7.4) return 1.5;
+    return 0.45;
+  }
+
+  function regimeText(r) {
+    if (r < 1.0) return "extinction (0 stable)";
+    if (Math.abs(r - 1.0) < 0.05) return "transcritical threshold";
+    if (r < Math.E) return "monotone convergence";
+    if (r < Math.E * Math.E) return "damped oscillation";
+    return "period-2 cycle";
+  }
+
+  function syncButtons(r) {
+    for (var i = 0; i < btns.length; i++) {
+      var br = parseFloat(btns[i].getAttribute("data-r"));
+      btns[i].setAttribute("aria-pressed", Math.abs(br - r) < 0.05 ? "true" : "false");
+    }
+    slider.value = r.toFixed(1);
+    outEl.textContent = r.toFixed(1);
+  }
+
+  function draw(r, animate) {
+    currentR = r;
+    syncButtons(r);
+
+    var d = "";
+    for (var i = 0; i <= 120; i++) {
+      var x = (i / 120) * MAX;
+      var y = Math.min(MAX, g(r, x));
+      d += (i ? " L" : "M") + toX(x).toFixed(1) + "," + toY(y).toFixed(1);
+    }
+    curveEl.setAttribute("d", d);
+
+    var xs = r > 1.0 ? Math.log(r) : 0.0;
+    var sl = r > 1.0 ? (1.0 - xs) : r;
+    fpEl.setAttribute("cx", toX(xs).toFixed(1));
+    fpEl.setAttribute("cy", toY(xs).toFixed(1));
+    if (r > 1.0) {
+      var lx = Math.max(X0 + 10, toX(xs) - 4);
+      fpLbl.setAttribute("x", lx.toFixed(1));
+      fpLbl.setAttribute("y", (toY(xs) - 13).toFixed(1));
+      fpLbl.textContent = "x*";
+      var dx = 0.42;
+      var xA = Math.max(0, xs - dx), xB = Math.min(MAX, xs + dx);
+      var yA = Math.max(0, Math.min(MAX, xs + sl * (xA - xs)));
+      var yB = Math.max(0, Math.min(MAX, xs + sl * (xB - xs)));
+      tanEl.setAttribute("x1", toX(xA).toFixed(1));
+      tanEl.setAttribute("y1", toY(yA).toFixed(1));
+      tanEl.setAttribute("x2", toX(xB).toFixed(1));
+      tanEl.setAttribute("y2", toY(yB).toFixed(1));
+      tanEl.setAttribute("opacity", "0.65");
+    } else {
+      fpLbl.setAttribute("x", (toX(0) - 10).toFixed(1));
+      fpLbl.setAttribute("y", (toY(0) - 8).toFixed(1));
+      fpLbl.textContent = "0";
+      tanEl.setAttribute("opacity", "0");
+    }
+
+    var cur = pickX0(r);
+    var pts = [[toX(cur), toY(0)]];
+    var steps = r > 7.39 ? 20 : 12;
+    for (var s = 0; s < steps; s++) {
+      var nxt = g(r, cur);
+      pts.push([toX(cur), toY(Math.min(MAX, nxt))]);
+      pts.push([toX(Math.min(MAX, nxt)), toY(Math.min(MAX, nxt))]);
+      cur = nxt;
+    }
+
+    var slopeStr = (sl < 0 ? "−" : "+") + Math.abs(sl).toFixed(2);
+    readout.textContent = "r = " + r.toFixed(1) + " · x* = " + xs.toFixed(2) +
+      " · g'(x*) = " + slopeStr + " · " + regimeText(r);
+
+    if (timer) { clearInterval(timer); timer = null; }
+    var k = (reduce || !animate) ? pts.length : 2;
+    function step() {
+      var slice = pts.slice(0, k);
+      var last = slice[slice.length - 1];
+      webEl.setAttribute("points", slice.map(function (p) {
+        return p[0].toFixed(1) + "," + p[1].toFixed(1);
+      }).join(" "));
+      dotEl.setAttribute("cx", last[0].toFixed(1));
+      dotEl.setAttribute("cy", last[1].toFixed(1));
+      if (k < pts.length) {
+        k += 1;
+      } else if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+    step();
+    if (!reduce && animate) {
+      timer = setInterval(step, 110);
+    }
+  }
+
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function (ev) {
+      draw(parseFloat(ev.currentTarget.getAttribute("data-r")), true);
+    });
+  }
+  slider.addEventListener("input", function () {
+    draw(parseFloat(slider.value), false);
+  });
+  replayBtn.addEventListener("click", function () {
+    draw(currentR, true);
+  });
+
+  draw(6.0, false);
+})();
+</script>
+</body>
+</html>

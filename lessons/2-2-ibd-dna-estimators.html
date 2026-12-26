@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2.2 Identity by Descent &amp; DNA Estimators · MA 3601</title>
+<meta name="description" content="MA 3601 Lesson 2.2: Neutral mutations on the coalescent tree, Identity by Descent (IBD) for 2 and 3 lineages, Watterson estimator, pairwise differences, female effective population size from mtDNA, and Sheet 3 Exercises 1-2.">
+<meta name="theme-color" content="#ffffff">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("ma3601-theme-pref");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/a4-sheet.js"></script>
+<script defer src="../assets/app.js"></script>
+<style>
+  .l22-svg { fill: currentColor; }
+  .l22-svg text { font-family: var(--font); }
+  .l22-align { font-size: 0.8rem; line-height: 1.5; letter-spacing: 0.04em; }
+  .l22-tbl-compact td, .l22-tbl-compact th { padding: 5px 8px 5px 0; font-size: 0.84rem; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html">← Contents</a>
+    <nav class="topbar-nav" aria-label="Lesson">
+      <button type="button" class="nav-btn" data-open-a4>A4 Sheet</button>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="a4-drawer" class="a4-drawer" aria-label="Master A4 Cheat Sheet">
+  <div class="a4-drawer-head">
+    <strong>Master A4 Cheat Sheet</strong>
+    <button type="button" class="nav-btn" data-close-a4>Close</button>
+  </div>
+  <div class="a4-drawer-body" data-a4-mount></div>
+</dialog>
+
+<main class="page">
+
+<header class="lesson-header">
+  <p class="kicker">Chapter 2 · Lesson 2 of 2 · Optional</p>
+  <h1>Identity by Descent &amp; DNA Estimators</h1>
+  <p class="lead">Dropping neutral mutations onto the coalescent tree, computing Identity by Descent through competing clocks, and turning real DNA sequence tables into estimates of population size.</p>
+</header>
+
+<h2>1. Neutral mutations along the coalescent tree</h2>
+
+<p>In Lesson 2.1 we traced $n$ lineages backward in time until they fused at their most recent common ancestor (MRCA). We can never observe that hidden family tree directly; what we observe in a lab is a stack of aligned DNA sequences from $n$ living individuals, such as three $30$-basepair strands:</p>
+
+<pre class="l22-align">indiv. 1:  ATTGACCTATTTAGGCAGCCCATGATTGAC
+indiv. 2:  ATGGACCTATATAGGCAGCCCCTGAATGAC
+indiv. 3:  ATTGACCTATTTAGGCAGCCCATGATTGAC
+             *       *          *   *</pre>
+
+<p>Every position marked with an asterisk where at least two sequences disagree is called a <strong>segregating site</strong>. To link those visible mismatches to the invisible coalescent tree, we add a steady neutral mutation clock. Along any single lineage, mutations occur continuously in time at constant rate $u \gt 0$ per sequence (or at rate $\tilde u$ per individual nucleotide site, so across a sequence of $L$ basepairs we have $u \approx L\tilde u$).</p>
+
+<p>To find the distribution of the number of mutations $M_a$ accumulated along one lineage over a time span $a$, let $p_i(a) = P(M_a = i)$ with initial condition $p_i(0) = \delta_{i,0}$ (zero mutations at $a = 0$). Because each further mutation arrives at constant rate $u$, the master equation is</p>
+
+<div class="math-scroll">
+$$\dot p_i(a) = -u\,p_i(a) + u\,p_{i-1}(a) \qquad (i \ge 0, \;\; p_{-1}(a) \equiv 0).$$
+</div>
+
+<p>We can verify directly that the Poisson distribution $p_i(a) = \frac{(ua)^i}{i!}e^{-ua}$ solves this system. At $a = 0$ it equals $1$ for $i = 0$ and $0$ for $i \ge 1$, and differentiating for $i \ge 1$ gives</p>
+
+<div class="math-scroll">
+$$\frac{d}{da}\left(\frac{(ua)^i}{i!}e^{-ua}\right) = u\,\frac{(ua)^{i-1}}{(i-1)!}e^{-ua} - u\,\frac{(ua)^i}{i!}e^{-ua} = u\,p_{i-1}(a) - u\,p_i(a),$$
+</div>
+
+<p>with $\dot p_0 = -u p_0$ matching $i = 0$ as well. Hence $M_a \sim \mathrm{Pois}(ua)$ with mean $E[M_a] = ua$.</p>
+
+<p>We need one last simplification to count mutations cleanly: the <strong>infinite-sites assumption</strong>. Because DNA sequences are long and per-site mutation rates are tiny, we assume every new mutation strikes a brand-new nucleotide position that has never mutated before. That rules out double hits and back-mutations. Consequently, every mutation that lands on any branch <em>below</em> the MRCA is inherited by all descendants of that branch and produces exactly one segregating site in our sample. Any mutation that occurred <em>above</em> the MRCA is shared identically by all $n$ sampled individuals and leaves no visible difference.</p>
+
+<h2>2. Identity by Descent (IBD) via competing clocks</h2>
+
+<p>Before estimating population size from many segregating sites, consider the simplest yes-or-no event: that <em>no</em> mutation happens anywhere on the coalescent tree between today and the MRCA. When that occurs, every individual in the sample carries an unaltered copy of the MRCA's genome, and we call the sample <strong>Identical by Descent (IBD)</strong>.</p>
+
+<p>We already have the exact tool for this from Lesson 1.3: <strong>competing exponential clocks</strong> (A4 [02.1]). If independent events occur at rates $\lambda_1, \lambda_2, \dots$, the first event to fire is event $k$ with probability $\lambda_k / \sum_\ell \lambda_\ell$. In the Moran model of size $N$ with death rate $\mu$ and per-lineage mutation rate $u$, coalescence and mutation run as independent clocks backward in time.</p>
+
+<h3>Two lineages ($n = 2$)</h3>
+
+<p>Start today in the state <em>2 lineages, no mutation</em>. Two independent events race against each other:</p>
+
+<ul>
+  <li><strong>Coalescence:</strong> the pair merges at rate $\frac{2\mu}{N}$, moving into the absorbing state <em>1 lineage, no mutation</em> (IBD achieved).</li>
+  <li><strong>Mutation:</strong> each of the two lineages mutates independently at rate $u$, so the first mutation on either lineage fires at combined rate $2u$, moving into <em>2 lineages, at least one mutation</em> (IBD lost).</li>
+</ul>
+
+<p>By competing clocks, coalescence wins the race before either lineage mutates with probability</p>
+
+<div class="math-scroll">
+$$P(\text{2 individuals are IBD}) = \frac{2\mu/N}{2\mu/N + 2u} = \frac{1}{1 + \frac{Nu}{\mu}}.$$
+</div>
+
+<p>We can verify the exact same answer by integrating over the random coalescence time $t_{\mathrm{MRCA}} \sim \mathrm{Exp}(2\mu/N)$. Conditional on $t_{\mathrm{MRCA}} = t$, the two independent mutation waiting times $T_{\mathrm{mut}}^{(1)}, T_{\mathrm{mut}}^{(2)} \sim \mathrm{Exp}(u)$ must both exceed $t$, which has probability $e^{-ut}\cdot e^{-ut} = e^{-2ut}$. Averaging over $t$ gives</p>
+
+<div class="math-scroll">
+$$P(\text{2 IBD}) = \int_0^\infty e^{-2ut}\,\frac{2\mu}{N}e^{-(2\mu/N)t}\,dt = \frac{2\mu}{N}\int_0^\infty e^{-(2u + 2\mu/N)t}\,dt = \frac{2\mu/N}{2u + 2\mu/N} = \frac{1}{1 + \frac{Nu}{\mu}}.$$
+</div>
+
+<p>Both routes match identically. If we zoom in to a single nucleotide site with per-site mutation rate $\tilde u$ instead of the whole sequence rate $u$, the exact same formula gives $P(\text{site is IBD}) = \frac{1}{1 + N\tilde u/\mu}$.</p>
+
+<h3>Three lineages ($n = 3$)</h3>
+
+<p>Now start with $3$ lineages and no mutations. Among $3$ lineages there are $\binom{3}{2} = 3$ pairs, so coalescence fires at rate $3 \cdot \frac{2\mu}{N} = \frac{6\mu}{N}$. Meanwhile, each of the $3$ lineages mutates independently at rate $u$, giving a combined mutation rate of $3u$. To reach the MRCA without a single mutation anywhere on the tree, coalescence must win <em>two</em> consecutive races:</p>
+
+<ol>
+  <li><strong>From $3$ clean lineages to $2$ clean lineages:</strong> coalescence rate $\frac{6\mu}{N}$ beats mutation rate $3u$ with probability
+    $$\frac{6\mu/N}{6\mu/N + 3u} = \frac{1}{1 + \frac{Nu}{2\mu}}.$$</li>
+  <li><strong>From $2$ clean lineages to $1$ clean lineage (MRCA):</strong> by the Markov property, once we arrive at $2$ clean lineages the history resets, and we need the exact $n = 2$ win with probability $\frac{1}{1 + Nu/\mu}$.</li>
+</ol>
+
+<p>Multiplying the probabilities of those two independent sequential steps gives</p>
+
+<div class="math-scroll">
+$$P(\text{3 individuals are IBD}) = \frac{1}{1 + \frac{Nu}{2\mu}}\cdot\frac{1}{1 + \frac{Nu}{\mu}}.$$
+</div>
+
+<p>Pause for a moment on that factor of $2$ in the first denominator. Moving from $2$ lineages to $3$ increases the mutation rate by $3/2$, yet triples the coalescence rate because the number of pairs jumps from $1$ to $3$. As a result, the first stage ($3 \to 2$) actually has a <em>higher</em> chance of escaping mutation than the final stage ($2 \to 1$).</p>
+
+<figure class="ink-figure" id="fig-ibd-graph">
+  <svg class="l22-svg" viewBox="0 0 360 238" width="100%" role="img" aria-label="Competing-clock transition graph for Identity by Descent with 2 or 3 lineages showing coalescence and mutation rates or jump probabilities.">
+    <g data-ibd-stage></g>
+  </svg>
+  <p class="ink-readout" data-readout></p>
+  <div class="ink-controls" role="group" aria-label="IBD transition graph options">
+    <button type="button" data-ibd-n="2" aria-pressed="true">n = 2</button>
+    <button type="button" data-ibd-n="3" aria-pressed="false">n = 3</button>
+    <button type="button" data-ibd-view="rates" aria-pressed="true">Rates</button>
+    <button type="button" data-ibd-view="probs" aria-pressed="false">Jump probs</button>
+  </div>
+  <figcaption>The IBD transition chain for $n = 2$ and $n = 3$. Toggle between <strong>Rates</strong> and <strong>Jump probs</strong> to see how competing exponential clocks turn the top-row coalescence spine (highlighted in red) into a product of exit probabilities.</figcaption>
+</figure>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: in the $3$-lineage IBD chain, you start with $3$ clean lineages. Which step has the higher chance of completing without a mutation: the first merge ($3 \to 2$) or the second merge ($2 \to 1$)?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="correct" data-feedback="Right. At 3 lineages, coalescence runs at 6μ/N against mutation 3u (ratio 2μ/(Nu)), whereas at 2 lineages it is 2μ/N against 2u (ratio μ/(Nu)). Coalescence has twice the relative edge at 3 lineages.">The first merge ($3 \to 2$)</button>
+    <button type="button" data-answer="wrong" data-feedback="Check the ratio of coalescence rate to mutation rate: at 3 lineages there are 3 pairs merging (6μ/N) vs 3 lineages mutating (3u), so 1/(1 + Nu/(2μ)) is strictly larger than 1/(1 + Nu/μ).">The second merge ($2 \to 1$)</button>
+    <button type="button" data-answer="wrong" data-feedback="Adding a third lineage multiplies the mutation rate by 3/2, but triples the number of coalescing pairs from 1 to 3, so the odds are not equal.">Both steps have the exact same probability</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<section class="exercise" id="ex-s3-2">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 3 · Exercise 2 · A4 [07.3]</p>
+    <span class="ex-mode is-pen">Mode: Paper or Blackboard</span>
+  </div>
+  <h3 class="ex-title">Identity by Descent for $2$ and $3$ lineages</h3>
+  <p class="ex-cue">Sketch both graphs on paper, label every arrow with its rate and exit probability, and multiply along the mutation-free spine before opening the solution.</p>
+  <p>Consider the Moran model with mutation: we have a fixed population size $N$ and a death rate $\mu$. Individuals mutate at rate $u$. We call two individuals "identical by descent" (IBD) if their lineages coalesce before a mutation happens. Similarly, for a sample of $n$ individuals, we call them IBD if no mutation event happens within the coalescent tree between today and the most recent common ancestor (MRCA).</p>
+  <p><strong>(a)</strong> For a sample of size $2$, consider the states <em>2 lineages without mutation</em> (starting state), <em>2 lineages with at least one mutation</em>, and <em>1 lineage without mutation</em>, arranged in the transition graph shown in the interactive figure above (mode $n = 2$).</p>
+  <ul>
+    <li><strong>(a.1)</strong> What are the transition rates along the arrows? Indicate the reason for your choice.</li>
+    <li><strong>(a.2)</strong> What are the transition probabilities for the transitions indicated by the arrows? (State the probabilities; no reason required.)</li>
+    <li><strong>(a.3)</strong> Conclude that $P(\text{2 individuals are IBD}) = \dfrac{1}{1 + Nu/\mu}$.</li>
+  </ul>
+  <p><strong>(b)</strong> Now consider a sample of size $3$, with the five states <em>3 lineages without any mutation</em>, <em>3 lineages with at least one mutation</em>, <em>2 lineages without any mutation</em>, <em>2 lineages with at least one mutation</em>, and <em>1 lineage without any mutation</em> (mode $n = 3$ in the figure above).</p>
+  <ul>
+    <li><strong>(b.1)</strong> What are the transition rates along the arrows not already handled in (a)? (State the rates only.)</li>
+    <li><strong>(b.2)</strong> What are the transition probabilities along those new arrows? (State the probabilities only.)</li>
+    <li><strong>(b.3)</strong> Give the probability for a sample of size $3$ to be IBD with a short reasoning.</li>
+  </ul>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>For $k$ lineages in the Moran model, recall that coalescence fires at rate $\binom{k}{2}\frac{2\mu}{N}$ and mutation on any of the $k$ independent lineages fires at rate $ku$. From each non-absorbing state, divide each outgoing rate by the sum of all outgoing rates from that state to get the jump probabilities.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>(a.1) Transition rates for $n = 2$.</strong> Starting in <em>2 lineages, no mutation</em>:</p>
+    <ul>
+      <li>To <em>1 lineage, no mutation</em>: rate $\dfrac{2\mu}{N}$. <em>Reason:</em> in the Moran model, each of the $2$ lineages hits a birth event backward in time at rate $\mu$, and chooses the other tracked lineage as its parent with probability $1/N$; summing over the $2$ lineages (equivalently $\binom{2}{2}\frac{2\mu}{N}$) gives $\frac{2\mu}{N}$.</li>
+      <li>To <em>2 lineages, at least one mutation</em>: rate $2u$. <em>Reason:</em> each of the $2$ lineages mutates independently at rate $u$, so the minimum of two independent $\mathrm{Exp}(u)$ timers has rate $u + u = 2u$.</li>
+    </ul>
+
+    <p><strong>(a.2) Transition probabilities for $n = 2$.</strong> Dividing each rate by the total exit rate $\frac{2\mu}{N} + 2u$:</p>
+    <div class="math-scroll">
+    $$P(\text{2 clean} \to \text{1 clean}) = \frac{2\mu/N}{2\mu/N + 2u} = \frac{1}{1 + Nu/\mu}, \qquad P(\text{2 clean} \to \text{2 mut}) = \frac{2u}{2\mu/N + 2u} = \frac{Nu/\mu}{1 + Nu/\mu}.$$
+    </div>
+
+    <p><strong>(a.3) Probability that $2$ individuals are IBD.</strong> Both <em>1 lineage, no mutation</em> and <em>2 lineages, at least one mutation</em> are absorbing for the IBD test. Starting from <em>2 lineages, no mutation</em>, the sample is IBD if and only if the single jump goes to <em>1 lineage, no mutation</em>, so</p>
+    <div class="math-scroll">
+    $$P(\text{2 individuals are IBD}) = \frac{1}{1 + Nu/\mu}.$$
+    </div>
+
+    <p><strong>(b.1) New transition rates for $n = 3$.</strong> Out of <em>3 lineages, no mutation</em>:</p>
+    <ul>
+      <li>To <em>2 lineages, no mutation</em>: rate $\binom{3}{2}\dfrac{2\mu}{N} = \dfrac{6\mu}{N}$.</li>
+      <li>To <em>3 lineages, at least one mutation</em>: rate $3u$.</li>
+    </ul>
+
+    <p><strong>(b.2) New transition probabilities for $n = 3$.</strong> Dividing by the total exit rate $\frac{6\mu}{N} + 3u$:</p>
+    <div class="math-scroll">
+    $$P(\text{3 clean} \to \text{2 clean}) = \frac{6\mu/N}{6\mu/N + 3u} = \frac{1}{1 + \frac{Nu}{2\mu}}, \qquad P(\text{3 clean} \to \text{3 mut}) = \frac{3u}{6\mu/N + 3u} = \frac{\frac{Nu}{2\mu}}{1 + \frac{Nu}{2\mu}}.$$
+    </div>
+
+    <p><strong>(b.3) Probability that $3$ individuals are IBD.</strong> The unique path from <em>3 lineages, no mutation</em> to the IBD state <em>1 lineage, no mutation</em> passes through <em>2 lineages, no mutation</em>. By the Markov property, the two transitions are independent, so we multiply their probabilities:</p>
+    <div class="math-scroll">
+    $$P(\text{3 individuals are IBD}) = P(\text{3 clean} \to \text{2 clean}) \cdot P(\text{2 clean} \to \text{1 clean}) = \frac{1}{1 + \frac{Nu}{2\mu}} \cdot \frac{1}{1 + \frac{Nu}{\mu}}.$$
+    </div>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s3-2">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s3-2" hidden>Exercise: Sheet 3 Ex. 2 (IBD for 2 and 3 lineages in Moran model, A4 [07.3]).
+Sub-parts to walk me through one at a time:
+(a.1) State and justify rates from "2 clean": 2*mu/N to "1 clean" and 2*u to "2 mut".
+(a.2) Give the two exit probabilities 1/(1 + Nu/mu) and (Nu/mu)/(1 + Nu/mu).
+(a.3) Conclude P(2 IBD) = 1/(1 + Nu/mu).
+(b.1) Give new rates from "3 clean": 6*mu/N to "2 clean" and 3*u to "3 mut".
+(b.2) Give new exit probabilities 1/(1 + Nu/(2*mu)) and (Nu/(2*mu))/(1 + Nu/(2*mu)).
+(b.3) Multiply along 3 clean -> 2 clean -> 1 clean via Markov property to get P(3 IBD) = [1/(1 + Nu/(2*mu))] * [1/(1 + Nu/mu)].</pre>
+</section>
+
+<h2>3. Watterson's estimator from segregating sites</h2>
+
+<p>Now we turn the model around and estimate the unknown population size $N$ from $n$ DNA sequences. First convert the per-lineage mutation rate $u$ from ecological time $t$ to Moran evolutionary time $T = \frac{2\mu}{N} t$, where one unit of $T$ lasts $\frac{N}{2\mu}$ ecological time units. Dividing $u$ by the time-rescaling factor $a = \frac{2\mu}{N}$ defines the fundamental dimensionless parameter</p>
+
+<div class="math-scroll">
+$$\theta := \frac{Nu}{2\mu}.$$
+</div>
+
+<p>This <strong>scaled mutation rate</strong> $\theta$ is the expected number of mutations arriving on a single lineage per unit of evolutionary time. It packages the two ingredients we care about: the unknown population size $N$ and the per-generation mutation probability $u/\mu$. Because $1/\mu$ is the mean lifetime of an individual, multiplying the rate $u$ by the time $1/\mu$ gives the dimensionless average number of mutations per sequence per generation, which geneticists can measure directly by comparing parents and offspring.</p>
+
+<p>Let $S_n$ denote the number of segregating sites observed in our sample of $n$ sequences. Under the infinite-sites assumption, $S_n$ equals the total number of mutations that fall anywhere on the coalescent tree between today and the MRCA. Conditioned on the total branch length $T_{\mathrm{total};n}$ (in evolutionary time), mutations land along those branches as a Poisson process of rate $\theta$, so</p>
+
+<div class="math-scroll">
+$$E\big[S_n \mid T_{\mathrm{total};n}\big] = \theta\,T_{\mathrm{total};n}.$$
+</div>
+
+<p>To average out the random tree length $T_{\mathrm{total};n}$, we use the <strong>law of iterated expectations</strong> (Adam's law): for any two random variables $Y$ and $Z$, $E[E[Y \mid Z]] = E[Y]$. In the discrete case where $Z \in \{a_1, \dots, a_k\}$ and $Y \in \{b_1, \dots, b_m\}$, the proof is three lines of algebra:</p>
+
+<div class="math-scroll">
+$$E\big[E[Y \mid Z]\big] = \sum_{\ell=1}^k \sum_{j=1}^m b_j\,P(Y = b_j \mid Z = a_\ell)\,P(Z = a_\ell) = \sum_{j=1}^m b_j \sum_{\ell=1}^k P(Y = b_j, Z = a_\ell) = \sum_{j=1}^m b_j P(Y = b_j) = E[Y].$$
+</div>
+
+<p>Applying this identity together with $E[T_{\mathrm{total};n}] = 2 H_{n-1}$ from Lesson 2.1 gives the expected number of segregating sites:</p>
+
+<div class="math-scroll">
+$$E[S_n] = E\big[E[S_n \mid T_{\mathrm{total};n}]\big] = \theta\,E[T_{\mathrm{total};n}] = 2\theta H_{n-1} = \frac{Nu}{\mu}\sum_{k=1}^{n-1}\frac{1}{k}.$$
+</div>
+
+<p>Replacing the theoretical mean $E[S_n]$ by the observed count $S_n$ produces <strong>Watterson's estimator</strong> for the scaled mutation rate $\theta$:</p>
+
+<div class="math-scroll">
+$$\hat\theta_W = \frac{S_n}{2 H_{n-1}}, \qquad H_{n-1} = \sum_{k=1}^{n-1}\frac{1}{k}.$$
+</div>
+
+<p>Once we have any estimate $\hat\theta$ (from Watterson or from pairwise differences below), solving $\theta = \frac{Nu}{2\mu}$ recovers the population size:</p>
+
+<div class="math-scroll">
+$$N_f = \frac{2\hat\theta}{u/\mu}.$$
+</div>
+
+<p>Keep an eye on that subscript $f$. In mammals and many other animals, these haploid coalescent formulas are applied to <strong>mitochondrial DNA (mtDNA)</strong>, which is passed down almost exclusively from mothers to offspring. The lineages we trace therefore pass only through females, so the formula returns the effective <em>female</em> population size $N_f$. Assuming a $1:1$ sex ratio, the total population size is roughly double that: $N \approx 2 N_f$. For example, sequencing mtDNA from $n = 34$ Zambian hippos revealed $S_{34} = 32$ segregating sites with $u/\mu = 0.0004$ and $H_{33} \approx 4.0888$, giving $\hat\theta_W = \frac{32}{2 \times 4.0888} \approx 3.91$, hence $N_f = \frac{2\hat\theta_W}{u/\mu} = \frac{32}{0.0004 \times 4.0888} \approx 19{,}566$ females and roughly $40{,}000$ hippos in total, closely matching direct field counts.</p>
+
+<h2>4. Pairwise differences: using mutation frequencies</h2>
+
+<p>Watterson's estimator is fast and clean, yet it ignores a lot of detail in the alignment. Whether a segregating site appears in just $1$ individual out of $63$ or splits the sample right down the middle ($31$ vs. $32$), it contributes the exact same $+1$ to $S_n$. A second estimator uses that frequency information by comparing individuals two at a time.</p>
+
+<p>Start with one single nucleotide site $k \in \{1, \dots, L\}$ and two randomly chosen distinct individuals $i \ne j$. Because the whole-sequence mutation rate satisfies $u \approx L\tilde u$, the per-site parameter in the two-lineage IBD formula rewrites cleanly in terms of $\theta = \frac{Nu}{2\mu}$:</p>
+
+<div class="math-scroll">
+$$\frac{N\tilde u}{\mu} = \frac{1}{L}\cdot\frac{N(L\tilde u)}{\mu} = \frac{1}{L}\cdot\frac{Nu}{\mu} = \frac{2}{L}\theta.$$
+</div>
+
+<p>Plugging this into $P(\text{site is IBD}) = \frac{1}{1 + N\tilde u/\mu}$ gives the probability that the two individuals disagree at site $k$:</p>
+
+<div class="math-scroll">
+$$P(\text{site not IBD}) = 1 - \frac{1}{1 + \frac{2}{L}\theta} = \frac{\frac{2}{L}\theta}{1 + \frac{2}{L}\theta}.$$
+</div>
+
+<p>In real sequencing datasets, the sequence length $L$ is hundreds or thousands of basepairs while $\theta$ is of order $1$ to $10$, so $\frac{2}{L}\theta \ll 1$ and $1 + \frac{2}{L}\theta \approx 1$. Under this small-per-site-rate approximation,</p>
+
+<div class="math-scroll">
+$$P(\text{site not IBD}) \approx \frac{2}{L}\theta \quad\Longrightarrow\quad \theta \approx \frac{L}{2}\,P(\text{site not IBD}).$$
+</div>
+
+<p>You can also see that factor of $2\theta$ directly from the two-lineage coalescent tree: two lineages merge after mean evolutionary time $E[T_2] = 1$, so the two branches connecting them have expected combined length $2 E[T_2] = 2$. At mutation rate $\theta$ per unit branch length, the expected number of differences across the whole sequence separating a single pair of individuals is simply $\theta \cdot 2 = 2\theta$.</p>
+
+<p>To estimate that expected pairwise difference from a sample of size $n$, let $\Delta_{i,j}^k = 1$ if individuals $i$ and $j$ differ at nucleotide $k$, and $0$ otherwise. Averaging the total number of mismatches over all $n(n - 1)$ ordered pairs $(i, j)$ with $i \ne j$ defines the <strong>mean pairwise difference</strong> $\pi$:</p>
+
+<div class="math-scroll">
+$$\pi = \frac{1}{n(n-1)}\sum_{\substack{i,j=1 \\ i\ne j}}^n \sum_{k=1}^L \Delta_{i,j}^k.$$
+</div>
+
+<p>Because each pair disagrees at site $k$ with probability $P(\text{not IBD}) \approx \frac{2}{L}\theta$, summing over $L$ sites gives $E[\pi] = L \cdot P(\text{not IBD}) \approx 2\theta$. Dividing $\pi$ by $2$ gives the <strong>pairwise difference estimator</strong> $\hat\theta_\pi = \pi / 2$.</p>
+
+<figure class="ink-figure" id="fig-tree-estimators">
+  <svg class="l22-svg" viewBox="0 0 360 226" width="100%" role="img" aria-label="Five-tip coalescent tree with four mutation ticks contrasting Watterson's total branch length count with pairwise differences.">
+    <!-- Time axis on right -->
+    <g stroke="currentColor" stroke-width="1" opacity="0.55">
+      <line x1="330" y1="186" x2="330" y2="34"/>
+      <line x1="326" y1="34" x2="334" y2="34"/>
+      <line x1="326" y1="186" x2="334" y2="186"/>
+    </g>
+    <g font-size="9.5" text-anchor="middle" opacity="0.65">
+      <text x="330" y="24">MRCA</text>
+      <text x="330" y="201">0</text>
+    </g>
+    <g data-tree-stage></g>
+  </svg>
+  <p class="ink-readout" data-readout></p>
+  <div class="ink-controls" role="group" aria-label="Estimator view on coalescent tree">
+    <button type="button" data-tree-mode="watterson" aria-pressed="true">Watterson (S₅)</button>
+    <button type="button" data-tree-mode="deep" aria-pressed="false">Pairwise: deep m₁</button>
+    <button type="button" data-tree-mode="tip" aria-pressed="false">Pairwise: tip m₃</button>
+  </div>
+  <figcaption>A $5$-tip coalescent tree carrying four mutations ($m_1$ to $m_4$). Watterson's estimator counts every tick equally ($S_5 = 4$) and scales by expected total branch length $2 H_4$. Pairwise differences weight each mutation by how many pairs it separates: deep mutation $m_1$ splits $3$ vs. $2$ tips ($6/10$ pairs), whereas tip mutation $m_3$ splits $1$ vs. $4$ ($4/10$ pairs).</figcaption>
+</figure>
+
+<h3>The site-by-site shortcut: $2 x_k (n - x_k)$</h3>
+
+<p>Computing $\pi$ by comparing all $\binom{n}{2}$ pairs of sequences one pair at a time gets tedious fast once $n = 63$ (that would be $1{,}953$ pairs!). Instead, swap the two sums and work one segregating site at a time. Under the infinite-sites assumption, each segregating site $k$ mutated only once and therefore carries just two nucleotide variants (it is <em>biallelic</em>): suppose $x_k$ individuals carry the mutant nucleotide and the remaining $n - x_k$ carry the reference nucleotide. An ordered pair $(i, j)$ disagrees at site $k$ in two ways:</p>
+
+<ul>
+  <li>$i$ is mutant and $j$ is reference: $x_k(n - x_k)$ ordered pairs;</li>
+  <li>$i$ is reference and $j$ is mutant: another $x_k(n - x_k)$ ordered pairs.</li>
+</ul>
+
+<p>Adding both orders gives exactly $2 x_k(n - x_k)$ ordered mismatches at site $k$. Summing over all $S_n$ segregating sites yields the fast computational formula (notice the factor of $2$ in numerator and denominator is identical to using unordered pairs $\binom{n}{2} = \frac{n(n-1)}{2}$):</p>
+
+<div class="math-scroll">
+$$\pi = \frac{1}{n(n-1)}\sum_{k=1}^{S_n} 2 x_k(n - x_k) = \frac{1}{\binom{n}{2}}\sum_{k=1}^{S_n} x_k(n - x_k), \qquad \hat\theta_\pi = \frac{\pi}{2} = \frac{\sum_{k=1}^{S_n} 2 x_k(n - x_k)}{2 n(n-1)}.$$
+</div>
+
+<p>Double-check the factor of $2$ in the denominator of $\hat\theta_\pi$: $\pi$ divides the ordered-pair sum by $n(n-1)$, and then $\hat\theta_\pi = \pi / 2$ divides by $2$ a second time, giving $2n(n-1)$. Watch out for one notation quirk too: when $x_k$ and $n - x_k$ are swapped, the product $x_k(n - x_k)$ stays completely unchanged, so it never matters which of the two nucleotides you label "reference" and which you label "mutant."</p>
+
+<figure class="ink-figure" id="fig-site-pairs">
+  <svg class="l22-svg" viewBox="0 0 360 222" width="100%" role="img" aria-label="Bipartite diagram showing how x_i mutant individuals and n minus x_i reference individuals create x_i(n-x_i) differing pairs, feeding into pi, theta, and population size N.">
+    <!-- Left panel: dynamic bipartite site diagram -->
+    <g data-pairs-left></g>
+
+    <!-- Arrow from left panel to right pipeline -->
+    <g stroke="currentColor" stroke-width="1.2" opacity="0.6">
+      <line x1="176" y1="108" x2="195" y2="108"/>
+      <polygon points="200,108 193,104.5 193,111.5" fill="currentColor"/>
+    </g>
+
+    <!-- Right panel: 4-stage pipeline from site sums to N -->
+    <g fill="none" stroke="currentColor" stroke-width="1.2">
+      <rect x="206" y="20" width="136" height="30" rx="5"/>
+      <rect x="206" y="68" width="136" height="30" rx="5"/>
+      <rect x="206" y="116" width="136" height="30" rx="5"/>
+      <rect x="206" y="164" width="136" height="36" rx="5" stroke="var(--signal)" stroke-width="1.6"/>
+      <line x1="274" y1="50" x2="274" y2="63"/>
+      <line x1="274" y1="98" x2="274" y2="111"/>
+      <line x1="274" y1="146" x2="274" y2="159"/>
+    </g>
+    <g fill="currentColor">
+      <polygon points="274,67 270.8,61 277.2,61"/>
+      <polygon points="274,115 270.8,109 277.2,109"/>
+      <polygon points="274,163 270.8,157 277.2,157" fill="var(--signal)"/>
+    </g>
+    <g font-size="10.5" text-anchor="middle">
+      <text x="274" y="39">Σ 2 xᵢ(n − xᵢ)</text>
+      <text x="274" y="87">π = Σ / [n(n−1)]</text>
+      <text x="274" y="135">θ̂<tspan baseline-shift="sub" font-size="7.5">π</tspan> = π / 2</text>
+      <text x="274" y="180" font-weight="600" fill="var(--signal)">N<tspan baseline-shift="sub" font-size="7.5">f</tspan> = 2 θ̂ / (u/μ)</text>
+      <text x="274" y="194" font-size="9.5" opacity="0.78">N ≈ 2 N<tspan baseline-shift="sub" font-size="7.5">f</tspan> (mtDNA)</text>
+    </g>
+  </svg>
+  <div class="ink-controls" role="group" aria-label="Mutant count x_i out of n=6">
+    <button type="button" data-xi="1" aria-pressed="false">xᵢ = 1</button>
+    <button type="button" data-xi="2" aria-pressed="true">xᵢ = 2</button>
+    <button type="button" data-xi="3" aria-pressed="false">xᵢ = 3</button>
+    <button type="button" data-xi="5" aria-pressed="false">xᵢ = 5</button>
+  </div>
+  <figcaption>Left: at one segregating site in a sample of $n = 6$, each of the $x_i$ mutant copies (filled dots) disagrees with all $n - x_i$ reference copies (hollow dots), creating $x_i(n-x_i)$ unordered chords and $2x_i(n-x_i)$ ordered pairs. Compare $x_i = 1$ with $x_i = 5$ to see the symmetry, and $x_i = 3$ for the maximum. Right: the four-step pipeline from site sums to total population size.</figcaption>
+</figure>
+
+<div class="key-idea">
+  <p><strong>DNA estimators (A4 [07.4]):</strong> $\theta = \frac{Nu}{2\mu}$ with $\frac{u}{\mu} = L\tilde u$ (when $\tilde u$ is per site per generation). Watterson: $\hat\theta_W = \frac{S_n}{2 H_{n-1}}$. Pairwise: $\pi = \frac{\sum 2x_k(n-x_k)}{n(n-1)}$ and $\hat\theta_\pi = \frac{\pi}{2}$. Recover female size $N_f = \frac{2\hat\theta}{u/\mu}$, and total mtDNA population $N \approx 2 N_f$.</p>
+</div>
+
+<div class="check" data-check>
+  <p class="check-q">Quick check: after plugging an mtDNA estimate $\hat\theta$ into $N_f = \frac{2\hat\theta}{u/\mu}$, why do we multiply $N_f$ by $2$ at the very end to estimate the total human population size?</p>
+  <div class="check-opts">
+    <button type="button" data-answer="wrong" data-feedback="Diploid nuclear chromosomes do carry two copies per person, but mitochondria are inherited solely through the maternal line, so our coalescent tracks haploid maternal lineages.">Because humans are diploid and carry two chromosomes per cell</button>
+    <button type="button" data-answer="correct" data-feedback="Right. Mitochondrial DNA is passed down only from mothers to children, so $N_f$ estimates the number of females; with a $1:1$ sex ratio, total population is roughly $2N_f$.">Because mtDNA tracks only females, so total size is $\approx 2N_f$ under a $1:1$ sex ratio</button>
+    <button type="button" data-answer="wrong" data-feedback="The factor of $2$ from Moran's coalescence rate $2\mu/N$ is already inside the numerator of $N_f = 2\hat\theta/(u/\mu)$.">Because the Moran model coalesces twice as fast as Wright–Fisher</button>
+  </div>
+  <p class="check-fb" hidden></p>
+</div>
+
+<section class="exercise" id="ex-s3-1">
+  <div class="ex-head">
+    <p class="ex-label">Sheet 3 · Exercise 1 · A4 [07.4]</p>
+    <span class="ex-mode">Mode: Head or Chat</span>
+  </div>
+  <h3 class="ex-title">Estimating the Nuu-Chah-Nulth population size from mtDNA</h3>
+  <p class="ex-cue">Set up the formulas for $\hat\theta_W$, the first table entry, $\pi$, $\hat\theta_\pi$, $N_f$, and $2N_f$ before opening the numbers, paying attention to how $\tilde u$ is given per site per generation.</p>
+  <p>Ward et al. (1991) sampled sequences with a length of $L = 360$ basepairs (bp) from mitochondrial DNA of $n = 63$ individuals from the Nuu-Chah-Nulth tribe and observed $S_{63} = 26$ segregating sites (mutations). We assume that the mutation probability per site per generation is $\tilde u = 6.6 \times 10^{-6}$.</p>
+  <ul>
+    <li><strong>(a)</strong> Use the Watterson estimator to obtain $\theta$ and the population size.</li>
+    <li><strong>(b)</strong> Explain the first entry in the first table given in the hint below. From this data, obtain the pairwise difference $\pi$ and an estimate for $\theta$.</li>
+    <li><strong>(c)</strong> Estimate the population size using the pairwise difference.</li>
+  </ul>
+
+  <p><strong>Hint data table</strong> (each column is one of the $26$ segregating sites, $x_i$ is the mutant count among the $63$ sampled sequences, and the bottom-row label writes $N$ for the sample size $n = 63$):</p>
+
+  <div class="data-table-wrap">
+    <table class="data-table l22-tbl-compact">
+      <thead>
+        <tr>
+          <th>site</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>$x_i$</td><td>6</td><td>25</td><td>1</td><td>12</td><td>28</td><td>3</td><td>24</td><td>12</td><td>4</td><td>40</td><td>1</td><td>6</td><td>1</td><td>1</td><td>3</td>
+        </tr>
+        <tr>
+          <td>$2x_i(N-x_i)$</td><td>684</td><td>1900</td><td>124</td><td>784</td><td>360</td><td>360</td><td>244</td><td>580</td><td>684</td><td>244</td><td>1300</td><td>684</td><td>124</td><td>124</td><td>360</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="data-table-wrap">
+    <table class="data-table l22-tbl-compact">
+      <thead>
+        <tr>
+          <th>site</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th><th>23</th><th>24</th><th>25</th><th>26</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>$x_i$</td><td>10</td><td>25</td><td>1</td><td>12</td><td>28</td><td>3</td><td>24</td><td>12</td><td>4</td><td>40</td><td>1</td>
+        </tr>
+        <tr>
+          <td>$2x_i(N-x_i)$</td><td>1060</td><td>1900</td><td>124</td><td>1224</td><td>1960</td><td>360</td><td>1872</td><td>1224</td><td>472</td><td>1840</td><td>124</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Given total: $\displaystyle\sum_{i=1}^{26} 2 x_i(n - x_i) = 20{,}776$.</p>
+
+  <details class="disclosure">
+    <summary>Hint</summary>
+    <p>Check the units of $\tilde u$ first: it is already <em>per site per generation</em>, so the whole-sequence mutation probability per generation is directly $u/\mu = L\tilde u = 360 \times 6.6 \times 10^{-6}$. For (a), you need $H_{62} = \sum_{k=1}^{62} \frac{1}{k} \approx 4.7124$. For (b), plug $x_1 = 6$ and sample size $n = 63$ into $2x_1(n - x_1)$, then divide the provided sum $20{,}776$ by $n(n-1) = 63 \cdot 62$ for $\pi$ and by $2$ again for $\hat\theta_\pi$. Remember to double $N_f$ at the end for mtDNA.</p>
+  </details>
+
+  <details class="disclosure">
+    <summary>Full solution</summary>
+    <p><strong>First, compute the per-sequence mutation probability per generation.</strong> Earlier we used $\tilde u$ for the continuous per-site mutation rate (so $u/\mu = L\tilde u_{\text{rate}}/\mu$); here $\tilde u = 6.6 \times 10^{-6}$ is already given as a dimensionless probability per site <em>per generation</em> (with the mean lifetime $1/\mu$ already multiplied in). Multiplying by the sequence length $L = 360$ basepairs therefore gives the per-sequence ratio directly:</p>
+    <div class="math-scroll">
+    $$\frac{u}{\mu} = L\tilde u = 360 \times 6.6 \times 10^{-6} = 2.376 \times 10^{-3} = 0.002376.$$
+    </div>
+
+    <p><strong>(a) Watterson estimator.</strong> We have sample size $n = 63$ and $S_{63} = 26$ segregating sites. The harmonic number is</p>
+    <div class="math-scroll">
+    $$H_{62} = \sum_{k=1}^{62}\frac{1}{k} \approx 4.712393.$$
+    </div>
+    <p>Substituting into $\hat\theta_W = \frac{S_n}{2 H_{n-1}}$ yields</p>
+    <div class="math-scroll">
+    $$\hat\theta_W = \frac{26}{2 \times 4.712393} = \frac{13}{4.712393} \approx 2.7587.$$
+    </div>
+    <p>Now solve $\theta = \frac{N_f u}{2\mu}$ for the effective female population size $N_f$:</p>
+    <div class="math-scroll">
+    $$N_f = \frac{2\hat\theta_W}{u/\mu} = \frac{2 \times 2.758683}{0.002376} = \frac{26}{0.002376 \times 4.712393} \approx 2322.$$
+    </div>
+    <p>Because mitochondrial DNA is inherited only along the maternal line, $N_f \approx 2322$ counts only females. Assuming a $1:1$ sex ratio, the estimated total population size is</p>
+    <div class="math-scroll">
+    $$N \approx 2 N_f \approx 2 \times 2322.1 \approx 4644 \quad (\text{about } 4600 \text{ individuals}).$$
+    </div>
+
+    <p><strong>(b) Explaining the first entry and computing $\pi$ and $\hat\theta_\pi$.</strong> Be careful not to confuse the $N$ printed in the row label $2x_i(N - x_i)$ with the unknown total population size: here it stands for the sample size $n = 63$. At segregating site $1$, $x_1 = 6$ of the $63$ sampled individuals carry the mutant nucleotide and the remaining $63 - 6 = 57$ carry the reference nucleotide. An ordered pair $(i, j)$ disagrees at site $1$ whenever one individual belongs to the group of $6$ and the other to the group of $57$ (in either order), contributing</p>
+    <div class="math-scroll">
+    $$2 x_1 (n - x_1) = 2 \cdot 6 \cdot (63 - 6) = 12 \cdot 57 = 684$$
+    </div>
+    <p>ordered pairwise differences.</p>
+    <p>Now divide the provided total sum $\sum_{i=1}^{26} 2x_i(n-x_i) = 20{,}776$ by the total number of ordered distinct pairs $n(n-1) = 63 \times 62 = 3{,}906$ to get the mean pairwise difference $\pi$, and halve it to get $\hat\theta_\pi$:</p>
+    <div class="math-scroll">
+    $$\pi = \frac{20{,}776}{63 \times 62} = \frac{20{,}776}{3{,}906} \approx 5.3190, \qquad \hat\theta_\pi = \frac{\pi}{2} = \frac{20{,}776}{7{,}812} \approx 2.6595.$$
+    </div>
+    <p><em>Checking the printed table:</em> if you test later entries by hand, you will notice a small printing slip in the table above (columns 2–11 of the first $x_i$ row duplicate columns 17–26, so entries 4, 5, and 7–11 do not match the bottom row, and summing the 26 printed bottom-row numbers directly gives $20{,}716$ rather than $20{,}776$). Using the provided total $20{,}776$ as intended gives $\hat\theta_\pi \approx 2.6595$; using $20{,}716$ would give $\hat\theta_\pi \approx 2.6518$, a difference of less than $0.3\%$.</p>
+
+    <p><strong>(c) Population size from pairwise differences.</strong> Plugging $\hat\theta_\pi \approx 2.6595$ into $N_f = \frac{2\hat\theta_\pi}{u/\mu}$ (which simplifies directly to $\frac{\pi}{u/\mu}$) gives</p>
+    <div class="math-scroll">
+    $$N_f = \frac{2 \times 2.659498}{0.002376} = \frac{5.318996}{0.002376} \approx 2239,$$
+    </div>
+    <p>and doubling for a $1:1$ sex ratio yields the total population estimate</p>
+    <div class="math-scroll">
+    $$N \approx 2 N_f \approx 2 \times 2238.6 \approx 4477 \quad (\text{about } 4500 \text{ individuals}).$$
+    </div>
+    <p>Both estimators land very close together ($\hat\theta_W \approx 2.76$ vs. $\hat\theta_\pi \approx 2.66$, giving $\approx 4644$ vs. $\approx 4477$ people), which is consistent with a roughly constant population size under neutral evolution.</p>
+  </details>
+
+  <div class="ex-actions">
+    <button type="button" class="text-btn" data-copy-target="key-s3-1">Copy for AI Blackboard</button>
+  </div>
+  <pre id="key-s3-1" hidden>Exercise: Sheet 3 Ex. 1 (Nuu-Chah-Nulth mtDNA estimators, A4 [07.4]).
+Data: L = 360 bp, n = 63, S_63 = 26, u_tilde = 6.6e-6 per site per gen, sum 2 x_i(n - x_i) = 20776.
+Sub-parts to walk me through one at a time:
+(a) Compute u/mu = L * u_tilde = 0.002376, H_62 ~ 4.7124, Watterson theta_W = 26/(2*H_62) ~ 2.7587, N_f = 2*theta_W/(u/mu) ~ 2322, total N ~ 2*N_f ~ 4644.
+(b) Explain entry 1: 2*6*(63-6) = 684 ordered differing pairs; compute pi = 20776/(63*62) ~ 5.3190 and theta_pi = pi/2 ~ 2.6595.
+(c) Compute N_f = 2*theta_pi/(u/mu) ~ 2239 and total N ~ 2*N_f ~ 4477.</pre>
+</section>
+
+<h2>5. Looking ahead</h2>
+
+<p>In Chapter 2 we kept the population size $N$ finite and ran the Moran and Wright–Fisher models backward to study ancestry and DNA. In Chapter 3 we turn back to forward time and send $N \to \infty$, turning discrete jump master equations into continuous diffusion and the Fokker–Planck PDE.</p>
+
+<div class="ai-copy-bar">
+  <button type="button" class="text-btn" data-lesson-read="2-2">Mark done</button>
+  <button type="button" class="text-btn" data-copy-target="#lesson-ai-context">Copy lesson notes for AI</button>
+</div>
+
+<nav class="lesson-nav" aria-label="Lesson navigation">
+  <a href="2-1-wright-fisher-coalescent.html"><small>Previous</small>← 2.1 Moran, Wright–Fisher &amp; the Coalescent</a>
+  <a class="next" href="3-1-diffusion-fokker-planck.html"><small>Next</small>3.1 Diffusion Approximation &amp; Fokker–Planck →</a>
+</nav>
+
+<pre id="lesson-ai-context" hidden>MA 3601 (TUM) · Lesson 2.2: Identity by Descent &amp; DNA Estimators (Optional).
+- Neutral mutations along a lineage: rate u per sequence (u = L * u_tilde per L basepairs), M_a ~ Pois(u a), infinite-sites model (every mutation below MRCA = 1 segregating site).
+- IBD via competing clocks in Moran (size N, death rate mu, mutation rate u):
+  * 2 lineages: coal rate 2 mu/N vs mut rate 2u => P(2 IBD) = 1/(1 + Nu/mu).
+  * 3 lineages: coal rate 6 mu/N vs mut rate 3u, then 2->1 => P(3 IBD) = [1/(1 + Nu/(2 mu))] * [1/(1 + Nu/mu)].
+- Scaled mutation rate theta = Nu/(2 mu); u/mu = L * u_tilde (when u_tilde is per site per generation).
+- Watterson estimator: E[S_n] = theta E[T_total;n] = 2 theta H_{n-1} (via Adam's law) => theta_W = S_n / (2 H_{n-1}).
+- Pairwise differences: P(site not IBD) = (2 theta/L)/(1 + 2 theta/L) ~ 2 theta/L => E[pi] ~ 2 theta.
+  Site-by-site shortcut: pi = [sum 2 x_k(n - x_k)] / [n(n - 1)], theta_pi = pi / 2.
+- Recovering population size from mtDNA: N_f = 2 theta_hat / (u/mu), total N ~ 2 N_f (1:1 sex ratio).
+- Sheet 3 Ex 2: 2- and 3-lineage IBD transition graphs, rates, exit probs, and product formula.
+- Sheet 3 Ex 1 (Nuu-Chah-Nulth, L=360, n=63, S=26, u_tilde=6.6e-6, sum=20776): u/mu=0.002376, H_62=4.7124, theta_W=2.7587 (N_f=2322, 2N_f=4644); 2*6*57=684, pi=5.3190, theta_pi=2.6595 (N_f=2239, 2N_f=4477).</pre>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs, parent) {
+    var node = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, k)) node.setAttribute(k, attrs[k]);
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  function drawFraction(parent, cx, cy, num, den, color, width) {
+    var w = width || 46;
+    var g = el("g", { fill: color || "currentColor", "text-anchor": "middle", "font-size": "9.5" }, parent);
+    var t1 = el("text", { x: cx, y: cy - 3.5 }, g);
+    t1.textContent = num;
+    el("line", {
+      x1: (cx - w / 2).toFixed(1), y1: cy, x2: (cx + w / 2).toFixed(1), y2: cy,
+      stroke: color || "currentColor", "stroke-width": "0.9"
+    }, g);
+    var t2 = el("text", { x: cx, y: cy + 10.5 }, g);
+    t2.textContent = den;
+  }
+
+  /* ---------- Figure 1: Interactive 2- and 3-Lineage IBD Graph ---------- */
+  (function () {
+    var fig = document.getElementById("fig-ibd-graph");
+    if (!fig) return;
+    var stage = fig.querySelector("[data-ibd-stage]");
+    var readout = fig.querySelector("[data-readout]");
+    var nBtns = fig.querySelectorAll("[data-ibd-n]");
+    var vBtns = fig.querySelectorAll("[data-ibd-view]");
+    var modeN = 2;
+    var modeView = "rates";
+
+    function drawBox(x, y, w, h, line1, line2, accent) {
+      el("rect", {
+        x: x, y: y, width: w, height: h, rx: "5",
+        fill: accent ? "var(--signal)" : "var(--bg)",
+        "fill-opacity": accent ? "0.08" : "1",
+        stroke: accent ? "var(--signal)" : "currentColor",
+        "stroke-width": accent ? "1.65" : "1.2"
+      }, stage);
+      var t1 = el("text", {
+        x: x + w / 2, y: y + (line2 ? 19 : 26), "text-anchor": "middle",
+        "font-size": "11", "font-weight": "600",
+        fill: accent ? "var(--signal)" : "currentColor"
+      }, stage);
+      t1.textContent = line1;
+      if (line2) {
+        var t2 = el("text", {
+          x: x + w / 2, y: y + 34, "text-anchor": "middle",
+          "font-size": "9.8", opacity: "0.75",
+          fill: accent ? "var(--signal)" : "currentColor"
+        }, stage);
+        t2.textContent = line2;
+      }
+    }
+
+    function drawArrowH(x1, x2, y, accent) {
+      var col = accent ? "var(--signal)" : "currentColor";
+      el("line", { x1: x1, y1: y, x2: x2 - 6, y2: y, stroke: col, "stroke-width": accent ? "1.8" : "1.2" }, stage);
+      el("polygon", { points: x2 + "," + y + " " + (x2 - 7) + "," + (y - 3.6) + " " + (x2 - 7) + "," + (y + 3.6), fill: col }, stage);
+    }
+
+    function drawArrowV(x, y1, y2) {
+      el("line", { x1: x, y1: y1, x2: x, y2: y2 - 6, stroke: "currentColor", "stroke-width": "1.2", opacity: "0.75" }, stage);
+      el("polygon", { points: x + "," + y2 + " " + (x - 3.6) + "," + (y2 - 7) + " " + (x + 3.6) + "," + (y2 - 7), fill: "currentColor", opacity: "0.75" }, stage);
+    }
+
+    function render() {
+      clear(stage);
+      if (modeN === 2) {
+        // 3 boxes generously spaced
+        drawBox(58, 54, 92, 44, "2 lineages", "no mut", false);
+        drawBox(212, 54, 92, 44, "1 lineage", "no mut (IBD)", true);
+        drawBox(58, 166, 92, 44, "2 lineages", "≥ 1 mut", false);
+
+        drawArrowH(154, 208, 76, true);
+        drawArrowV(104, 102, 162);
+
+        if (modeView === "rates") {
+          drawFraction(stage, 181, 56, "2μ", "N", "var(--signal)", 24);
+          var tu = el("text", { x: 114, y: 136, "font-size": "11", opacity: "0.85" }, stage);
+          tu.textContent = "2u";
+        } else {
+          drawFraction(stage, 181, 54, "1", "1 + Nu/μ", "var(--signal)", 52);
+          drawFraction(stage, 138, 130, "Nu/μ", "1 + Nu/μ", "currentColor", 52);
+        }
+        readout.textContent = "P(2 IBD) = 1 / (1 + Nu/μ)";
+      } else {
+        // 5 boxes for n = 3
+        drawBox(18, 54, 82, 44, "3 lineages", "no mut", false);
+        drawBox(139, 54, 82, 44, "2 lineages", "no mut", false);
+        drawBox(260, 54, 82, 44, "1 lineage", "no mut (IBD)", true);
+        drawBox(18, 166, 82, 44, "3 lineages", "≥ 1 mut", false);
+        drawBox(139, 166, 82, 44, "2 lineages", "≥ 1 mut", false);
+
+        drawArrowH(104, 135, 76, true);
+        drawArrowH(225, 256, 76, true);
+        drawArrowV(59, 102, 162);
+        drawArrowV(180, 102, 162);
+
+        if (modeView === "rates") {
+          drawFraction(stage, 119.5, 56, "6μ", "N", "var(--signal)", 24);
+          drawFraction(stage, 240.5, 56, "2μ", "N", "var(--signal)", 24);
+          var t3 = el("text", { x: 69, y: 136, "font-size": "11", opacity: "0.85" }, stage);
+          t3.textContent = "3u";
+          var t2 = el("text", { x: 190, y: 136, "font-size": "11", opacity: "0.85" }, stage);
+          t2.textContent = "2u";
+        } else {
+          drawFraction(stage, 119.5, 34, "1", "1 + Nu/(2μ)", "var(--signal)", 64);
+          drawFraction(stage, 240.5, 34, "1", "1 + Nu/μ", "var(--signal)", 52);
+          drawFraction(stage, 98, 130, "Nu/(2μ)", "1 + Nu/(2μ)", "currentColor", 62);
+          drawFraction(stage, 214, 130, "Nu/μ", "1 + Nu/μ", "currentColor", 52);
+        }
+        readout.textContent = "P(3 IBD) = [1 / (1 + Nu/(2μ))] · [1 / (1 + Nu/μ)]";
+      }
+
+      for (var i = 0; i < nBtns.length; i++) {
+        nBtns[i].setAttribute("aria-pressed", Number(nBtns[i].getAttribute("data-ibd-n")) === modeN ? "true" : "false");
+      }
+      for (var j = 0; j < vBtns.length; j++) {
+        vBtns[j].setAttribute("aria-pressed", vBtns[j].getAttribute("data-ibd-view") === modeView ? "true" : "false");
+      }
+    }
+
+    for (var i = 0; i < nBtns.length; i++) {
+      nBtns[i].addEventListener("click", function (ev) {
+        modeN = Number(ev.currentTarget.getAttribute("data-ibd-n"));
+        render();
+      });
+    }
+    for (var j = 0; j < vBtns.length; j++) {
+      vBtns[j].addEventListener("click", function (ev) {
+        modeView = ev.currentTarget.getAttribute("data-ibd-view");
+        render();
+      });
+    }
+    render();
+  })();
+
+  /* ---------- Figure 2: Coalescent Tree with Mutation Ticks ---------- */
+  (function () {
+    var fig = document.getElementById("fig-tree-estimators");
+    if (!fig) return;
+    var stage = fig.querySelector("[data-tree-stage]");
+    var readout = fig.querySelector("[data-readout]");
+    var btns = fig.querySelectorAll("[data-tree-mode]");
+
+    var tipsX = [46, 108, 170, 232, 294];
+    var yTip = 186;
+    // Branches: each entry has path d and clade tag
+    var branches = [
+      { d: "M46,186 V150 H77", clade: "c1" },
+      { d: "M108,186 V150 H77", clade: "c2" },
+      { d: "M77,150 V92 H123.5", clade: "c12" },
+      { d: "M170,186 V92 H123.5", clade: "c3" },
+      { d: "M123.5,92 V34 H193", clade: "c123" },
+      { d: "M232,186 V132 H263", clade: "c4" },
+      { d: "M294,186 V132 H263", clade: "c5" },
+      { d: "M263,132 V34 H193", clade: "c45" }
+    ];
+    var muts = [
+      { id: "m1", x: 123.5, y: 63, label: "m₁", lx: 109, ly: 66, anchor: "end", tips: [0, 1, 2] },
+      { id: "m2", x: 263,   y: 83, label: "m₂", lx: 277, ly: 86, anchor: "start", tips: [3, 4] },
+      { id: "m3", x: 46,    y: 168, label: "m₃", lx: 33,  ly: 171, anchor: "end", tips: [0] },
+      { id: "m4", x: 232,   y: 160, label: "m₄", lx: 218, ly: 163, anchor: "end", tips: [3] }
+    ];
+
+    var activePaths = {
+      deep: [
+        "M123.5,63 V92",
+        "M77,150 V92 H123.5",
+        "M170,186 V92 H123.5",
+        "M46,186 V150 H77",
+        "M108,186 V150 H77"
+      ],
+      tip: [
+        "M46,168 V186"
+      ]
+    };
+
+    function render(mode) {
+      clear(stage);
+
+      // Draw full tree in base/muted ink first
+      branches.forEach(function (b) {
+        var allSolid = (mode === "watterson");
+        el("path", {
+          d: b.d, fill: "none",
+          stroke: "currentColor",
+          "stroke-width": allSolid ? "2.1" : "1.3",
+          "stroke-opacity": allSolid ? "1" : "0.35"
+        }, stage);
+      });
+
+      // Overlay red descendant paths strictly below the active mutation tick
+      if (activePaths[mode]) {
+        activePaths[mode].forEach(function (d) {
+          el("path", {
+            d: d, fill: "none",
+            stroke: "var(--signal)",
+            "stroke-width": "2.2",
+            "stroke-opacity": "1"
+          }, stage);
+        });
+      }
+
+      // Draw MRCA dot
+      el("circle", { cx: 193, cy: 34, r: "3.2", fill: "currentColor" }, stage);
+
+      // Draw mutation ticks
+      muts.forEach(function (m) {
+        var active = (mode === "watterson") || (mode === "deep" && m.id === "m1") || (mode === "tip" && m.id === "m3");
+        var col = active ? "var(--signal)" : "currentColor";
+        var op = active ? "1" : "0.28";
+        el("line", { x1: m.x - 6, y1: m.y, x2: m.x + 6, y2: m.y, stroke: col, "stroke-width": active ? "2.4" : "1.5", opacity: op }, stage);
+        el("circle", { cx: m.x, cy: m.y, r: active ? "3.2" : "2.2", fill: col, opacity: op }, stage);
+        var txt = el("text", {
+          x: m.lx, y: m.ly, "text-anchor": m.anchor,
+          "font-size": "10.5", "font-weight": active ? "650" : "400",
+          fill: col, opacity: op
+        }, stage);
+        txt.textContent = m.label;
+      });
+
+      // Draw tips
+      var carried = mode === "deep" ? [0, 1, 2] : (mode === "tip" ? [0] : []);
+      for (var i = 0; i < 5; i++) {
+        var hasMut = carried.indexOf(i) !== -1;
+        el("circle", {
+          cx: tipsX[i], cy: yTip, r: "4.6",
+          fill: mode === "watterson" ? "currentColor" : (hasMut ? "var(--signal)" : "var(--bg)"),
+          stroke: hasMut ? "var(--signal)" : "currentColor",
+          "stroke-width": "1.5"
+        }, stage);
+        var lbl = el("text", {
+          x: tipsX[i], y: 205, "text-anchor": "middle", "font-size": "10.5",
+          "font-weight": hasMut ? "650" : "400",
+          fill: hasMut ? "var(--signal)" : "currentColor"
+        }, stage);
+        lbl.textContent = String(i + 1);
+      }
+
+      if (mode === "watterson") {
+        readout.textContent = "S₅ = 4 mutations · all counted equally · E[Tₜₒₜ] = 2 H₄ = 25/6 ≈ 4.17 → θ̂ = 0.96";
+      } else if (mode === "deep") {
+        readout.textContent = "Deep m₁ splits {1,2,3} vs {4,5}: 3×2 = 6 of 10 pairs differ (site contribution 0.60 to π)";
+      } else {
+        readout.textContent = "Tip m₃ splits {1} vs {2,3,4,5}: 1×4 = 4 of 10 pairs differ (site contribution 0.40 to π)";
+      }
+
+      for (var k = 0; k < btns.length; k++) {
+        btns[k].setAttribute("aria-pressed", btns[k].getAttribute("data-tree-mode") === mode ? "true" : "false");
+      }
+    }
+
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].addEventListener("click", function (ev) {
+        render(ev.currentTarget.getAttribute("data-tree-mode"));
+      });
+    }
+    render("watterson");
+  })();
+
+  /* ---------- Figure 3: Bipartite x_i(n - x_i) Site-Pair Diagram ---------- */
+  (function () {
+    var fig = document.getElementById("fig-site-pairs");
+    if (!fig) return;
+    var left = fig.querySelector("[data-pairs-left]");
+    var btns = fig.querySelectorAll("[data-xi]");
+    var N = 6;
+
+    function yPositions(count) {
+      var arr = [];
+      if (count === 1) return [108];
+      var span = Math.min(116, (count - 1) * 29);
+      var start = 108 - span / 2;
+      var step = span / (count - 1);
+      for (var i = 0; i < count; i++) arr.push(start + i * step);
+      return arr;
+    }
+
+    function render(xi) {
+      clear(left);
+      var xr = N - xi;
+      var yl = yPositions(xi);
+      var yr = yPositions(xr);
+      var lx = 44, rx = 148;
+
+      // Column headers
+      var hl = el("text", { x: lx, y: 24, "text-anchor": "middle", "font-size": "10.5", "font-weight": "600" }, left);
+      hl.textContent = "xᵢ = " + xi;
+      var hr = el("text", { x: rx, y: 24, "text-anchor": "middle", "font-size": "10.5", "font-weight": "600" }, left);
+      hr.textContent = "n − xᵢ = " + xr;
+
+      // Chords between mutant and reference groups
+      for (var i = 0; i < xi; i++) {
+        for (var j = 0; j < xr; j++) {
+          var firstFan = (i === 0);
+          el("line", {
+            x1: lx + 6, y1: yl[i].toFixed(1), x2: rx - 6, y2: yr[j].toFixed(1),
+            stroke: firstFan ? "var(--signal)" : "currentColor",
+            "stroke-width": firstFan ? "1.4" : "1",
+            "stroke-opacity": firstFan ? "0.78" : "0.28"
+          }, left);
+        }
+      }
+
+      // Mutant dots (filled)
+      for (var a = 0; a < xi; a++) {
+        el("circle", {
+          cx: lx, cy: yl[a].toFixed(1), r: "5.2",
+          fill: a === 0 ? "var(--signal)" : "currentColor"
+        }, left);
+      }
+
+      // Reference dots (hollow)
+      for (var b = 0; b < xr; b++) {
+        el("circle", {
+          cx: rx, cy: yr[b].toFixed(1), r: "5.2",
+          fill: "var(--bg)", stroke: "currentColor", "stroke-width": "1.6"
+        }, left);
+      }
+
+      var unord = xi * xr;
+      var ord = 2 * unord;
+      var s1 = el("text", { x: 96, y: 192, "text-anchor": "middle", "font-size": "10.5", "font-weight": "600" }, left);
+      s1.textContent = "xᵢ(n − xᵢ) = " + xi + "×" + xr + " = " + unord;
+      var s2 = el("text", { x: 96, y: 209, "text-anchor": "middle", "font-size": "10", fill: "var(--signal)" }, left);
+      s2.textContent = "2 xᵢ(n − xᵢ) = " + ord + " ordered";
+
+      for (var k = 0; k < btns.length; k++) {
+        btns[k].setAttribute("aria-pressed", Number(btns[k].getAttribute("data-xi")) === xi ? "true" : "false");
+      }
+    }
+
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].addEventListener("click", function (ev) {
+        render(Number(ev.currentTarget.getAttribute("data-xi")));
+      });
+    }
+    render(2);
+  })();
+})();
+</script>
+</body>
+</html>
